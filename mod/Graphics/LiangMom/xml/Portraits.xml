@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+  <portrait_mom_phone path="LiangMom/momph/" sfx="mom" phonestatic="mom" glitchy="true">
+    <Center />
+
+    <sfxs>
+      <normal index="1"/>
+      <concerned index="2"/>
+    </sfxs>
+
+    <Anim id="idle_normal" path="normal" delay="0.1" frames="0*6" goto="idle_normal:5,idle_normal_blink"/>
+    <Anim id="idle_normal_blink" path="normal" delay="0.08" frames="0-1,2*2,3" goto="idle_normal"/>
+    <Loop id="talk_normal" path="normal" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_concerned" path="concerned" delay="0.1" frames="0*6" goto="idle_concerned:5,idle_concerned_blink"/>
+    <Anim id="idle_concerned_blink" path="concerned" delay="0.08" frames="0-1,2*2,3" goto="idle_concerned"/>
+    <Loop id="talk_concerned" path="concerned" delay="0.2" frames="4,6,5,0" />
+  </portrait_mom_phone>
+</Sprites>

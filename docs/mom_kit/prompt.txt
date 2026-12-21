@@ -1,0 +1,9 @@
+Turn image 1 into a flat silhouette mask, like a cut-out paper figure. Nothing else.
+
+- Background: pure flat green #00FF00 everywhere (remove the wall, the gradient, the black side bars and the podium).
+- The man: one solid pure black #000000 shape, head and shoulders down to the bottom edge, keeping his exact outline and pose.
+- His raised hand doing the "shh" gesture (index finger pressed to the lips, fist under the chin): also solid black, but trace its outline, including the raised index finger, with a clean pure white #FFFFFF line about 6 px thick so the hand reads inside the black head and body.
+- The two microphones on thin stands in front of him: solid black, and where they cross his black body, trace them with the same white line so they stay visible.
+- No face, eyes, glasses, hair strands, clothing folds, shading, gradients, texture or text. Only three colours: green, black, white.
+- Same framing and aspect ratio as image 1.
+Output one image.

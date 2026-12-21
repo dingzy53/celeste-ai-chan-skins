@@ -1,0 +1,35 @@
+Image 1 is one layer of a painted chapter-end screen from the game Celeste, shown on a flat
+{KEYNAME} background. Image 2 shows the whole screen it belongs to, for context only. Redraw
+image 1 with our character(s) in place of the original ones:
+
+{WHAT}.
+
+Keep EXACTLY from image 1:
+- the same image size and aspect ratio, the same composition, poses, gestures, camera angle,
+  silhouette size and position, so the layer still fits the rest of the screen;
+- the same painterly comic style: textured brush shading, dark coloured outlines, the same
+  lighting and colour mood as image 2;
+- everything in image 1 that is not one of the replaced characters (objects, animals, rocks,
+  snow, effects) stays as it is;
+- everywhere that is background in image 1, draw a flat pure {OUTNAME} background ({OUTHEX}).
+  Do not add a scene, shadows on the background, a border or a frame.
+
+Our characters are in the later images, mostly as character turnarounds (front, side, back):
+{CAST}
+They are pretty young women: draw their faces and figures as in those images (soft, delicate
+anime faces, big eyes, small nose and chin). Take nothing of the original people's face shape,
+nose, jaw, brows, build or CLOTHES (even when the original is a man): their outfits come only
+from their own images; keep only the original's pose, gesture and expression; render them in image 1's
+brush style and lighting.
+
+No text, letters, watermark or signature. Output one image.
+
+=== RIM
+Image 1 and image 2 are the same character layer from Celeste: image 2 is image 1 with a strong
+magenta-pink rim light painted on (pink-violet light along the hair edges, the coat folds, the
+face and hands, as if a pink glow shines from behind and around her). Image 3 is our new version
+of image 1.
+
+Paint EXACTLY the same magenta-pink rim light onto image 3: same colour, strength and placement
+relative to the hair, coat, face and hands. Change nothing else: same drawing, pose, outline, size
+and position. Keep the flat pure green background (#00FF00). No text. Output one image.

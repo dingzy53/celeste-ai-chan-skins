@@ -1,0 +1,40 @@
+=== DESIGN
+Design a tiny pixel-art game pick-up for the platformer Celeste: DeepSeek-chan's IRON BASIN (铁盆),
+a shiny 304 stainless-steel dog-food bowl that the blue whale-girl DeepSeek-chan (image 2, our
+player sprite) wears upside down on her head like a helmet. In the game it replaces the dash
+crystal of image 1 (left: the green one-dash crystal, right: the pink two-dash crystal).
+
+Draw a design sheet on a plain light grey background with two items, each at 8x (every game pixel
+an exact 8x8 square, no anti-aliasing, gradients, glow or blur):
+- LEFT, 16x16 game pixels: ONE upside-down stainless-steel dog bowl seen from the side: a rounded
+  steel dome with a wide flat rim at the bottom, a bright white highlight streak on the dome, and
+  a thin GREEN band on the rim (the one-dash colour, #5FBF3A / #2E7D1F). About as wide and tall as
+  the green crystal.
+- RIGHT, 16x16 game pixels: TWO such bowls stacked rim to rim (one upside down on top, one upright
+  below, like a closed steel capsule), with PINK bands on the rims (the two-dash colour,
+  #E05FC2 / #A02C8A). About as wide and tall as the pink crystal.
+Steel colours: #F4F6FA / #C9CFDA / #8E97A8 / #5B6375, outline #1A1A2E (1 pixel). Flat colours,
+very simple shapes, like image 2's pixel style. No face, no text, no other objects.
+Below each item also draw the same item at 32x as a large clear reference.
+Output one image.
+
+=== FRAMES
+Redraw the pixel-art sprite frames in image 1, replacing the dash crystal with the IRON BASIN of
+image 2 (left = the one-bowl basin with a green rim band, right = the double basin with pink rim
+bands). Image 1 is the dash crystal from Celeste: use it ONLY for the size, position and timing of
+each frame and for where its white shine is, never for the crystal's shape.
+Image 3 is our player character's in-game sprite: copy its pixel style (1-pixel dark outline, flat
+colours, very simple shapes).
+
+- Where the crystal is, draw the basin of image 2 (this sheet: {WHICH}), the same size as in image
+  2's small 16x16 version, centred where the crystal is.
+- The crystal's moving white shine becomes a white highlight that moves over the steel dome in the
+  same way; everything else stays identical between cells.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, the same cell size and the same light grey pixel-grid
+  background.
+- Each cell is one sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8 square on the
+  grid lines. No anti-aliasing, gradients, glow, blur or soft shading.
+
+Do not add text, shadows, borders, a background scene or extra objects. Output one image.

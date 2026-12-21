@@ -1,0 +1,72 @@
+STYLE LOCK — apply to every image in this conversation.
+
+Purpose: a dialogue-box portrait for a 2D pixel platformer (Celeste). It will be shrunk to
+160x160 px and shown right next to the portraits in image 3 and image 4, so it must look like it
+was drawn by the same artist, in the same session, and it must read clearly when small.
+
+Art style: copy the art style of image 3 and image 4 EXACTLY (our DeepSeek-chan portraits).
+- Cute modern anime / chibi-leaning style: slightly large head, big glossy eyes with two white
+  highlights and a soft gradient iris, tiny nose (a small line or none), small mouth, soft pink
+  blush ovals under the eyes.
+- Clean, BOLD, uniform dark outline (very dark charcoal #1A1620), about 1.5% of the image width
+  thick, the same weight as image 3.
+- Flat cel shading: each colour has 1 base tone + 1 shadow tone + 1 highlight, crisp hard edges.
+  No painterly texture, no grain, no rim-light glow, no lens effects, no soft airbrush.
+- Image 1 is a fan comic and image 2 is our Claude-chan portrait: use them ONLY for her design and
+  colours, never for the rendering style. Ignore their speech bubbles and backgrounds.
+
+Framing (very important, match image 3 exactly):
+- Extreme close-up "visual novel talk sprite" crop of the head, square image.
+- 3/4 view, the head turned toward the RIGHT side of the image (she looks to the right).
+- The face fills about 70% of the image. The top edge cuts through the top of the maid headdress
+  (the ahoge may be cut); the bottom edge cuts at the collar and the bow tie.
+- The eyes sit slightly above the vertical centre, at the same height and size as in image 3.
+- Same head size, position and angle as image 3: lay her over image 3 and the two must line up.
+
+Background: one flat solid pure green (#00FF00) fill. No gradient, shadow, pattern or scenery.
+No text, no letters, no numbers, no speech bubbles, no borders, no watermark, no signature, no
+manga effect symbols.
+
+CHARACTER LOCK — Proxy-chan: DeepSeek-chan disguised as Claude-chan.
+The joke: a relay-station reseller told DeepSeek-chan to pretend to be Claude. She dyed her hair
+Claude's orange and put on Claude-chan's flower and colours, but the disguise is half-done: her
+blue eyes, blue whale-fin ears and blue under-hair give her away. Image 1 shows this disguise
+(fan comic); image 2 is the real Claude-chan whose look she copies. She is drawn as the SAME girl
+as image 3 (same face shape, eye shape and size, same maid headdress, same whale-fin ears, same
+proportions); only her colours and accessories change, as listed here.
+
+- Hair: long, wavy, glossy ORANGE hair in Claude-chan's colour (#E8762C base, #B4501E shadow,
+  #F6A25A highlights), the same cut as image 3: side-swept bangs falling between the eyes, long
+  locks framing the face, one tall curled ahoge. Under the orange top layer, a few inner locks
+  behind the ears and at the nape are still DeepSeek blue (#2F55C8): the dye job missed them, as
+  in image 1. The bangs and the visible outer hair are orange.
+- Eyes: DeepSeek-chan's big glossy BLUE eyes, exactly as image 3 (not amber, not orange).
+- Whale-fin ears: DeepSeek-chan's two droopy dark-blue whale fins with the white frilled inner
+  edge, exactly as image 3, still blue (the giveaway).
+- Maid headdress: the same white frilly maid headband as image 3. Instead of the blue bow, on the
+  side of the head: Claude-chan's large orange sunflower / chrysanthemum flower with many pointed
+  petals and an amber centre, with a black satin ribbon bow and cream ribbon tails under it, as in
+  images 1 and 2.
+- Collar: white frilly blouse collar, a BLACK bow tie with a small orange sunflower brooch in the
+  centre (Claude-chan's, image 2), black dress on the shoulders with tiny orange sunflower
+  embroidery.
+- Skin: the same fair skin and pink blush as image 3.
+- No glasses, no hat, no earrings, no name tag, no extra accessories, no other characters.
+
+Personality and role: she is DeepSeek-chan's "other self", the one who pretends to be someone
+else: confident and smug while acting as "Claude", teasing, a little shifty when she might be
+found out. Cute, never scary or evil.
+
+Never change: the face shape, eye size, hair cut and ahoge, the blue eyes, the blue whale-fin ears,
+the headdress, the sunflower and black ribbon, the colours above, the outline weight, the crop.
+Never add: a different art style, realistic shading, amber or orange eyes, all-blue hair.
+
+---
+
+Make the MASTER portrait: ONE 1024x1024 image of Proxy-chan following the STYLE LOCK and the
+CHARACTER LOCK. Expression: confidently playing the part — eyes open and looking right, eyebrows
+relaxed and slightly raised, mouth closed in a small, slightly smug smile.
+
+This image becomes the identity and framing reference for every later portrait (about 167
+frames), so make it clean, sharp and exactly as specified, with the same outline weight and
+colour quality as image 3.

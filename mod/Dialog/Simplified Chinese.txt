@@ -1,0 +1,21 @@
+modname_DeepSeekChanMaidSkin= DeepSeek 深海少女
+SkinModHelper_Player__DeepSeekChanMaid= DeepSeek 深海少女
+SkinModHelper_Player__DeepSeekChanMaid__Description= 发色：深色 = 1 次冲刺，白色 = 0 次，粉色 = 2 次。Badeline 变成中转酱：假扮成 Claude 娘的 DeepSeek 娘。
+SkinModHelper_ExSprite__ClaudeChanTheo= Claude 娘
+SkinModHelper_ExSprite__ClaudeChanTheo__Description= 替换 Theo：游戏内角色、第 5 章水晶和头像。
+SkinModHelper_Player__ProxyChanOtherself= 中转酱（扮演 Badeline）
+SkinModHelper_Player__ProxyChanOtherself__Description= 假扮成 Claude 娘的 DeepSeek 娘。用作“另一个自己”变体，扮演 Badeline 时使用。
+SkinModHelper_Player__DeepSeekChanGhost= DeepSeek 深海少女（幽灵）
+SkinModHelper_Player__DeepSeekChanGhost__Description= DeepSeek 娘的白色回放幽灵，与原版剪影相同。
+SkinModHelper_ExSprite__GPTChanGranny= GPT 娘
+SkinModHelper_ExSprite__GPTChanGranny__Description= 替换老奶奶：游戏内角色、头像和对话框。
+SkinModHelper_ExSprite__GeminiChanOshiro= Gemini 娘
+SkinModHelper_ExSprite__GeminiChanOshiro__Description= 替换 Oshiro：游戏内角色、Boss 形态、头像和对话框。
+SkinModHelper_ExSprite__QwenChanEx= 千问娘
+SkinModHelper_ExSprite__QwenChanEx__Description= 替换电话里的前任（第 2 章梦境）。
+SkinModHelper_ExSprite__LiangMomPhone= 电话里的妈妈
+SkinModHelper_ExSprite__LiangMomPhone__Description= 第 2 章结尾妈妈的电话头像变成一个对着麦克风比“嘘”的剪影。
+SkinModHelper_ExSprite__RiceBowlBerries= 白米饭
+SkinModHelper_ExSprite__RiceBowlBerries__Description= 草莓变成冒尖的大白米饭（含翅膀、金色和幽灵版本）。
+SkinModHelper_ExSprite__IronBasinRefill= 铁盆
+SkinModHelper_ExSprite__IronBasinRefill__Description= 冲刺水晶变成 DeepSeek 娘的不锈钢铁盆（二段冲刺是两个叠起来的铁盆）。

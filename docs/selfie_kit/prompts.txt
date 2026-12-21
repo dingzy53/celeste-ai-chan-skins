@@ -1,0 +1,65 @@
+# Nano Banana prompts for the selfie photos (Portraits atlas: selfie, selfieCampfire, selfieGondola,
+# selfieFilter). One "=== <sheet>" block per Gemini chat; tools/make_selfie_kit.py writes each block
+# with its numbered attachments. "@COMMON" is replaced by the COMMON block. Lines starting with # are
+# notes. selfieFilter is the selfie with a warm film filter; it is a second job (needs our selfie).
+
+=== COMMON
+Image 1 is a full-colour illustration from the game Celeste (800x800, a "selfie photo" shown during
+a cutscene). Redraw it with OUR two characters in its place, keeping everything else:
+- the exact same composition, camera angle, crop, poses, gestures, head sizes and positions;
+- the same painterly comic style, brush texture, line weight and lighting of image 1;
+- the same background, the same dark slate border frame around the edges, the same 800x800 size.
+
+Who replaces whom:
+- The red-haired girl (Madeline) becomes DEEPSEEK-CHAN (image 2): very long wavy hair, deep navy
+  roots fading to sky-blue tips, a curled ahoge, a white frilly maid headdress, dark navy
+  whale-fin ears with white fur underneath on both sides of the head, a small light-blue bow,
+  big sapphire-blue eyes; a navy maid dress with a white frilled collar and a black bow tie with
+  a blue gem. Where Madeline wears her blue winter jacket, she wears a navy winter coat over the
+  maid dress.
+- The bearded man (Theo) becomes CLAUDE-CHAN (image 3), a girl: very long straight ochre-orange
+  hair, a big orange sunburst-chrysanthemum flower ornament with a black ribbon bow and cream
+  ribbon tails, small gold drop earrings, warm amber eyes; her OWN outfit from the turnaround: an
+  ivory high frilled collar, a white capelet with orange flower embroidery, puffed sleeves with
+  frilled cuffs, a black cravat with an orange flower brooch, a long white dress with a black
+  corset waist. NO scarf, plaid shirt, jacket or backpack: those were Theo's.
+- Both keep the SAME expression as the person they replace (open grin, closed-eye smile, shock).
+- Images 2 and 3 are their character turnarounds (front, side, back). Both are pretty young
+  women: draw their faces and figures as in the turnarounds (soft, delicate anime faces, big
+  eyes, small nose and chin, slim neck and shoulders). Take NOTHING of Theo's or Madeline's
+  face shape, nose, jaw, brows or build: only their pose, gesture and expression.
+- Keep image 1's lighting, colours of the scene and loose brush texture, but the two girls must
+  look cute and attractive, clearly the characters of images 2 and 3.
+
+No text, letters, watermark or signature. Output one square image.
+
+=== 01_selfie
+@COMMON
+
+This photo: on the mountain at night. Claude-chan on the left with a cheerful open grin, making a
+"V" peace sign with two fingers above DeepSeek-chan's head (a playful bunny-ears prank). DeepSeek-
+chan on the right in front, looking up at the camera with a deadpan, unimpressed face, wearing her
+backpack strap like Madeline.
+
+=== 02_selfieCampfire
+@COMMON
+
+This photo: by the campfire, dark green background. Claude-chan on the left, eyes closed, a calm
+happy smile, leaning her head toward DeepSeek-chan. DeepSeek-chan on the right holds the camera
+with her raised arm (selfie arm reaching out to the top right) and smiles warmly.
+
+=== 03_selfieGondola
+@COMMON
+
+This photo: inside the gondola, a bright window behind them at the top right and purple dusk.
+DeepSeek-chan on the left in shock: wide eyes, open mouth, her ahoge bent in a zigzag, raising one
+open hand. Claude-chan on the right, behind her, sweating and grimacing nervously, eyes looking up.
+
+=== 04_selfieFilter
+Image 1 and image 2 are the same photo from Celeste: image 2 is image 1 with a photo filter
+applied (warm orange-red tint, darker brown shadows, film grain, a soft dark vignette, slightly
+blurred edges). Image 3 is our new version of image 1.
+
+Apply EXACTLY the same filter to image 3: same tint, same grain, same vignette and edge blur, same
+strength. Change nothing else: same drawing, same composition, same border frame, same size.
+No text. Output one square image.

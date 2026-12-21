@@ -1,0 +1,36 @@
+Redraw the pixel-art sprite sheet in image 1 with a different character: 奶鲸 ("Milk Whale"),
+a round cartoon whale mascot. Images 2 and 3 are her approved portraits: they ARE her design
+(shape, colours, eye, mouth). Image 4 is another sprite of ours: copy its pixel-art quality and
+level of detail only, not its character.
+
+Her body (from images 2 and 3), as a tiny pixel sprite:
+- A chubby, round, upright whale shaped like an egg or a pear: the head flows straight into the
+  body with no neck. A short rounded snout pointing the way she faces (right).
+- Bright DeepSeek blue on the back, the top of the head, the snout top, the flippers and the tail;
+  one big creamy white area on the belly, throat and lower jaw.
+- One white comma-shaped eye patch on the side of the head, with a small dark navy dot eye in its
+  front end (1 dark pixel at this size).
+- A wide soft smile; open, the mouth is dark maroon with a pink tongue.
+- Short blue flipper arms ending in small black mitten hands.
+- A blue whale tail with a two-lobed fluke at her lower back, curling up behind her.
+- She has NO legs. Where Badeline's legs walk, run or stand, 奶鲸 waddles and bounces on her round
+  bottom, with her tail fluke swinging for balance. Her black mitten hands do what Badeline's
+  hands do (push, climb, grab a ledge, wave).
+
+Keep EXACTLY from image 1:
+- The same 4x3 grid, the same 12 labels, and the same light grey pixel-grid background.
+- Every cell is one 32x32-pixel sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8
+  square aligned to the grid lines. No anti-aliasing, no gradients, no blur.
+- The same pose idea, facing direction (right), position in the cell and size as Badeline in
+  that cell. Standing, she fits the red box in cell 1 (Badeline including her purple hair), her
+  bottom on the same row as Badeline's feet. Do not draw Badeline's hair: 奶鲸 has none.
+
+Pixel style:
+- A 1-pixel dark navy outline (#1B1F4A) around the whole character, like the outline in image 4.
+- Flat colours, at most 2-3 shades per material, about 10 colours in total:
+  blue #4D6BFE / #2E44B8 / #8FA6FF, belly #F7F8FC / #D5DBEE, eye #1B1F4A, mouth #3A1420,
+  tongue #F27A93, hands #2B2B33.
+- At 32 pixels the eye is one dark pixel inside a 2-3 pixel white patch, and the hands are 1-2
+  pixel black dots. Keep her round and readable.
+
+Do not add text, shadows, borders or extra characters. Output one image.

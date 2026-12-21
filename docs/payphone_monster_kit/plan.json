@@ -1,0 +1,273 @@
+{
+ "size": [
+  112,
+  80
+ ],
+ "sheets": [
+  {
+   "sheet": "pm_01_idle",
+   "label": "idle",
+   "what": "the monster stands after its meal, breathing, mouth shut (looping)",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone83",
+    "phone84",
+    "phone85",
+    "phone86",
+    "phone87"
+   ]
+  },
+  {
+   "sheet": "pm_02_wake_1of2",
+   "label": "wake (1/2)",
+   "what": "the lamp flickers and the lamp post wakes up: eyes open on it",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone19",
+    "phone20",
+    "phone21",
+    "phone22",
+    "phone23"
+   ]
+  },
+  {
+   "sheet": "pm_03_wake_2of2",
+   "label": "wake (2/2)",
+   "what": "the lamp flickers and the lamp post wakes up: eyes open on it",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone24",
+    "phone25",
+    "phone26",
+    "phone27"
+   ]
+  },
+  {
+   "sheet": "pm_04_grow_1of2",
+   "label": "grow (1/2)",
+   "what": "the post bends and swells into the monster, its tongue lashes at the phone",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone28",
+    "phone29",
+    "phone30",
+    "phone31",
+    "phone32",
+    "phone33"
+   ]
+  },
+  {
+   "sheet": "pm_05_grow_2of2",
+   "label": "grow (2/2)",
+   "what": "the post bends and swells into the monster, its tongue lashes at the phone",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone34",
+    "phone35",
+    "phone36",
+    "phone37",
+    "phone38",
+    "phone39"
+   ]
+  },
+  {
+   "sheet": "pm_06_rise",
+   "label": "rise",
+   "what": "the monster stands up full size, opens its mouth towards the girl",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone40",
+    "phone41",
+    "phone42",
+    "phone43",
+    "phone44",
+    "phone45"
+   ]
+  },
+  {
+   "sheet": "pm_07_lunge_1of2",
+   "label": "lunge (1/2)",
+   "what": "a flash, then the monster screams with its mouth wide open and lunges at the girl",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone46",
+    "phone47",
+    "phone48",
+    "phone49"
+   ]
+  },
+  {
+   "sheet": "pm_08_lunge_2of2",
+   "label": "lunge (2/2)",
+   "what": "a flash, then the monster screams with its mouth wide open and lunges at the girl",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone50",
+    "phone51",
+    "phone52"
+   ]
+  },
+  {
+   "sheet": "pm_09_swallow_1of2",
+   "label": "swallow (1/2)",
+   "what": "it has swallowed her and lies flat on the ground where she stood",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone53",
+    "phone54",
+    "phone55",
+    "phone56"
+   ]
+  },
+  {
+   "sheet": "pm_10_swallow_2of2",
+   "label": "swallow (2/2)",
+   "what": "it has swallowed her and lies flat on the ground where she stood",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone57",
+    "phone58",
+    "phone59",
+    "phone60"
+   ]
+  },
+  {
+   "sheet": "pm_11_get_up_1of3",
+   "label": "get up (1/3)",
+   "what": "it gets up from the ground, chewing",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone61",
+    "phone62",
+    "phone63",
+    "phone64",
+    "phone65"
+   ]
+  },
+  {
+   "sheet": "pm_12_get_up_2of3",
+   "label": "get up (2/3)",
+   "what": "it gets up from the ground, chewing",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone66",
+    "phone67",
+    "phone68",
+    "phone69",
+    "phone70"
+   ]
+  },
+  {
+   "sheet": "pm_13_get_up_3of3",
+   "label": "get up (3/3)",
+   "what": "it gets up from the ground, chewing",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone71",
+    "phone72",
+    "phone73"
+   ]
+  },
+  {
+   "sheet": "pm_14_chew_1of2",
+   "label": "chew (1/2)",
+   "what": "it stands chewing, mouth shut, licking its lips",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone74",
+    "phone75",
+    "phone76",
+    "phone77",
+    "phone78"
+   ]
+  },
+  {
+   "sheet": "pm_15_chew_2of2",
+   "label": "chew (2/2)",
+   "what": "it stands chewing, mouth shut, licking its lips",
+   "box": [
+    0,
+    0,
+    112,
+    80
+   ],
+   "frames": [
+    "phone79",
+    "phone80",
+    "phone81",
+    "phone82"
+   ]
+  }
+ ],
+ "repeats": {}
+}

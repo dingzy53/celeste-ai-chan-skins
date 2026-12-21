@@ -1,0 +1,14 @@
+{
+ "2_3": {
+  "boxes": [[21, 29, 41, 51], [74, 51, 97, 75]],
+  "note": "There is NO Theo in this picture. The purple-haired girl floating at the upper left is Badeline: she becomes PROXY-CHAN (orange hair with blue tips, a BLACK dress, no white apron). The red-haired girl standing at the right is Madeline: she becomes DEEPSEEK-CHAN. The cooking pot on its stand and the grey, unlit campfire stones between them are objects, not people: they stay EXACTLY as they are, the fire is NOT lit."
+ },
+ "5H_d-00": {
+  "boxes": [[46, 14, 74, 55]],
+  "note": "Madeline holds a big crystal over her head with Theo frozen inside it. Madeline becomes DEEPSEEK-CHAN, holding the crystal the same way. Inside the crystal, Theo becomes CLAUDE-CHAN frozen in the crystal exactly like image 3 (long orange hair, white dress), filling the crystal as Theo does. The crystal's pale-blue faceted outline and shine stay exactly the same; the crystal is never empty."
+ },
+ "5_e-00": {
+  "boxes": [[46, 14, 75, 55]],
+  "note": "Madeline (right of the blue tentacle statue) holds a big crystal over her head with Theo frozen inside it; her red hair streams to the left. Madeline becomes DEEPSEEK-CHAN, holding the crystal the same way, her navy hair streaming the same way. Inside the crystal, Theo becomes CLAUDE-CHAN frozen in the crystal exactly like image 3 (long orange hair, white dress), filling the crystal as Theo does. The crystal's pale-blue faceted outline and shine stay exactly the same; the crystal is never empty. The blue tentacle statue, the red vines and everything else stay exactly as they are."
+ }
+}

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Stable entry point: ./nb run <jobdir> …  (picks a node that exists even outside an interactive shell)
+for N in "$HOME/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node" \
+         "$HOME/.local/share/fnm/node-versions/v26.9.0/installation/bin/node" \
+         /opt/homebrew/bin/node /usr/local/bin/node "$(command -v node)"; do
+  [ -x "$N" ] && exec "$N" "$(dirname "$0")/runner.mjs" "$@"
+done
+echo '{"exit":30,"message":"node not found"}'; exit 30

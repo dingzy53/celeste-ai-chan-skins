@@ -1,0 +1,6 @@
+# built from bin/cuaa.swift by bin/build.sh
+bin/cuaa
+# per-job state, screenshots and logs the runner writes next to itself
+jobs/
+evidence/
+logs/

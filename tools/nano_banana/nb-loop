@@ -1,0 +1,40 @@
+#!/bin/bash
+# Unattended loop: ./nb-loop <jobdir>
+# Runs `nb run` in batches until the job is done, sleeping through Gemini quota resets.
+# Keeps the Mac and display awake while it runs. Stop it with Ctrl+C.
+# One status line per event goes to logs/loop-<job>.log (small, for whoever watches).
+JOB="$1"; [ -d "$JOB" ] || { echo "usage: nb-loop <jobdir>"; exit 1; }
+HERE="$(cd "$(dirname "$0")" && pwd)"
+NAME="$(basename "$JOB")"
+LOOPLOG="$HERE/logs/loop-$NAME.log"
+mkdir -p "$HERE/logs"
+note() { echo "[$(date +%H:%M)] $*" | tee -a "$LOOPLOG"; }
+
+# keep the system and the display awake for as long as this script runs
+caffeinate -dimsu -w $$ &
+
+ui_stops=0
+while true; do
+  OUT="$("$HERE/nb" run "$JOB" --max 4 | tee /dev/stderr)"
+  LAST="$(printf '%s\n' "$OUT" | tail -1)"
+  CODE="$(printf '%s' "$LAST" | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin).get("exit",99))' 2>/dev/null || echo 99)"
+  PENDING="$(printf '%s' "$LAST" | /usr/bin/python3 -c 'import json,sys; d=json.load(sys.stdin); print(d.get("pending",0)+d.get("retry",0)+d.get("in_progress",0))' 2>/dev/null || echo "?")"
+  RESET="$(printf '%s' "$LAST" | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin).get("next_reset") or "")' 2>/dev/null)"
+  [ "$CODE" = 20 ] || ui_stops=0
+  case "$CODE" in
+    0)  if [ "$PENDING" = 0 ]; then note "DONE: nothing pending"; exit 0; fi
+        note "batch done, $PENDING pending"; sleep 5 ;;
+    2)  note "STOP: only failed/blocked sheets left (exit 2)"; exit 2 ;;
+    10) secs=1800
+        if [ -n "$RESET" ]; then
+          secs=$(/usr/bin/python3 -c "import datetime as d,sys; t=d.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00')); print(max(300,int((t-d.datetime.now(d.timezone.utc)).total_seconds())+180))" "$RESET" 2>/dev/null || echo 1800)
+        fi
+        note "both accounts limited; sleeping $((secs/60)) min (reset $RESET)"; sleep "$secs" ;;
+    11) note "another run holds the lock; waiting 5 min"; sleep 300 ;;
+    12) note "Gemini unavailable; waiting 20 min"; sleep 1200 ;;
+    20) ui_stops=$((ui_stops+1))
+        if [ "$ui_stops" -ge 3 ]; then note "STOP: lost the page 3 runs in a row (exit 20)"; exit 20; fi
+        note "lost the page (exit 20, $ui_stops/3); retrying in 3 min"; sleep 180 ;;
+    *)  note "STOP: exit $CODE: $LAST"; exit "$CODE" ;;
+  esac
+done

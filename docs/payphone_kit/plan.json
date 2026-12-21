@@ -1,0 +1,139 @@
+{
+ "size": [
+  112,
+  80
+ ],
+ "sheets": [
+  {
+   "sheet": "pp_01_pick_up_1of2",
+   "label": "pick up (1/2)",
+   "what": "she walks up to the payphone on the lamp post, lifts the receiver and talks",
+   "box": [
+    43,
+    62,
+    58,
+    80
+   ],
+   "frames": [
+    "phone01",
+    "phone02",
+    "phone03",
+    "phone04",
+    "phone05"
+   ]
+  },
+  {
+   "sheet": "pp_02_pick_up_2of2",
+   "label": "pick up (2/2)",
+   "what": "she walks up to the payphone on the lamp post, lifts the receiver and talks",
+   "box": [
+    42,
+    61,
+    59,
+    80
+   ],
+   "frames": [
+    "phone06",
+    "phone07",
+    "phone08",
+    "phone09",
+    "phone10"
+   ]
+  },
+  {
+   "sheet": "pp_03_jump_back",
+   "label": "jump back",
+   "what": "startled, she jumps back from the phone",
+   "box": [
+    30,
+    61,
+    56,
+    80
+   ],
+   "frames": [
+    "phone12",
+    "phone13",
+    "phone14",
+    "phone15",
+    "phone16"
+   ]
+  },
+  {
+   "sheet": "pp_04_transform_1of2",
+   "label": "transform (1/2)",
+   "what": "she stands still and watches the phone turn into a monster beside her",
+   "box": [
+    30,
+    62,
+    45,
+    80
+   ],
+   "frames": [
+    "phone28",
+    "phone29",
+    "phone30",
+    "phone31",
+    "phone34"
+   ]
+  },
+  {
+   "sheet": "pp_05_transform_2of2",
+   "label": "transform (2/2)",
+   "what": "she stands still and watches the phone turn into a monster beside her",
+   "box": [
+    30,
+    62,
+    45,
+    80
+   ],
+   "frames": [
+    "phone35",
+    "phone37",
+    "phone38",
+    "phone39",
+    "phone40"
+   ]
+  },
+  {
+   "sheet": "pp_06_eat",
+   "label": "eat",
+   "what": "she stands still, then the monster swallows her and she is gone",
+   "box": [
+    30,
+    62,
+    45,
+    80
+   ],
+   "frames": [
+    "phone51"
+   ]
+  }
+ ],
+ "repeats": {
+  "phone11": "phone10",
+  "phone17": "phone16",
+  "phone18": "phone16",
+  "phone19": "phone16",
+  "phone20": "phone16",
+  "phone21": "phone16",
+  "phone22": "phone16",
+  "phone23": "phone16",
+  "phone24": "phone16",
+  "phone25": "phone16",
+  "phone26": "phone16",
+  "phone27": "phone16",
+  "phone32": "phone31",
+  "phone33": "phone31",
+  "phone36": "phone31",
+  "phone41": "phone31",
+  "phone42": "phone31",
+  "phone43": "phone31",
+  "phone44": "phone31",
+  "phone45": "phone31",
+  "phone46": "phone31",
+  "phone47": "phone31",
+  "phone48": "phone31",
+  "phone49": "phone31",
+  "phone50": "phone31"
+ }
+}

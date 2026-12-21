@@ -1,0 +1,73 @@
+# Main skin (shown in Mod Options > Skin Mod Helper > Player Skins)
+- SkinName: DeepSeekChanMaid
+  Player_List: true
+  Silhouette_List: false     # the replay ghost is DeepSeekChanGhost below
+  Character_ID: DeepSeekChanMaid
+  hashSeed: DeepSeekChanMaid_WhaleMaid
+  OtherSprite_Path: DeepSeekChan/xml   # dialogue portraits (Graphics/DeepSeekChan/xml/Portraits.xml)
+  Mod: DeepSeekChanMaidSkin
+
+# Auto-used while the player has no backpack (prologue, epilogue, some cutscenes)
+- SkinName: DeepSeekChanMaid_NB
+  Player_List: false
+  Silhouette_List: false
+  Character_ID: DeepSeekChanMaid_NB
+  hashSeed: DeepSeekChanMaid_WhaleMaid_NB
+  OtherSprite_Path: DeepSeekChan/xml
+  Mod: DeepSeekChanMaidSkin
+
+# Proxy-chan as the player: pick her as the "Otherself variant" (turn on "Show Otherself variant"),
+# used for Badeline-as-player (Ch.9, the "Play as Badeline" variant). Listed as a player skin too.
+- SkinName: ProxyChanOtherself
+  Player_List: true
+  Silhouette_List: false
+  Character_ID: ProxyChanOtherself
+  hashSeed: DeepSeekChanMaid_ProxyChanOtherself
+  OtherSprite_Path: DeepSeekChan/xml
+  Mod: DeepSeekChanMaidSkin
+
+# DeepSeek-chan's replay ghost: pick it as the "Silhouette variant" (white, like vanilla)
+- SkinName: DeepSeekChanGhost
+  Player_List: false
+  Silhouette_List: true
+  Character_ID: DeepSeekChanGhost
+  hashSeed: DeepSeekChanMaid_Ghost
+  OtherSprite_Path: DeepSeekChan/xml
+  Mod: DeepSeekChanMaidSkin
+
+# General skin (Mod Options > Skin Mod Helper > General Skins): Theo -> Claude-chan (sprite, Ch.5 crystal, portraits)
+- SkinName: ClaudeChanTheo
+  General_List: true
+  OtherSprite_ExPath: ClaudeChan/xml
+  Mod: DeepSeekChanMaidSkin
+
+# v1.6 cast: one general skin per character, so each can be switched off on its own
+- SkinName: GPTChanGranny
+  General_List: true
+  OtherSprite_ExPath: GPTChan/xml
+  Mod: DeepSeekChanMaidSkin
+
+- SkinName: GeminiChanOshiro
+  General_List: true
+  OtherSprite_ExPath: GeminiChan/xml
+  Mod: DeepSeekChanMaidSkin
+
+- SkinName: QwenChanEx
+  General_List: true
+  OtherSprite_ExPath: QwenChan/xml
+  Mod: DeepSeekChanMaidSkin
+
+- SkinName: LiangMomPhone
+  General_List: true
+  OtherSprite_ExPath: LiangMom/xml
+  Mod: DeepSeekChanMaidSkin
+
+- SkinName: RiceBowlBerries
+  General_List: true
+  OtherSprite_ExPath: RiceBowl/xml
+  Mod: DeepSeekChanMaidSkin
+
+- SkinName: IronBasinRefill
+  General_List: true
+  OtherSprite_ExPath: IronBasin/xml
+  Mod: DeepSeekChanMaidSkin

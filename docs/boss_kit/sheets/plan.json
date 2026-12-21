@@ -1,0 +1,330 @@
+{
+ "sheets": [
+  {
+   "sheet": "01_idle_1of2",
+   "label": "idle (1/2)",
+   "box": [
+    28,
+    31,
+    71,
+    81
+   ],
+   "frames": [
+    "boss00",
+    "boss01",
+    "boss02",
+    "boss03",
+    "boss04",
+    "boss05",
+    "boss06",
+    "boss07",
+    "boss08"
+   ]
+  },
+  {
+   "sheet": "02_idle_2of2",
+   "label": "idle (2/2)",
+   "box": [
+    23,
+    30,
+    79,
+    81
+   ],
+   "frames": [
+    "boss09",
+    "boss10",
+    "boss11",
+    "boss18",
+    "boss19",
+    "boss20",
+    "boss21",
+    "boss22",
+    "boss23"
+   ]
+  },
+  {
+   "sheet": "03_attack1_1of2",
+   "label": "attack1 (1/2)",
+   "box": [
+    28,
+    31,
+    71,
+    81
+   ],
+   "frames": [
+    "boss24",
+    "boss25",
+    "boss26",
+    "boss27",
+    "boss28",
+    "boss29",
+    "boss30"
+   ]
+  },
+  {
+   "sheet": "04_attack1_2of2",
+   "label": "attack1 (2/2)",
+   "box": [
+    28,
+    31,
+    71,
+    80
+   ],
+   "frames": [
+    "boss31",
+    "boss32",
+    "boss33",
+    "boss34",
+    "boss35",
+    "boss36"
+   ]
+  },
+  {
+   "sheet": "05_attack1_recoil",
+   "label": "attack1 recoil",
+   "box": [
+    19,
+    31,
+    71,
+    81
+   ],
+   "frames": [
+    "boss40",
+    "boss41",
+    "boss42",
+    "boss43",
+    "boss44",
+    "boss45"
+   ]
+  },
+  {
+   "sheet": "06_attack2_begin_1of2",
+   "label": "attack2 begin (1/2)",
+   "box": [
+    27,
+    29,
+    69,
+    66
+   ],
+   "frames": [
+    "charge00",
+    "charge01",
+    "charge02",
+    "charge03",
+    "charge04",
+    "charge05",
+    "charge06",
+    "charge07",
+    "charge08"
+   ]
+  },
+  {
+   "sheet": "07_attack2_begin_2of2",
+   "label": "attack2 begin (2/2)",
+   "box": [
+    27,
+    29,
+    69,
+    63
+   ],
+   "frames": [
+    "charge09",
+    "charge10",
+    "charge11",
+    "charge12",
+    "charge13",
+    "charge14",
+    "charge15",
+    "charge16",
+    "charge17"
+   ]
+  },
+  {
+   "sheet": "08_attack2_aim_lock_1of2",
+   "label": "attack2 aim + lock (1/2)",
+   "box": [
+    20,
+    23,
+    69,
+    72
+   ],
+   "frames": [
+    "charge29",
+    "charge30",
+    "charge31",
+    "charge32",
+    "charge33",
+    "charge34"
+   ]
+  },
+  {
+   "sheet": "09_attack2_aim_lock_2of2",
+   "label": "attack2 aim + lock (2/2)",
+   "box": [
+    21,
+    25,
+    69,
+    64
+   ],
+   "frames": [
+    "charge35",
+    "charge36",
+    "charge37",
+    "charge38",
+    "charge39"
+   ]
+  },
+  {
+   "sheet": "10_attack2_recoil",
+   "label": "attack2 recoil",
+   "box": [
+    20,
+    17,
+    70,
+    66
+   ],
+   "frames": [
+    "charge40",
+    "charge41",
+    "charge42",
+    "charge43",
+    "charge44",
+    "charge45"
+   ]
+  },
+  {
+   "sheet": "11_hit",
+   "label": "hit",
+   "box": [
+    20,
+    25,
+    76,
+    76
+   ],
+   "frames": [
+    "hit01",
+    "hit04",
+    "hit06",
+    "hit17",
+    "hit18",
+    "hit19"
+   ]
+  },
+  {
+   "sheet": "12_scared_1of2",
+   "label": "scared (1/2)",
+   "box": [
+    28,
+    32,
+    68,
+    64
+   ],
+   "frames": [
+    "scared00",
+    "scared01",
+    "scared02",
+    "scared03",
+    "scared04",
+    "scared05",
+    "scared06",
+    "scared07"
+   ]
+  },
+  {
+   "sheet": "13_scared_2of2",
+   "label": "scared (2/2)",
+   "box": [
+    36,
+    32,
+    61,
+    64
+   ],
+   "frames": [
+    "scared09",
+    "scared13",
+    "scared14",
+    "scared15",
+    "scared16",
+    "scared17",
+    "scared18",
+    "scared19"
+   ]
+  },
+  {
+   "sheet": "14_scared_transition_1of2",
+   "label": "scared transition (1/2)",
+   "box": [
+    34,
+    32,
+    60,
+    63
+   ],
+   "frames": [
+    "scared20",
+    "scared21",
+    "scared22",
+    "scared23",
+    "scared24",
+    "scared25"
+   ]
+  },
+  {
+   "sheet": "15_scared_transition_2of2",
+   "label": "scared transition (2/2)",
+   "box": [
+    37,
+    48,
+    58,
+    63
+   ],
+   "frames": [
+    "scared26",
+    "scared27",
+    "scared28",
+    "scared29",
+    "scared35"
+   ]
+  }
+ ],
+ "repeats": {
+  "boss12": "boss00",
+  "boss13": "boss01",
+  "boss14": "boss02",
+  "boss15": "boss03",
+  "boss16": "boss04",
+  "boss17": "boss05",
+  "charge18": "charge07",
+  "charge19": "charge08",
+  "charge20": "charge09",
+  "charge21": "charge10",
+  "charge22": "charge11",
+  "charge23": "charge12",
+  "charge24": "charge13",
+  "charge25": "charge14",
+  "charge26": "charge15",
+  "charge27": "charge16",
+  "charge28": "charge17",
+  "hit00": "charge00",
+  "hit13": "hit10",
+  "hit14": "hit11",
+  "hit15": "hit12",
+  "scared08": "scared04",
+  "scared10": "scared06",
+  "scared11": "scared07",
+  "scared12": "scared04",
+  "scared30": "scared29"
+ },
+ "vanilla": [
+  "hit02",
+  "hit03",
+  "hit05",
+  "hit07",
+  "hit08",
+  "hit09",
+  "hit10",
+  "hit11",
+  "hit12",
+  "hit16"
+ ],
+ "not_redrawn": "beam, beamStart, projectile (attacks); boss 37-39 and 46-116, scared 31-34 (not played by Sprites.xml)"
+}

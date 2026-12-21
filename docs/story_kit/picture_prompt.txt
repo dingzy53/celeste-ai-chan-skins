@@ -1,0 +1,23 @@
+Image 1 is an old sepia photograph from the ending of the game Celeste (a painted illustration):
+two people side by side in front of a snowy mountain. Redraw it as the same old photo of two
+different characters, drawn to match THEIR OWN character sheets, not the people in image 1:
+
+- right: a YOUNG GPT-chan exactly as in image 2 (long wavy white hair, curled ahoge, curved white
+  dragon horns, pointed ears, white knot-flower hair ornament with tassels, her own dress),
+  grinning happily;
+- left: Copilot-chan exactly as in image 3: a girl with her own face, purple eyes and body shape,
+  very long wavy hair falling past her waist (pink and lavender at the top fading through blue,
+  green and yellow to orange tips; here in sepia tones), a curled ahoge, a white ribbon, the
+  black headset with a microphone, a long white coat with a pale belt worn open over a grey
+  turtleneck dress, white tights and white ankle boots. A soft gentle smile, looking at GPT-chan.
+  Leave out the glitch pixels and the hologram base from image 3.
+
+The person on the left in image 1 is a man: do NOT copy his face, jaw, build, haircut or suit.
+Copilot-chan's design comes only from image 3; image 1 only gives where she stands.
+
+Keep from image 1: the aspect ratio, the torn photo border, the mountain, clouds and pine trees,
+roughly where each character stands and how big they are, the flat-colour comic style with thick
+dark outlines, and the faded sepia / grey monochrome palette of an old photo (no bright colours).
+Use images 2 and 3 for the characters' designs, not their rendering style.
+No text, letters, logo, badge, watermark or signature (remove the handwriting in the corner).
+Output one image.

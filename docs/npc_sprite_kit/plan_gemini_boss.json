@@ -1,0 +1,190 @@
+{
+ "char": "gemini_boss",
+ "vanilla": "oshiro",
+ "size": 96,
+ "sheets": [
+  {
+   "sheet": "gemini_boss_01_boss_idle",
+   "label": "boss idle",
+   "box": [
+    32,
+    27,
+    67,
+    74
+   ],
+   "frames": [
+    "boss13",
+    "boss14",
+    "boss15",
+    "boss16",
+    "boss17",
+    "boss18",
+    "boss19",
+    "boss20"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_02_boss_respawn_1of2",
+   "label": "boss respawn (1/2)",
+   "box": [
+    28,
+    35,
+    77,
+    72
+   ],
+   "frames": [
+    "boss00",
+    "boss01",
+    "boss02",
+    "boss03",
+    "boss04",
+    "boss05"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_03_boss_respawn_2of2",
+   "label": "boss respawn (2/2)",
+   "box": [
+    26,
+    26,
+    77,
+    75
+   ],
+   "frames": [
+    "boss06",
+    "boss07",
+    "boss08",
+    "boss09",
+    "boss10",
+    "boss11"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_04_boss_charge_dash_1of2",
+   "label": "boss charge + dash (1/2)",
+   "box": [
+    26,
+    31,
+    73,
+    78
+   ],
+   "frames": [
+    "boss21",
+    "boss22",
+    "boss23",
+    "boss24",
+    "boss25",
+    "boss26",
+    "boss27"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_05_boss_charge_dash_2of2",
+   "label": "boss charge + dash (2/2)",
+   "box": [
+    18,
+    33,
+    88,
+    71
+   ],
+   "frames": [
+    "boss28",
+    "boss29",
+    "boss30",
+    "boss34",
+    "boss35",
+    "boss36",
+    "boss37"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_06_boss_transform_back_1of3",
+   "label": "boss transform back (1/3)",
+   "box": [
+    25,
+    29,
+    65,
+    73
+   ],
+   "frames": [
+    "boss39",
+    "boss40",
+    "boss41",
+    "boss42",
+    "boss43",
+    "boss44",
+    "boss45",
+    "boss46"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_07_boss_transform_back_2of3",
+   "label": "boss transform back (2/3)",
+   "box": [
+    32,
+    37,
+    63,
+    70
+   ],
+   "frames": [
+    "boss47",
+    "boss48",
+    "boss49",
+    "boss50",
+    "boss51",
+    "boss52",
+    "boss53",
+    "boss54"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_08_boss_transform_back_3of3",
+   "label": "boss transform back (3/3)",
+   "box": [
+    39,
+    39,
+    57,
+    60
+   ],
+   "frames": [
+    "boss55",
+    "boss56",
+    "boss57",
+    "boss64",
+    "boss66",
+    "boss67"
+   ]
+  },
+  {
+   "sheet": "gemini_boss_09_boss_hurt",
+   "label": "boss hurt",
+   "box": [
+    27,
+    29,
+    72,
+    71
+   ],
+   "frames": [
+    "boss68",
+    "boss69",
+    "boss70",
+    "boss71",
+    "boss72"
+   ]
+  }
+ ],
+ "repeats": {
+  "boss12": "boss13",
+  "boss31": "boss26",
+  "boss32": "boss30",
+  "boss33": "boss26",
+  "boss38": "boss13",
+  "boss58": "boss56",
+  "boss59": "boss57",
+  "boss60": "boss56",
+  "boss61": "boss57",
+  "boss62": "boss56",
+  "boss63": "boss57",
+  "boss65": "boss64"
+ }
+}

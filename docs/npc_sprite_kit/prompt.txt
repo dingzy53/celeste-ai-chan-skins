@@ -1,0 +1,21 @@
+Redraw the pixel-art sprite frames in image 1 with {NAME}. Image 1 is {WAS} from Celeste: use it
+ONLY for the pose, position, size, timing and effects of each frame, never for that character's
+design or colours. Design: {DESIGN}. Image 2 is a large portrait of her: use it for her design and
+colours only. Image 3 is our player character's in-game sprite (a small maid girl, 32 px tall):
+copy its pixel style exactly (1-pixel dark outline, flat colours, very simple shapes, the same
+amount of detail), so she fits next to it in the game.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, the same cell size and the same pixel-grid
+  background.
+- Each cell is one sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8 square on the
+  grid lines. No anti-aliasing, gradients, glow, blur or soft shading.
+- The same pose, position in the cell and size as the character in that cell: her head and body
+  sit where the character's head and body are, and she is no taller or wider.
+- The cells are consecutive animation frames: change only what changes between the cells of
+  image 1; everything else stays identical.
+- Effect pixels that are not the character (cyan spirit swirls, sparks, dust, the broom, white
+  flashes) stay exactly as drawn in image 1, same shape, place and colour. An all-white flash
+  frame stays an all-white silhouette of her.
+
+Do not add text, shadows, borders, a background scene or extra characters. Output one image.

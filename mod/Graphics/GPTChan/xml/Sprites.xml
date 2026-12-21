@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+  <granny path="GPTChan/oldlady/" start="idle">
+    <Justify x=".5" y="1" />
+
+    <Loop id="idle" path="idle" delay="0.15" />
+    <Loop id="walk" path="walk" delay="0.1" />
+    <Loop id="laugh" path="laugh" delay="0.1" />
+    <Anim id="airQuotes" path="quotes" delay="0.16" frames="0-11" goto="pointCane"/>
+    <Loop id="pointCane" path="quotes" delay="0.16" frames="12-28" />
+  </granny>
+</Sprites>

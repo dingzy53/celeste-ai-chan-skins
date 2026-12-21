@@ -1,0 +1,55 @@
+#!/bin/bash
+# Several versions of every sheet: ./nb-rolls <jobdir> [N]     (default N=3)
+# Runs `nb run` until every sheet has a result, then re-rolls (`--redo --only`) only the sheets that
+# have fewer than N results (<id>.png, <id>_v2.png, ...), so a pass cut short by a quota limit never
+# re-rolls a sheet twice. Waits through quota resets, busy locks and outages like nb-loop.
+# Ends with ROLLS DONE, or STOP and the exit code. One line per event goes to logs/rolls-<job>.log.
+JOB="$1"; N="${2:-3}"; [ -d "$JOB" ] || { echo "usage: nb-rolls <jobdir> [N]"; exit 1; }
+HERE="$(cd "$(dirname "$0")" && pwd)"
+NAME="$(basename "$JOB")"
+RES="$HERE/jobs/$NAME/results"
+LOG="$HERE/logs/rolls-$NAME.log"
+mkdir -p "$HERE/logs"
+note() { echo "[$(date +%H:%M)] $*" | tee -a "$LOG"; }
+caffeinate -dimsu -w $$ &
+
+# sheet ids (the job's subfolders) that have a result but fewer than N, and are not failed
+short() {
+  /usr/bin/python3 - "$JOB" "$RES" "$N" "$HERE/jobs/$NAME/state.json" <<'PY'
+import glob, json, os, sys
+job, res, n, state = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+st = json.load(open(state))['sheets'] if os.path.exists(state) else {}
+ids = []
+for d in sorted(glob.glob(os.path.join(job, '*/'))):
+    i = os.path.basename(d.rstrip('/'))
+    k = len(glob.glob(os.path.join(res, i + '.png')) + glob.glob(os.path.join(res, i + '_v[0-9]*.png')))
+    if 0 < k < n and st.get(i, {}).get('status') != 'failed':
+        ids.append(i)
+print(','.join(ids))
+PY
+}
+# the exit code and next_reset of the last JSON line
+field() { printf '%s' "$1" | /usr/bin/python3 -c "import json,sys; v=json.load(sys.stdin).get('$2'); print('' if v is None or v == [] else v)" 2>/dev/null; }
+
+ui=0
+while true; do
+  OUT="$("$HERE/nb" run "$JOB" | tail -1)"; CODE="$(field "$OUT" exit)"
+  if [ "$CODE" = 0 ] && [ "$(field "$OUT" pending)$(field "$OUT" retry)" = "" ]; then
+    ids="$(short)"
+    [ -z "$ids" ] && { note "ROLLS DONE: every sheet has $N results (or failed: ./nb status)"; exit 0; }
+    OUT="$("$HERE/nb" run "$JOB" --redo --only "$ids" --max 1 | tail -1)"; CODE="$(field "$OUT" exit)"
+  fi
+  [ "$CODE" = 20 ] || ui=0
+  case "$CODE" in
+    0)  note "$(field "$OUT" message)" ;;
+    2)  note "STOP: only failed/blocked sheets left (exit 2): ./nb status $JOB"; exit 2 ;;
+    10) R="$(field "$OUT" next_reset)"
+        secs=$(/usr/bin/python3 -c "import datetime as d,sys; t=d.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00')); print(max(300,int((t-d.datetime.now(d.timezone.utc)).total_seconds())+180))" "$R" 2>/dev/null || echo 1800)
+        note "accounts limited; sleeping $((secs/60)) min (reset $R)"; sleep "$secs" ;;
+    11) note "another run holds the lock; waiting 5 min"; sleep 300 ;;
+    12) note "Gemini unavailable; waiting 20 min"; sleep 1200 ;;
+    20) ui=$((ui+1)); [ "$ui" -ge 3 ] && { note "STOP: lost the page 3 times (exit 20)"; exit 20; }
+        note "lost the page (exit 20, $ui/3); retrying in 3 min"; sleep 180 ;;
+    *)  note "STOP: exit $CODE: $OUT"; exit "${CODE:-99}" ;;
+  esac
+done

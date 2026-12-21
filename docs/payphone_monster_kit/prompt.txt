@@ -1,0 +1,31 @@
+Redraw the pixel-art animation frames in image 1 with a new monster. Image 1 is a payphone cutscene
+from Celeste: a street lamp post with a payphone that comes alive, turns into a dark many-eyed
+monster and swallows the small maid girl standing next to it. Use image 1 ONLY for the timing,
+the motion, the position and the size of the monster in each frame, never for its design.
+
+The new monster is the round orange mascot of images 2 to 4 (front, three-quarter and side
+views): a big egg-shaped orange body with a large cream oval belly patch, a small round orange
+head on top with short dark-brown curly hair, black rectangular glasses with big round cartoon
+eyes, short orange arms with black gloves, short orange legs with black shoes. As a monster it
+stays recognisably this mascot (same colours, hair, glasses, belly patch, gloves), but it is
+huge and grotesquely comic: its mouth can open enormously wide (dark red inside with a row of
+blocky white teeth) and stretch like rubber. Where image 1's monster grows out of the lamp post,
+the post's wood turns orange and swells into the mascot's body, the lamp becomes its curly hair
+and the payphone sinks into its belly; where image 1 shows many eyes, show the glasses and its
+two eyes instead.
+
+Pixel style: copy image 1 exactly (1-pixel dark outline, flat colours, very simple shapes, the
+same amount of detail). Each cell is one sprite frame drawn at 8x on a pixel grid, so each sprite
+pixel is a crisp 8x8 square on the grid lines. No anti-aliasing, gradients, glow, blur or soft
+shading.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, the same cell size and the same pixel-grid
+  background. Nothing outside the monster, the girl, the snow and the effects.
+- The small maid girl (navy hair, white headdress and apron): same pixels, same place, unchanged.
+- The snow on the ground and the effect pixels (blue sparks, debris, the flash) stay where they
+  are; an all-blue flash frame becomes a flash in the same colours shaped like the new monster.
+- The cells are consecutive animation frames: change only what changes between the cells of
+  image 1; everything else stays identical.
+
+Do not add text, shadows, borders, a background scene or extra characters. Output one image.

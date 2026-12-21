@@ -1,0 +1,52 @@
+# Checks every push and pull request without the game: the three mods' everest.yaml, SkinModHelperConfig,
+# dialog files and HairConfig parse and agree, the packages hold only what a mod may ship, and the built
+# zips install (everest.yaml at the root, no hidden files). The checks that compare frames with Celeste's
+# own files need the game (tools/fetch_vanilla.sh) and run locally: tools/test_offline.sh.
+name: Test
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            mod
+            mod_names
+            mod_story
+            tools
+            tests
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install Python packages
+        run: pip install pillow numpy
+
+      - name: Build the mod zips
+        run: sh tools/build_release.sh
+
+      - name: Check the mods (no game files)
+        run: python -I tools/check_mod.py --no-vanilla --quiet
+
+      - name: Unit tests
+        # the tests that need Celeste's files skip themselves here
+        run: python -I -m unittest discover -s tests -v
+
+      - name: Keep the zips for a look
+        uses: actions/upload-artifact@v7
+        with:
+          name: mod-zips
+          path: dist/*.zip
+          retention-days: 7

@@ -1,0 +1,322 @@
+{
+ "char": "gemini",
+ "vanilla": "oshiro",
+ "size": 96,
+ "sheets": [
+  {
+   "sheet": "gemini_01_idle_1of2",
+   "label": "idle (1/2)",
+   "box": [
+    42,
+    38,
+    55,
+    60
+   ],
+   "frames": [
+    "oshiro31",
+    "oshiro32",
+    "oshiro33",
+    "oshiro34",
+    "oshiro35",
+    "oshiro36"
+   ]
+  },
+  {
+   "sheet": "gemini_02_idle_2of2",
+   "label": "idle (2/2)",
+   "box": [
+    42,
+    37,
+    55,
+    59
+   ],
+   "frames": [
+    "oshiro37",
+    "oshiro38",
+    "oshiro39",
+    "oshiro40",
+    "oshiro41"
+   ]
+  },
+  {
+   "sheet": "gemini_03_appear_1of3",
+   "label": "appear (1/3)",
+   "box": [
+    0,
+    0,
+    60,
+    65
+   ],
+   "frames": [
+    "oshiro00",
+    "oshiro01",
+    "oshiro02",
+    "oshiro03",
+    "oshiro04",
+    "oshiro05",
+    "oshiro06",
+    "oshiro07",
+    "oshiro08"
+   ]
+  },
+  {
+   "sheet": "gemini_04_appear_2of3",
+   "label": "appear (2/3)",
+   "box": [
+    37,
+    40,
+    63,
+    65
+   ],
+   "frames": [
+    "oshiro09",
+    "oshiro10",
+    "oshiro11",
+    "oshiro12",
+    "oshiro13",
+    "oshiro14",
+    "oshiro15",
+    "oshiro16",
+    "oshiro17"
+   ]
+  },
+  {
+   "sheet": "gemini_05_appear_3of3",
+   "label": "appear (3/3)",
+   "box": [
+    33,
+    35,
+    62,
+    65
+   ],
+   "frames": [
+    "oshiro18",
+    "oshiro19",
+    "oshiro20",
+    "oshiro21",
+    "oshiro22",
+    "oshiro23",
+    "oshiro24",
+    "oshiro25"
+   ]
+  },
+  {
+   "sheet": "gemini_06_move_1of2",
+   "label": "move (1/2)",
+   "box": [
+    42,
+    38,
+    57,
+    60
+   ],
+   "frames": [
+    "oshiro42",
+    "oshiro43",
+    "oshiro44",
+    "oshiro45",
+    "oshiro46",
+    "oshiro47"
+   ]
+  },
+  {
+   "sheet": "gemini_07_move_2of2",
+   "label": "move (2/2)",
+   "box": [
+    42,
+    37,
+    57,
+    59
+   ],
+   "frames": [
+    "oshiro48",
+    "oshiro49",
+    "oshiro50",
+    "oshiro51",
+    "oshiro52"
+   ]
+  },
+  {
+   "sheet": "gemini_08_transform_1of3",
+   "label": "transform (1/3)",
+   "box": [
+    39,
+    26,
+    62,
+    65
+   ],
+   "frames": [
+    "oshiro53",
+    "oshiro54",
+    "oshiro55",
+    "oshiro56",
+    "oshiro57",
+    "oshiro58",
+    "oshiro59"
+   ]
+  },
+  {
+   "sheet": "gemini_09_transform_2of3",
+   "label": "transform (2/3)",
+   "box": [
+    8,
+    5,
+    90,
+    78
+   ],
+   "frames": [
+    "oshiro60",
+    "oshiro61",
+    "oshiro62",
+    "oshiro63",
+    "oshiro64",
+    "oshiro65",
+    "oshiro66"
+   ]
+  },
+  {
+   "sheet": "gemini_10_transform_3of3",
+   "label": "transform (3/3)",
+   "box": [
+    8,
+    4,
+    91,
+    78
+   ],
+   "frames": [
+    "oshiro67",
+    "oshiro68",
+    "oshiro69",
+    "oshiro70",
+    "oshiro71",
+    "oshiro72"
+   ]
+  },
+  {
+   "sheet": "gemini_11_fall_ground_1of2",
+   "label": "fall + ground (1/2)",
+   "box": [
+    38,
+    35,
+    55,
+    65
+   ],
+   "frames": [
+    "oshiro74",
+    "oshiro75",
+    "oshiro76",
+    "oshiro77",
+    "oshiro78",
+    "oshiro79"
+   ]
+  },
+  {
+   "sheet": "gemini_12_fall_ground_2of2",
+   "label": "fall + ground (2/2)",
+   "box": [
+    38,
+    49,
+    55,
+    65
+   ],
+   "frames": [
+    "oshiro80",
+    "oshiro81",
+    "oshiro82",
+    "oshiro83",
+    "oshiro84",
+    "oshiro86"
+   ]
+  },
+  {
+   "sheet": "gemini_13_side_recover_1of2",
+   "label": "side + recover (1/2)",
+   "box": [
+    42,
+    37,
+    55,
+    60
+   ],
+   "frames": [
+    "oshiro87",
+    "oshiro88",
+    "oshiro89",
+    "oshiro90",
+    "oshiro91",
+    "oshiro92",
+    "oshiro93"
+   ]
+  },
+  {
+   "sheet": "gemini_14_side_recover_2of2",
+   "label": "side + recover (2/2)",
+   "box": [
+    38,
+    36,
+    55,
+    65
+   ],
+   "frames": [
+    "oshiro95",
+    "oshiro96",
+    "oshiro97",
+    "oshiro98",
+    "oshiro99",
+    "oshiro100"
+   ]
+  },
+  {
+   "sheet": "gemini_15_sweep_1of2",
+   "label": "sweep (1/2)",
+   "box": [
+    41,
+    36,
+    70,
+    62
+   ],
+   "frames": [
+    "sweep00",
+    "sweep01",
+    "sweep02",
+    "sweep03",
+    "sweep04",
+    "sweep05",
+    "sweep06",
+    "sweep08",
+    "sweep09"
+   ]
+  },
+  {
+   "sheet": "gemini_16_sweep_2of2",
+   "label": "sweep (2/2)",
+   "box": [
+    41,
+    37,
+    62,
+    62
+   ],
+   "frames": [
+    "sweep10",
+    "sweep11",
+    "sweep12",
+    "sweep13",
+    "sweep14",
+    "sweep15",
+    "sweep16",
+    "sweep17",
+    "sweep18"
+   ]
+  }
+ ],
+ "repeats": {
+  "oshiro26": "oshiro37",
+  "oshiro27": "oshiro38",
+  "oshiro28": "oshiro39",
+  "oshiro29": "oshiro40",
+  "oshiro30": "oshiro41",
+  "oshiro73": "oshiro31",
+  "oshiro85": "oshiro81",
+  "oshiro94": "oshiro81",
+  "oshiro101": "oshiro31",
+  "sweep07": "sweep00"
+ }
+}

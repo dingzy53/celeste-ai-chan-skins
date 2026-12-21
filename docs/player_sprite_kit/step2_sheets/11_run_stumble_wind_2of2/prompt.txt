@@ -1,0 +1,28 @@
+Redraw the pixel-art sprite frames in image 1 with DeepSeek-chan, the maid whale girl in image 2
+(our approved concept sheet: copy her design, colours, proportions and pixel style exactly).
+Image 3 is her approved idle animation: keep her looking exactly like that.
+
+This sheet: run stumble + wind (2/2), 12 cells.
+What happens: stumbling while running; running bent forward into strong wind.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, and the same light grey pixel-grid background.
+- Every cell is one 32x32-pixel sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8
+  square on the grid lines. No anti-aliasing, gradients or blur.
+- The same pose, facing direction, position in the cell and size as the character in that cell.
+  Feet stay on the same grid row. Her head stays exactly where the head is in image 1, because
+  the game draws her hair at that spot.
+- The MAGENTA shape is her hair, which the game draws itself. Keep it in every cell exactly as
+  in image 1: the same shape and place, flat #FF00FF with the darker #B000B0 trail and its
+  black outline. Never draw blue hair. Where there is no magenta, she has no visible hair.
+- The cells are consecutive animation frames. Her design must be identical in every cell; change
+  only what changes between the cells of image 1 (if only an arm moves, only her arm moves).
+- Props stay as drawn (things she carries, the object she pushes or holds).
+
+Pixel style as in image 2: a 1-pixel pure black outline; flat colours, about 12 in total
+(dress #2A2F63 / #1C1F45, apron and headdress #F6F7FF / #C3C9EA, skin #F2C9A0 / #D9A27A,
+tail #30428F / #8FB4FF, eyes and shoes #1A1B2E, collar bow #4A7FE0, hair #FF00FF / #B000B0).
+Keep it simple: at 32 pixels the eye is one dark pixel, the headdress a 1-2 pixel white band on
+the hair, the whale tail 2-4 pixels behind her hips.
+
+Do not add text, shadows, borders or extra characters. Output one image.

@@ -1,0 +1,66 @@
+STYLE LOCK — apply to every image in this conversation.
+
+Purpose: a dialogue-box portrait for a 2D pixel platformer (Celeste). It will be shrunk to
+160x160 px and shown right next to the portraits in image 3 and image 4, so it must look like it
+was drawn by the same artist, in the same session, and it must read clearly when small.
+
+Art style: copy the art style of image 3 and image 4 EXACTLY (our DeepSeek-chan portraits).
+- Cute modern anime / chibi-leaning style: slightly large head, big glossy eyes with two white
+  highlights and a soft gradient iris, tiny nose (a small line or none), small mouth, soft pink
+  blush ovals under the eyes.
+- Clean, BOLD, uniform dark outline (very dark charcoal #1A1620), about 1.5% of the image width
+  thick, the same weight as image 3.
+- Flat cel shading: each colour has 1 base tone + 1 shadow tone + 1 highlight, crisp hard edges.
+  No painterly texture, no grain, no rim-light glow, no lens effects, no soft airbrush.
+- Images 1 and 2 are a soft watercolour-like character sheet: use them ONLY for her design and
+  colours, never for the rendering style.
+
+Framing (very important, match image 3 exactly):
+- Extreme close-up "visual novel talk sprite" crop of the head, square image.
+- 3/4 view, the head turned toward the RIGHT side of the image (she looks to the right).
+- The face fills about 70% of the image. The top edge cuts through the top of the maid headdress
+  (the ahoge may be cut); the bottom edge cuts at the collar and the bow tie.
+- The eyes sit slightly above the vertical centre, at the same height and size as in image 3.
+- Same head size, position and angle as image 3: lay her over image 3 and the two must line up.
+
+Background: one flat solid pure green (#00FF00) fill. No gradient, shadow, pattern or scenery.
+No text, no letters, no numbers, no speech bubbles, no borders, no watermark, no signature, no
+manga effect symbols.
+
+CHARACTER LOCK — Harness-chan, the black whale maid (DeepSeek-chan's dark twin).
+Images 1 and 2 are her design reference. She is drawn as the SAME girl as image 3 (same face
+shape, eye shape and size, same maid headdress, same whale-fin ears, same proportions); only her
+colours and small details change, as listed here.
+
+- Hair: long, wavy, glossy BLACK hair (#1E1C24 base, #0E0D12 shadow, cool grey-violet highlight
+  #4A4656), the same cut as image 3: side-swept bangs falling between the eyes, long locks framing
+  the face, and one tall curled ahoge on top. The wavy ends fade to ash grey (#8C8A94) at the very
+  bottom, as in image 1. Not blue, not purple, not brown.
+- Eyes: big glossy CRIMSON RED eyes (#D02838, darker top #7A0F1E, light highlights #FF8A8A), two
+  white highlights each, dark upper lash line, the same eye shape and size as image 3.
+- Whale-fin ears: two droopy black whale fins (#26242C) sticking out sideways from the sides of
+  her head, with a pale grey frilled inner edge (#C9C8D0), in exactly the place and shape of the
+  dark fins in image 3.
+- Maid headdress: the same white frilly maid headband as image 3, with a small CRIMSON ribbon bow
+  (#B0182C) on the side of the head where image 3 has its blue bow.
+- Collar: white frilly blouse collar, a crimson red bow tie (#9E1426) with a small round red gem
+  brooch (gold rim) in the centre, the black maid dress (#1E1C24) on the shoulders.
+- Skin: the same fair skin and pink blush as image 3.
+- No glasses, no hat, no horns, no extra accessories, no other characters.
+
+Personality and role: she is DeepSeek-chan's "other self" (the reflection in the mirror):
+cool, confident, a bit smug and teasing, but cute, never scary or evil.
+
+Never change: the face shape, eye size, hair cut and ahoge, the whale-fin ears, the headdress,
+the colours above, the outline weight, the crop. Never add: a different art style, realistic
+shading, blue or purple hair, blue eyes.
+
+---
+
+Make the MASTER portrait: ONE 1024x1024 image of Harness-chan following the STYLE LOCK and the
+CHARACTER LOCK. Expression: calm and confident with a hint of smugness — eyes open and looking
+right, eyebrows relaxed and slightly raised, mouth closed in a small, slightly lopsided smile.
+
+This image becomes the identity and framing reference for every later portrait (about 167
+frames), so make it clean, sharp and exactly as specified, with the same outline weight and
+colour quality as image 3.

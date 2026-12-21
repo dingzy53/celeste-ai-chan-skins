@@ -1,0 +1,30 @@
+Redraw the pixel-art sprite frames in image 1, replacing the strawberry with the RICE BOWL of
+image 2 (top-left cell = the normal bowl, top-right cell = the winged bowl with whale fins).
+Image 1 is the strawberry collectible from Celeste: use it ONLY for the size, position, timing
+and effects of each frame, never for the strawberry's design or colours.
+Image 3 is our player character's in-game sprite: copy its pixel style (1-pixel dark outline,
+flat colours, very simple shapes).
+
+The rice bowl (keep it identical in every cell): a small white porcelain bowl with a thin blue
+rim stripe and a tiny blue whale on the front, piled high with a dome of white rice (a few
+light-grey grain bumps, one white highlight). Outline #1A1A2E. Rice #FFFFFF / #E4E6F0 / #C4C8DA.
+Bowl #F2F4FF / #C9D2F0, blue #3E5FD0 / #2A3C8F.
+- Where the strawberry is, draw the bowl, about as wide as the strawberry plus two pixels and
+  about as tall, centred where the strawberry is. It may be one or two pixels wider than the
+  strawberry, never taller than the cell.
+- Where the strawberry's white WINGS are, draw two small blue-grey WHALE FINS (#8FA6D8, shade
+  #5B6FAE, 1-pixel dark outline) in exactly the same positions, angles and sizes as the wings.
+- The white flash, pale and squashed frames: do the same to the bowl (all white, then pale, then
+  squashed flat into a thin white line), at the same place and size as the strawberry's.
+- For a seed: a single plump grain of white rice (#FFFFFF, shade #C4C8DA, dark outline), the same
+  size and place as the seed; the second seed frame is its white flash.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, the same cell size and the same light grey pixel-grid
+  background.
+- Each cell is one sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8 square on the
+  grid lines. No anti-aliasing, gradients, glow, blur or soft shading.
+- The cells are consecutive animation frames: change only what changes between the cells of
+  image 1 (a one-pixel bob, the shine, the wings' angle); everything else stays identical.
+
+Do not add text, shadows, borders, a background scene or extra objects. Output one image.

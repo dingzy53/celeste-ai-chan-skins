@@ -1,0 +1,87 @@
+# v1.6 cast and collectibles: run with
+#   python tools/ingame_test.py --scenarios tests/scenarios_cast.toml
+# Same format as tests/scenarios.toml. Steps marked "unverified" still need their timing checked.
+
+[setup]
+player_skin = "DeepSeekChanMaid"
+general_skins = ["ClaudeChanTheo", "GPTChanGranny", "GeminiChanOshiro", "QwenChanEx", "LiangMomPhone",
+                 "RiceBowlBerries", "IronBasinRefill"]
+otherself_skin = "ProxyChanOtherself"
+silhouette_skin = "DeepSeekChanGhost"
+boot_wait = 6
+
+[[scenario]]
+name = "rice_berry"
+what = "Rice bowl collectible (strawberry) idling in the room"
+area = "Celeste/1-ForsakenCity"
+level = "2"
+steps = ["wait 2", "shot room"]   # unverified
+
+[[scenario]]
+name = "rice_winged"
+what = "Whale-finned rice bowl (winged strawberry)"
+area = "Celeste/1-ForsakenCity"
+level = "3b"
+steps = ["wait 2", "shot room"]   # unverified
+
+[[scenario]]
+name = "granny_intro"
+what = "GPT-chan: sprite, portraits and textbox (prologue)"
+area = "Celeste/0-Intro"
+level = "2"
+x = 140
+y = 112
+steps = ["wait 2", "shot sprite", "press Right 0.4", "wait 0.5", "press Talk 0.25", "wait 1.8", "shot dialogue_1", "press Confirm", "wait 1.8", "shot dialogue_2", "press Confirm", "wait 1.8", "shot dialogue_3", "press Confirm", "wait 1.8", "shot dialogue_4", "press Confirm", "wait 1.8", "shot dialogue_5", "press Confirm", "wait 1.8", "shot dialogue_6", "press Confirm", "wait 1.8", "shot dialogue_7", "press Confirm", "wait 1.8", "shot dialogue_8", "press Confirm"]
+
+[[scenario]]
+name = "oshiro_lobby"
+what = "Gemini-chan: sprite, portraits and textbox in the hotel lobby"
+area = "Celeste/3-CelestialResort"
+level = "0x-a"
+x = 160
+y = 152
+steps = ["wait 2", "shot sprite", "press Talk 0.25", "wait 2", "wait 1.8", "shot dialogue_1", "press Confirm", "wait 1.8", "shot dialogue_2", "press Confirm", "wait 1.8", "shot dialogue_3", "press Confirm", "wait 1.8", "shot dialogue_4", "press Confirm", "wait 1.8", "shot dialogue_5", "press Confirm", "wait 1.8", "shot dialogue_6", "press Confirm", "wait 1.8", "shot dialogue_7", "press Confirm", "wait 1.8", "shot dialogue_8", "press Confirm"]
+
+[[scenario]]
+name = "oshiro_boss"
+what = "Gemini-chan's shadow-cat boss form chasing (she enters from the left once you move)"
+area = "Celeste/3-CelestialResort"
+level = "roof01"
+steps = ["wait 1.5", "press Right 0.6", "wait 1.2", "shot boss_1", "wait 1.0", "shot boss_2"]
+
+[[scenario]]
+name = "phone_dream"
+what = "Qwen-chan (ex) phone portrait in the Chapter 2 dream call"
+area = "Celeste/2-OldSite"
+level = "13"
+steps = ["wait 1.5", "shot start", "down Right", "wait 0.6", "press Jump 0.35", "wait 0.5", "press Jump 0.35", "wait 0.5", "press Jump 0.35", "wait 1.0", "up Right", "wait 3", "shot walk", "wait 2.2", "shot call_1", "press Confirm", "wait 2.2", "shot call_2", "press Confirm", "wait 2.2", "shot call_3", "press Confirm", "wait 2.2", "shot call_4", "press Confirm", "wait 2.2", "shot call_5", "press Confirm", "wait 2.2", "shot call_6", "press Confirm", "wait 2.2", "shot call_7", "press Confirm", "wait 2.2", "shot call_8", "press Confirm", "wait 2.2", "shot call_9", "press Confirm", "wait 2.2", "shot call_10", "press Confirm", "wait 2.2", "shot call_11", "press Confirm", "wait 2.2", "shot call_12", "press Confirm", "wait 2.2", "shot call_13", "press Confirm", "wait 2.2", "shot call_14", "press Confirm"]   # spawn (8,152), hop over the mound and walk into the event trigger at x=152
+
+[[scenario]]
+name = "phone_mom"
+what = "Mom's phone portrait in the Chapter 2 ending call (a silhouette), then the chapter-complete screen (story art)"
+area = "Celeste/2-OldSite"
+level = "end_6"
+steps = ["wait 1.5", "shot start", "down Right", "wait 0.6", "press Jump 0.35", "wait 0.5", "press Jump 0.35", "wait 0.5", "press Jump 0.35", "wait 1.0", "up Right", "wait 3", "shot walk", "wait 2.2", "shot call_1", "press Confirm", "wait 2.2", "shot call_2", "press Confirm", "wait 2.2", "shot call_3", "press Confirm", "wait 2.2", "shot call_4", "press Confirm", "wait 2.2", "shot call_5", "press Confirm", "wait 2.2", "shot call_6", "press Confirm", "wait 2.2", "shot call_7", "press Confirm", "wait 2.2", "shot call_8", "press Confirm", "wait 2.2", "shot call_9", "press Confirm", "wait 2.2", "shot call_10", "press Confirm", "wait 2.2", "wait 3", "press Confirm", "wait 3", "press Confirm", "wait 2.5", "shot complete_1", "wait 2.5", "shot complete_2", "wait 2.5", "shot complete_3", "wait 2.5", "shot complete_4", "wait 2.5", "shot complete_5", "wait 2.5", "shot complete_6", "wait 2.5", "shot complete_7", "wait 2.5", "shot complete_8"]   # spawn (8,152), hop over the mound and walk into the event trigger at x=152
+
+[[scenario]]
+name = "basin_one"
+what = "Iron basin (one-dash crystal) in Chapter 2"
+area = "Celeste/2-OldSite"
+level = "10"
+x = 200
+y = 520
+steps = ["wait 2", "shot room"]   # unverified: the refills sit at (232,512), (152,528), (72,544)
+
+[[scenario]]
+name = "basin_two"
+what = "Double iron basin (two-dash crystal) in Farewell"
+area = "Celeste/LostLevels"
+level = "a-00"
+steps = ["wait 2.5", "shot room"]   # unverified: the double refill sits at (112,48)
+
+[[scenario]]
+name = "phone_monster"
+what = "the payphone turning into the orange mascot monster and eating DeepSeek-chan, after the dream call"
+area = "Celeste/2-OldSite"
+level = "13"
+steps = ["wait 1.5", "shot start", "down Right", "wait 0.6", "press Jump 0.35", "wait 0.5", "press Jump 0.35", "wait 0.5", "press Jump 0.35", "wait 1.0", "up Right", "wait 3", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 2.2", "press Confirm", "wait 0.7", "shot m_1", "press Confirm", "wait 0.7", "shot m_2", "press Confirm", "wait 0.7", "shot m_3", "press Confirm", "wait 0.7", "shot m_4", "press Confirm", "wait 0.7", "shot m_5", "press Confirm", "wait 0.7", "shot m_6", "press Confirm", "wait 0.7", "shot m_7", "press Confirm", "wait 0.7", "shot m_8", "press Confirm", "wait 0.7", "shot m_9", "press Confirm", "wait 0.7", "shot m_10", "press Confirm", "wait 0.7", "shot m_11", "press Confirm", "wait 0.7", "shot m_12", "press Confirm", "wait 0.7", "shot m_13", "press Confirm", "wait 0.7", "shot m_14", "press Confirm", "wait 0.7", "shot m_15", "press Confirm", "wait 0.7", "shot m_16", "press Confirm", "wait 0.7", "shot m_17", "press Confirm", "wait 0.7", "shot m_18", "press Confirm", "wait 0.7", "shot m_19", "press Confirm", "wait 0.7", "shot m_20", "press Confirm", "wait 0.7", "shot m_21", "press Confirm", "wait 0.7", "shot m_22", "press Confirm", "wait 0.7", "shot m_23", "press Confirm", "wait 0.7", "shot m_24", "press Confirm", "wait 0.7", "shot m_25", "press Confirm", "wait 0.7", "shot m_26", "press Confirm", "wait 0.7", "shot m_27", "press Confirm", "wait 0.7", "shot m_28", "press Confirm", "wait 0.7", "shot m_29", "press Confirm", "wait 0.7", "shot m_30", "press Confirm"]

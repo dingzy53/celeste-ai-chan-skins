@@ -1,0 +1,160 @@
+"""Proves check_mod.py catches the mistakes it is meant to catch: each test breaks a copy of mod/.
+
+run: .venv/bin/python -I -m unittest discover -s tests      (needs vanilla/, see tools/fetch_vanilla.sh)
+"""
+import os, sys, shutil, tempfile, unittest, contextlib, io
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import check_mod  # noqa: E402
+
+G = 'Graphics/Atlases/Gameplay'
+P = 'Graphics/Atlases/Portraits'
+
+
+@unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'vanilla', 'Portraits.xml')), 'run tools/fetch_vanilla.sh')
+class BrokenMod(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.mod = os.path.join(self.tmp, 'mod')
+        shutil.copytree(os.path.join(ROOT, 'mod'), self.mod)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def run_check(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = check_mod.main(['--mod', self.mod])
+        return code, [m for m in check_mod.msgs if m['level'] == 'ERROR']
+
+    def edit(self, rel, old, new):
+        p = os.path.join(self.mod, rel)
+        with open(p, encoding='utf-8') as f:
+            s = f.read()
+        self.assertIn(old, s)
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(s.replace(old, new, 1))
+
+    def assertError(self, area, needle):
+        code, errs = self.run_check()
+        self.assertEqual(code, 1, 'expected a failing exit code')
+        self.assertTrue(any(e['area'] == area and needle in e['text'] for e in errs),
+                        f'no {area} error mentioning "{needle}" in: ' + '\n'.join(e['text'] for e in errs))
+
+    def test_clean_copy_passes(self):
+        code, errs = self.run_check()
+        self.assertEqual(errs, [])
+        self.assertEqual(code, 0)
+
+    def test_missing_frame(self):
+        os.remove(os.path.join(self.mod, G, 'ClaudeChan/theo/theo183.png'))
+        self.assertError('sprites', 'ClaudeChan/theo/theo183 does not exist')
+
+    def test_resized_player_frame(self):
+        p = os.path.join(self.mod, G, 'DeepSeekChan/player/idle00.png')
+        Image.open(p).resize((33, 32)).save(p)
+        self.assertError('sprites', 'canvas size')
+
+    def test_path_typo(self):
+        self.edit('Graphics/ClaudeChan/xml/Sprites.xml', 'path="ClaudeChan/theoCrystal/"', 'path="ClaudeChan/theoCrystl/"')
+        self.assertError('sprites', 'theo_crystal')
+
+    def test_portraits_root(self):
+        self.edit('Graphics/ClaudeChan/xml/Portraits.xml', '<Sprites>', '<Portraits>')
+        self.edit('Graphics/ClaudeChan/xml/Portraits.xml', '</Sprites>', '</Portraits>')
+        self.assertError('config', 'needs <Sprites>')
+
+    def test_missing_anim(self):
+        self.edit('Graphics/ClaudeChan/xml/Sprites.xml', '<Loop id="tired"', '<Loop id="tiredTypo"')
+        self.assertError('sprites', 'tired')
+
+    def test_bad_hair_colour(self):
+        self.edit(G + '/DeepSeekChan/player/skinConfig/HairConfig.yaml', '"3E5CC8"', '"3E5CC"')
+        self.assertError('hair', 'not RRGGBB')
+
+    def test_missing_textbox(self):
+        os.remove(os.path.join(self.mod, P, 'textbox/ClaudeChan/theo.png'))
+        self.assertError('textbox', 'textbox/ClaudeChan/theo')
+
+    def test_wrong_mod_name(self):
+        self.edit('SkinModHelperConfig.yaml', 'Mod: DeepSeekChanMaidSkin', 'Mod: DeepSeekChanMaid')
+        self.assertError('config', 'is not the everest.yaml name')
+
+    def test_bad_hair_colour_othersprite(self):     # Proxy-chan's badeline: not a Character_ID skin
+        self.edit(G + '/DeepSeekChan/badeline/skinConfig/HairConfig.yaml', '"E47E36"', '"E47E3"')
+        self.assertError('hair', 'badeline/skinConfig')
+
+    def warns(self, area, needle):
+        self.run_check()
+        return any(m['level'] == 'WARN' and m['area'] == area and needle in m['text'] for m in check_mod.msgs)
+
+    def test_bangs_origin_outside(self):
+        self.edit(G + '/DeepSeekChan/player/skinConfig/HairConfig.yaml', 'BangsOrigin: 7, 8', 'BangsOrigin: 30, 8')
+        self.assertTrue(self.warns('hair', 'outside bangs00.png'))
+
+    def test_translation_key_not_in_english(self):
+        with open(os.path.join(self.mod, 'Dialog', 'Simplified Chinese.txt'), 'a', encoding='utf-8') as f:
+            f.write('\nSkinModHelper_Player__Typo= x\n')
+        self.assertTrue(self.warns('dialog', 'SkinModHelper_Player__Typo'))
+
+    def test_version_not_semver(self):
+        self.edit('everest.yaml', 'Version: 1.6.0', 'Version: 1.6')
+        self.assertError('package', 'is not MAJOR.MINOR.PATCH')
+
+    def test_stray_file_in_package(self):
+        with open(os.path.join(self.mod, 'notes.md'), 'w') as f:
+            f.write('x')
+        self.assertError('package', 'notes.md: not part of a mod')
+
+    def test_dependency_not_met(self):
+        story = os.path.join(self.tmp, 'mod_story')
+        os.makedirs(story)
+        with open(os.path.join(story, 'everest.yaml'), 'w') as f:
+            f.write('- Name: StoryTest\n  Version: 1.0.0\n  Dependencies:\n'
+                    '    - Name: Everest\n      Version: 1.4677.0\n'
+                    '    - Name: DeepSeekChanMaidSkin\n      Version: 2.0.0\n')
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = check_mod.main(['--mod', self.mod, '--story', story])
+        errs = [m['text'] for m in check_mod.msgs if m['level'] == 'ERROR']
+        self.assertEqual(code, 1)
+        self.assertTrue(any('Everest will not load it' in e for e in errs), errs)
+
+    def test_globals_restored(self):
+        before = check_mod.MOD
+        self.run_check()
+        self.assertEqual(check_mod.MOD, before)
+
+
+if __name__ == '__main__':
+    unittest.main()
+
+
+class NoVanilla(unittest.TestCase):
+    """--no-vanilla (CI has no game files) still runs the packaging checks."""
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.mod = os.path.join(self.tmp, 'mod')
+        shutil.copytree(os.path.join(ROOT, 'mod'), self.mod)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def errors(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = check_mod.main(['--no-vanilla', '--mod', self.mod])
+        return code, [m['text'] for m in check_mod.msgs if m['level'] == 'ERROR']
+
+    def test_clean_mod_passes(self):
+        self.assertEqual(self.errors(), (0, []))
+
+    def test_bad_version_fails(self):
+        p = os.path.join(self.mod, 'everest.yaml')
+        with open(p, encoding='utf-8') as f:
+            s = f.read()
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(s.replace('Version: 1.6.0', 'Version: 1.6', 1))
+        code, errs = self.errors()
+        self.assertEqual(code, 1)
+        self.assertTrue(any('MAJOR.MINOR.PATCH' in e for e in errs), errs)

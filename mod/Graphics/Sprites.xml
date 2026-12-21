@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+  <!-- Written by tools/build_player_modes.py. Every vanilla player animation (same frame counts,
+       delays and hair metadata); only the texture folder changes. Everest resolves copy= one level
+       only, so the skins based on player_no_backpack / player_badeline / player_playback copy
+       `player` and repeat that element's own anims here. -->
+  <DeepSeekChanMaid copy="player" path="DeepSeekChan/player/" />
+  <DeepSeekChanMaid_NB copy="player" path="DeepSeekChan/player_NB/">
+    <Anim id="idle" path="idle" delay="0.1" goto="idle"/>
+    <Anim id="idleA" path="idleA" delay="0.12" goto="idle"/>
+    <Anim id="idleB" path="idleB" delay="0.16" goto="idle"/>
+    <Anim id="idleC" path="idleC" delay="0.11" goto="idle"/>
+    
+    <Anim id="roll" path="roll" frames="0-12" delay="0.05"/>
+    <Anim id="rollGetUp" path="roll" frames="12-16" delay=".1" goto="downed"/>
+    <Loop id="downed" path="sitDown" delay="0.8" frames="17"/>
+
+    <Metadata length="4" old="false">
+      <Frames path="idleA" hair="0,-2|0,-2|0,-2|0,-3|0,-3|0,-3|0,-3|0,-3|0,-3|0,-3|0,-3|0,-2"/>
+      <Frames path="idleB" hair="0,-2|0,-2|0,-2|0,-2|0,-2|0,-2|0,-3|0,-3|0,-3|0,-3|0,-3|0,-3|0,-3|0,-3|0,-3"/>
+      <Frames path="idleC" hair="0,-2|0,-1|0,-3|0,-2|0,-1|0,-3| 0,-1|0,-3|0,-1|0,-2|0,-3|0,-1|0,-2|0,-2|0,-2"/>
+    </Metadata>
+  </DeepSeekChanMaid_NB>
+  <!-- Proxy-chan as the player (SMH+ "Otherself variant") -->
+  <ProxyChanOtherself copy="player" path="DeepSeekChan/player_badeline/">
+    <Anim id="roll" path="roll" frames="0-12" delay="0.05"/>
+    <Anim id="rollGetUp" path="roll" frames="12-15" delay=".1" goto="downed"/>
+    <Loop id="downed" path="sitDown" delay="0.8" frames="15"/>
+  </ProxyChanOtherself>
+  <!-- DeepSeek-chan's replay ghost (SMH+ "Silhouette variant") -->
+  <DeepSeekChanGhost copy="player" path="DeepSeekChan/playback/" />
+</Sprites>

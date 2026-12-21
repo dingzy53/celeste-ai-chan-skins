@@ -1,0 +1,77 @@
+# In-game scenarios for DeepSeekChanStoryArt (mod_story/): the chapter-complete screens, shown with the
+# console `complete N` command (a debug preview of the screen, no save is touched), and Farewell's ending.
+#   .venv/bin/python -I tools/ingame_test.py --all --install zip --scenarios tests/scenarios_story.toml
+# Each complete screen builds up its layers over a few seconds: the shots are 2, 5 and 9 s in.
+# Not here: the checkpoint pictures (chapter select) and the selfies. The chapter select needs a real save
+# file, and the console `overworld` command goes through the title screen to the file select, where a key
+# press can load save slot 1: never use it in a scenario. Check those by hand on a test slot.
+
+[setup]
+player_skin = "DeepSeekChanMaid"
+general_skins = ["ClaudeChanTheo"]
+otherself_skin = "ProxyChanOtherself"   # SMH+ Otherself variant (Badeline as the player)
+silhouette_skin = "DeepSeekChanGhost"    # SMH+ Silhouette variant (replay ghost)
+boot_wait = 6                     # seconds after DebugRC answers before the first load
+
+[[scenario]]
+name = "complete_1"
+what = "Chapter 1 (Forsaken City) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 1", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "complete_2"
+what = "Chapter 2 (Old Site) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 2", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "complete_3"
+what = "Chapter 3 (Celestial Resort) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 3", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "complete_4"
+what = "Chapter 4 (Golden Ridge) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 4", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "complete_5"
+what = "Chapter 5 (Mirror Temple) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 5", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "complete_6"
+what = "Chapter 6 (Reflection) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 6", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "complete_7"
+what = "Chapter 7 (The Summit) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 7", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "complete_9"
+what = "Chapter 9 (Core) complete screen: the redrawn story art"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1.5", "console complete 9", "wait 2", "shot s2", "wait 3", "shot s5", "wait 4", "shot s9"]
+
+[[scenario]]
+name = "farewell_ending"
+what = "Farewell's ending cinematic (ch9_ending, room end-cinematic): the redrawn Farewell frames 00-20 and the photo 21-picture"
+area = "Celeste/LostLevels"
+level = "end-cinematic"
+steps = ["wait 2", "shot e01", "press Confirm", "wait 2.5", "shot e02", "press Confirm", "wait 2.5", "shot e03", "press Confirm", "wait 2.5", "shot e04", "press Confirm", "wait 2.5", "shot e05", "press Confirm", "wait 2.5", "shot e06", "press Confirm", "wait 2.5", "shot e07", "press Confirm", "wait 2.5", "shot e08", "press Confirm", "wait 2.5", "shot e09", "press Confirm", "wait 2.5", "shot e10", "press Confirm", "wait 2.5", "shot e11", "press Confirm", "wait 2.5", "shot e12", "press Confirm", "wait 2.5", "shot e13", "press Confirm", "wait 2.5", "shot e14", "press Confirm", "wait 2.5", "shot e15", "press Confirm", "wait 2.5", "shot e16", "press Confirm", "wait 2.5", "shot e17", "press Confirm", "wait 2.5", "shot e18", "press Confirm", "wait 2.5", "shot e19", "press Confirm", "wait 2.5", "shot e20", "press Confirm", "wait 2.5", "shot e21", "press Confirm", "wait 2.5", "shot e22", "press Confirm", "wait 2.5", "shot e23", "press Confirm", "wait 2.5", "shot e24", "press Confirm", "wait 2.5", "shot e25", "press Confirm", "wait 2.5", "shot e26", "press Confirm", "wait 2.5", "shot e27", "press Confirm", "wait 2.5", "shot e28", "press Confirm", "wait 2.5", "shot e29", "press Confirm", "wait 2.5", "shot e30", "press Confirm", "wait 2.5", "shot e31", "press Confirm", "wait 2.5", "shot e32", "press Confirm", "wait 2.5", "shot e33", "press Confirm", "wait 2.5", "shot e34", "press Confirm", "wait 2.5", "shot e35", "press Confirm", "wait 2.5", "shot e36", "press Confirm", "wait 2.5", "shot e37", "press Confirm", "wait 2.5", "shot e38", "press Confirm", "wait 2.5", "shot e39", "press Confirm", "wait 2.5", "shot e40", "press Confirm", "wait 2.5", "shot e41", "press Confirm", "wait 2.5", "shot e42", "press Confirm", "wait 2.5", "shot e43", "press Confirm", "wait 2.5", "shot e44", "press Confirm", "wait 2.5", "shot e45", "press Confirm", "wait 2.5", "shot e46", "press Confirm", "wait 2.5", "shot e47", "press Confirm", "wait 2.5", "shot e48", "press Confirm", "wait 2.5", "shot e49", "press Confirm", "wait 2.5", "shot e50", "press Confirm", "wait 2.5", "shot e51", "press Confirm", "wait 2.5", "shot e52"]   # the event starts on spawn; Confirm advances its text. It ends on the overworld (e53+), so stop at the photo

@@ -1,0 +1,20 @@
+# bangs textures are 14x13 (room for head fins + ahoge); vanilla bangs sit at (2,3)
+BangsOrigin: 7, 8
+HairAttrWithDashes:
+- Dashes: 0
+  Color: "B9E3FF"
+  Length: 6
+  Scale: 1, 0.4
+- Dashes: 1
+  Color: "3E5CC8"
+  Length: 6
+  Scale: 1, 0.4
+  SegmentAttrs:      # lighter wavy tips like the artwork
+  - Segment: -1
+    Color: "7FA9F2"
+  - Segment: -2
+    Color: "5E86E2"
+- Dashes: 2
+  Color: "FF6DEF"
+  Length: 7
+  Scale: 1, 0.4

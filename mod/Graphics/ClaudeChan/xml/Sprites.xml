@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Claude-chan replaces Theo (ClaudeChanTheo general skin). Copied from vanilla; only path= changes. -->
+<Sprites>
+  <theo path="ClaudeChan/theo/" start="idle">
+    <Justify x=".5" y="1" />
+    <Loop id="idle" path="theo" delay="0.1" frames="0-9" />
+    <Loop id="idleEdge" path="theo" delay="0.1" frames="140-143" />
+    <Anim id="sitDown" path="theo" delay="0.1" frames="176-182"/>
+    <Anim id="sleep" path="theo" delay="0.1" frames="183-188"/>
+    <Anim id="wakeup" path="theo" delay="0.1" frames="188-182"/>
+    <Anim id="comfortStart" path="theo" delay="0.1" frames="168-172" goto="comfort"/>
+    <Loop id="comfort" path="theo" delay="0.1" frames="173-175" />
+    <Anim id="comfortRecover" path="theo" delay="0.1" frames="172-168" goto="idle"/>
+    <Loop id="falling" path="theo" delay="0.1" frames="144-147" />
+    <Anim id="hitGround" path="theo" delay="0.1" frames="148-153" goto="idleGround"/>
+    <Loop id="idleGround" path="theo" delay="0.1" frames="154" />
+    <Loop id="talkGround" path="theo" delay="0.25" frames="154-156" />
+    <Anim id="recoverGround" path="theo" delay="0.1" frames="157-167" goto="idle" />
+    <Loop id="walk" path="theo" delay="0.1" frames="50-59" />
+    <Loop id="run" path="run" delay="0.08" frames="0-7" />
+    <Anim id="yolo" path="theo" delay="0.1" frames="10-13" />
+    <Anim id="yoloEnd" path="theo" delay="0.1" frames="13-17" goto="idle"/>
+    <Anim id="think" path="theo" delay="0.12" frames="18-33" goto="idle"/>
+    <Anim id="lookBack" path="theo" delay="0.11" frames="34-42,42*10,42-49" goto="idle"/>
+    <Anim id="duck" path="theo" delay="0.10" frames="60-67" goto="crawl"/>
+    <Loop id="crawl" path="theo" delay="0.10" frames="68-74" />
+    <Anim id="givePhone" path="theo" delay="0.11" frames="75-80" />
+    <Anim id="givePhoneFinish" path="theo" delay="0.11" frames="80-84" goto="idle"/>
+    <Anim id="getPhone" path="theo" delay="0.11" frames="86-92" goto="usePhone"/>
+    <Loop id="usePhone" path="theo" delay="0.10" frames="93-100" />
+    <Anim id="goToVent" path="theo" delay="0.10" frames="101-105" goto="pullVent"/>
+    <Loop id="pullVent" path="theo" delay="0.10" frames="106-109"/>
+    <Anim id="fallVent" path="theo" delay="0.10" frames="109*8,110-113,114*2,115-123" goto="idle"/>
+    <Anim id="holdOutPhone" path="theo" delay="0.10" frames="124-131"/>
+    <Anim id="takeSelfieImmediate" path="theo" delay="0.10" frames="131-139" goto="idle"/>
+    <Anim id="takeSelfie" path="theo" delay="0.10" frames="124-139" goto="idle"/>
+    <Loop id="tired" path="tired" delay="0.15" frames="0-5"/>
+    <Anim id="alert" path="alert" delay="0.08"/>
+  </theo>
+
+  <theo_crystal path="ClaudeChan/theoCrystal/" start="idle">
+    <Origin x="32" y="42"/>
+    <Loop id="idle" path="idle" delay="0.08"/>
+    <Anim id="shatter" path="shatter" delay="0.08" goto="shattered"/>
+    <Loop id="shattered" path="shatter" frames="16" delay="0.08"/>
+  </theo_crystal>
+</Sprites>

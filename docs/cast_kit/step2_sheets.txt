@@ -1,0 +1,244 @@
+# Step 2: the expression sheets of the new cast. tools/make_cast_kit.py step2 turns this file into
+# one prompt.txt per sheet: HEADER_<char>, the grid line, the sheet block, then FOOTER.
+# Attachments per sheet: 1_<char>_master.png (approved step 1 master), 2_layout_example.png (our
+# DeepSeek-chan normal sheet: the panel layout), 3_guide.png (the vanilla frames, numbered).
+# Lines starting with # are notes and are left out.
+
+=== FOOTER
+All panels show the identical character as image 1: the same face, hair, ornaments, clothes,
+outline and colours, and the same head size, angle and crop as image 1 unless the emotion above
+says the pose changes. Inside this sheet every panel keeps the same pose, size and position except
+where a panel line says otherwise, so the panels line up for animation.
+Background: flat solid pure green (#00FF00) in every panel. No text, no letters, no numbers, no
+panel borders, no gaps, no effect symbols unless a panel line asks for one.
+
+=== HEADER_gp
+Image 1 is the approved MASTER portrait of GPT-chan. It IS the character, the art style and the
+crop: copy it exactly. Image 2 shows our panel layout (another character): copy only its grid,
+not its character. Image 3 is a numbered guide from the original game showing which expression
+goes in each panel: use it ONLY for the expression and the panel order, never for the art style,
+the character or the colours.
+
+STYLE LOCK (identical to image 1): cute modern anime / chibi-leaning 2D illustration, big glossy
+eyes with two white highlights, bold uniform very dark charcoal outline (#1A1620), flat cel
+shading with 1 base + 1 shadow + 1 highlight per colour, crisp edges, no airbrush, no glow.
+
+CHARACTER LOCK (identical to image 1 — copy, do not redesign): GPT-chan, the white dragon girl:
+very long wavy pure WHITE hair with pale lavender shadows, two curved ridged WHITE dragon horns,
+pointed ears, big glossy pale violet-grey eyes, a white six-loop knot-flower ornament at the side
+of the head, white high-neck halter dress, the edges of white dragon wings behind the shoulders.
+3/4 view turned to the right, the same crop as image 1.
+
+Personality: the old, wise "senior model" who has seen everything; she teases newcomers and
+laughs at them, warmly but a little wickedly.
+
+=== HEADER_gm
+Image 1 is the approved MASTER portrait of Gemini-chan. It IS the character, the art style and
+the crop: copy it exactly. Image 2 shows our panel layout (another character): copy only its grid,
+not its character. Image 3 is a numbered guide from the original game showing which expression and
+pose goes in each panel: use it ONLY for the expression, the pose, the hand positions and the
+panel order, never for the art style, the character or the colours.
+
+STYLE LOCK (identical to image 1): cute modern anime / chibi-leaning 2D illustration, big glossy
+eyes with two white highlights, bold uniform very dark charcoal outline (#1A1620), flat cel
+shading with 1 base + 1 shadow + 1 highlight per colour, crisp edges, no airbrush, no glow.
+
+CHARACTER LOCK (identical to image 1 — copy, do not redesign): Gemini-chan, the cat girl:
+long curly hair in a gradient from blue at the top to violet and pink at the ends, two small buns,
+one ahoge, two large fluffy blue-violet cat ears with pink insides, HETEROCHROMIA eyes (her right
+eye rose-red, her left eye amber-gold, exactly as image 1), silver four-point star clips in the
+hair, dark navy-purple top with a high collar. Her hands are drawn like image 1 when they show.
+3/4 view, the same crop as image 1.
+
+Personality: she plays the fussy, anxious, over-eager host of an old hotel: polite, excitable,
+dramatic, easily worried, desperate to please; she works too late.
+
+=== HEADER_lw
+Image 1 is the approved phone-call portrait of the caring dad (an original cartoon character). It
+IS the character, the art style and the crop: copy it exactly. Image 2 shows our panel layout
+(another character): copy only its grid. Image 3 is a numbered guide from the original game
+showing which expression goes in each panel: use it ONLY for the expression and the panel order,
+never for the art style, the character or the colours.
+
+STYLE LOCK (identical to image 1): cute cartoon anime style, bold uniform very dark charcoal
+outline (#1A1620), flat cel shading with 1 base + 1 shadow + 1 highlight per colour, crisp edges.
+
+CHARACTER LOCK (identical to image 1 — copy, do not redesign): a friendly man with short neat
+black hair, black rectangular glasses, a dark blue double-breasted suit over a white shirt,
+holding a smartphone to his ear with one hand, 3/4 view turned to the right, the same crop as
+image 1. Gentle and kind, never mocking, no text and no names anywhere.
+
+# ---------------------------------------------------------------- GPT-chan (Granny)
+
+=== gp_normal
+Emotion: NORMAL — knowing and amused, the expression of image 1: slightly lowered lids, small
+teasing closed smile.
+Panel 1: identical to image 1, eyes open.
+Panel 2: same, eyes half closed (blink in progress). Mouth unchanged.
+Panel 3: same, eyes fully closed (two calm curved lash lines). Mouth unchanged.
+Panel 4: same, talking: a wide amused grin, mouth open showing the upper teeth. Eyes open.
+Panel 5: same, talking: mouth open wide in a hearty "ha", tongue visible. Eyes open.
+Panel 6: same, talking: a toothy "ee" grin. Eyes open.
+
+=== gp_laugh
+Emotion: LAUGHING HARD — head thrown back a little, eyes squeezed shut into happy upturned arcs,
+mouth wide open in a big laugh, shoulders shaking. Like image 3.
+Panel 1: laughing, mouth wide open.
+Panel 2: same laugh, the head bobbed slightly up, mouth a little narrower.
+Panel 3: same laugh, the head bobbed slightly down, mouth widest.
+Panel 4: same laugh, mouth half open, between panels 1 and 2.
+
+=== gp_mock
+Emotion: MOCKING — a sly, smug sidelong look, one eyebrow raised, a crooked teasing smirk.
+Panel 1: the smug smirk, eyes open, glancing sideways.
+Panel 2: same, eyes half closed. Mouth unchanged.
+Panel 3: same, one eye closed in a cheeky wink. Mouth unchanged.
+Panel 4: same, talking: smirk with the mouth open, showing the teeth. Eyes as panel 1.
+Panel 5: same, talking: a wider mocking grin. Eyes as panel 1.
+Panel 6: same, talking: a toothy "ee" sneer. Eyes as panel 1.
+
+=== gp_creepA
+Emotion: CREEPY (chapter 6, a dream where the old lady turns unsettling) — a fixed, too-wide
+smile, eyes wide open with small glowing violet pupils, a faint shadow of a dragon falling over
+the upper face. Unsettling but not gory.
+Panel 1: the frozen too-wide smile, mouth closed.
+Panel 2: same, talking: mouth open in a wide grin showing many teeth.
+Panel 3: same, talking: mouth wide open, laughing silently.
+Panel 4: same, talking: teeth clenched in a stretched grin.
+Panel 5: same, talking: lips nearly closed, a few teeth showing.
+Panel 6: same, talking: mouth a small round "o".
+
+=== gp_creepB
+Emotion: CREEPY, stronger — the same as creepA but the head leans closer and tilts, the eyes are
+even wider with tiny glowing pupils, and the dragon shadow covers more of the face. Unsettling
+but not gory.
+Panel 1: the frozen too-wide smile, mouth closed.
+Panel 2: same, talking: mouth open in a wide grin showing many teeth.
+Panel 3: same, talking: mouth wide open, laughing silently.
+Panel 4: same, talking: teeth clenched in a stretched grin.
+Panel 5: same, talking: lips nearly closed, a few teeth showing.
+Panel 6: same, talking: mouth a small round "o".
+
+# ---------------------------------------------------------------- Gemini-chan (Oshiro)
+
+=== gm_normal
+Emotion: NORMAL — the eager welcoming host of image 1: bright eyes, hands clasped under the chin.
+Panel 1: identical to image 1 but with the mouth closed in a happy smile.
+Panel 2: same, eyes half closed (blink). Mouth unchanged.
+Panel 3: same, eyes fully closed (happy curved lash lines). Mouth unchanged.
+Panel 4: same, talking: mouth open in a cheerful "ah". Eyes open.
+Panel 5: same, talking: mouth a small "o". Eyes open.
+Panel 6: same, talking: a smiling "ee". Eyes open.
+
+=== gm_normal_hands
+Emotion: NORMAL, fidgeting — the same happy face and pose as gm_normal panel 1, but the clasped
+hands move: this is a short fidget animation. Mouth closed, eyes open.
+Panel 1: the hands clasped under the chin, looking down at them.
+Panel 2: the hands raised to the mouth, fingers interlaced, peeking over them.
+Panel 3: the hands rubbing together nervously in front of the chin.
+Panel 4: the hands lowered back halfway.
+Panel 5: the hands back under the chin, as gm_normal panel 1.
+Panel 6: empty: flat green only.
+
+=== gm_worried
+Emotion: WORRIED — anxious, eyebrows raised and slanted up in the middle, eyes wide, a small
+wobbly frown, both hands raised to the cheeks like image 3.
+Panel 1: the worried face, eyes open.
+Panel 2: same, eyes half closed (blink). Mouth unchanged.
+Panel 3: same, eyes closed (worried slanted lash lines). Mouth unchanged.
+Panel 4: same, talking: mouth open in an anxious "ah". Eyes open.
+Panel 5: same, talking: mouth a small "o". Eyes open.
+Panel 6: same, talking: a nervous "ee" showing the teeth. Eyes open.
+
+=== gm_nervous
+Emotion: NERVOUS — flustered and sweating: one sweat drop on the temple (allowed), eyes darting
+to the side, a wavy nervous smile, hands clasped tight under the chin.
+Panel 1: the nervous face, eyes open, looking to the side.
+Panel 2: same, eyes half closed. Mouth unchanged.
+Panel 3: same, a nervous twitch: one eye squeezed shut. Mouth unchanged.
+Panel 4: same, talking: mouth open in a shaky "ah". Eyes as panel 1.
+Panel 5: same, talking: mouth a small "o". Eyes as panel 1.
+Panel 6: same, talking: a forced grin showing the teeth. Eyes as panel 1.
+
+=== gm_serious
+Emotion: SERIOUS — composed and stern, eyebrows straight and low, eyes level, mouth a flat line,
+hands lowered (not visible), head straight to the front.
+Panel 1: the serious face, eyes open.
+Panel 2: same, eyes half closed (blink). Mouth unchanged.
+Panel 3: same, eyes closed (flat lash lines). Mouth unchanged.
+Panel 4: same, talking: mouth open in a firm "ah". Eyes open.
+Panel 5: same, talking: mouth a small "o". Eyes open.
+Panel 6: same, talking: a flat "ee". Eyes open.
+
+=== gm_sidehappy
+Emotion: SIDE HAPPY — she turns into PROFILE facing LEFT (like image 3), one hand raised to the
+cheek, eyes closed into happy arcs, a dreamy pleased smile.
+Panel 1: profile facing left, eyes in happy arcs, mouth closed smiling.
+Panel 2: same, eyes half open. Mouth unchanged.
+Panel 3: same, eyes fully closed. Mouth unchanged.
+Panel 4: same, talking: mouth open in a happy "ah". Eyes as panel 1.
+Panel 5: same, talking: mouth a small "o". Eyes as panel 1.
+Panel 6: same, talking: a smiling "ee". Eyes as panel 1.
+
+=== gm_sidesuspicious
+Emotion: SIDE SUSPICIOUS — PROFILE facing LEFT (like image 3), a hand on the chin, one eyebrow
+lowered, the eye narrowed sideways in suspicion, mouth a small flat pout.
+Panel 1: the suspicious profile, eye open.
+Panel 2: same, eye half closed. Mouth unchanged.
+Panel 3: same, eye closed. Mouth unchanged.
+Panel 4: same, talking: mouth open in a doubtful "ah". Eye as panel 1.
+Panel 5: same, talking: mouth a small "o". Eye as panel 1.
+Panel 6: same, talking: a flat "ee". Eye as panel 1.
+
+=== gm_sideworried
+Emotion: SIDE WORRIED — PROFILE facing LEFT (like image 3), a hand pressed over the mouth and
+cheek, one sweat drop (allowed), the eye wide and worried.
+Panel 1: the worried profile, eye open.
+Panel 2: same, eye half closed. Mouth unchanged.
+Panel 3: same, eye closed. Mouth unchanged.
+Panel 4: same, talking: mouth open in a worried "ah" behind the fingers. Eye as panel 1.
+Panel 5: same, talking: mouth a small "o". Eye as panel 1.
+Panel 6: same, talking: a nervous "ee". Eye as panel 1.
+
+=== gm_drama
+Emotion: DRAMA — theatrical despair: head tilted back, one hand on the forehead like a swooning
+actress (like image 3), eyes closed, eyebrows up.
+Panel 1: the swoon, mouth closed in a sad little line.
+Panel 2: same, talking: mouth open in a dramatic "ah".
+Panel 3: same, talking: mouth a small "o".
+Panel 4: same, talking: mouth half open.
+Panel 5: same, the head tilted further back, the hand pressed harder on the forehead.
+Panel 6: same as panel 5, the head tilted furthest back, a single tear (allowed).
+
+=== gm_lostcontrol
+Emotion: LOST CONTROL — she snaps: head lowered, the face shadowed dark purple from above, the
+eyes glowing red-pink slits under furrowed brows, the hair beginning to rise and crackle with
+tiny star sparks (allowed), teeth gritted. This leads into her shadow-cat boss form. Intense but
+still cute, not gory.
+Panel 1: the furious glare, mouth closed, teeth gritted behind the lips.
+Panel 2: same, talking: mouth open in a growling "ah" with a small fang.
+Panel 3: same, talking: mouth a small tense "o".
+Panel 4: same, talking: gritted teeth "ee".
+Panel 5: same as panel 1, shaking: the head shifted a little to the left, the hair spiking up.
+Panel 6: same as panel 1, shaking: the head shifted a little to the right, the hair spiking up.
+
+# ---------------------------------------------------------------- the dad (Mom on the phone)
+
+=== lw_normal
+Emotion: NORMAL — warm and reassuring, the expression of image 1, phone at the ear.
+Panel 1: identical to image 1.
+Panel 2: same, eyes half closed (blink) behind the glasses. Mouth unchanged.
+Panel 3: same, eyes closed (calm curved lines). Mouth unchanged.
+Panel 4: same, talking: mouth open in a gentle "ah". Eyes open.
+Panel 5: same, talking: mouth a small "o". Eyes open.
+Panel 6: same, talking: a kind "ee" smile. Eyes open.
+
+=== lw_concerned
+Emotion: CONCERNED — a worried parent: eyebrows raised and slanted up in the middle, eyes soft
+and caring, a small worried frown, the head tilted slightly, phone at the ear.
+Panel 1: the concerned face, eyes open.
+Panel 2: same, eyes half closed (blink). Mouth unchanged.
+Panel 3: same, eyes closed. Mouth unchanged.
+Panel 4: same, talking: mouth open in a soft "ah". Eyes open.
+Panel 5: same, talking: mouth a small "o". Eyes open.
+Panel 6: same, talking: a gentle "ee". Eyes open.

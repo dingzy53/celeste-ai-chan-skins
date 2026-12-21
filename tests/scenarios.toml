@@ -1,0 +1,176 @@
+# In-game test scenarios for tools/ingame_test.py (the rooms from docs/TESTING.md).
+#
+# Each [[scenario]]:
+#   name      folder name for its screenshots and its golden images (tests/golden/<name>/)
+#   what      what to look at
+#   area      Celeste/<map>, side A/B/C (default A), level = room name without lvl_ (empty: chapter start)
+#   x, y      optional room-relative position, sent to DebugRC /tp after the room loads
+#   crop      optional [x, y, w, h] as fractions of the window, applied to every shot
+#   tolerance optional share of pixels allowed to differ from the golden image (default 0.03)
+#   steps     run in order:
+#               wait SECONDS
+#               press ACTION[+ACTION] [HOLD_SECONDS]   ACTION = a binding name from your Controls
+#                                                      (Jump, Dash, Talk, Confirm, Cancel, Grab, Left,
+#                                                      Right, Up, Down, Pause) or key:<XNA key name>
+#               shot NAME                              screenshot of the game window
+#               down ACTION[+ACTION] · up ACTION[+ACTION]   hold keys across steps / release them
+#               record NAME SECONDS                    screen video of the window (NAME.mp4), in the background
+#                                                      while the next steps run; start it ~1 s early
+#               tp LEVEL [x y] · respawn · console COMMAND …
+#
+# Steps marked "unverified" have not been run against the game yet; fix their timing on the first run
+# and then save goldens with --update-golden.
+
+[setup]
+player_skin = "DeepSeekChanMaid"
+general_skins = ["ClaudeChanTheo"]
+otherself_skin = "ProxyChanOtherself"   # SMH+ Otherself variant (Badeline as the player)
+silhouette_skin = "DeepSeekChanGhost"    # SMH+ Silhouette variant (replay ghost)
+boot_wait = 6                     # seconds after DebugRC answers before the first load
+
+[[scenario]]
+name = "player_hair"
+what = "Player skin and hair colour by dash count: navy = 1 dash, pale = 0 after an up-dash"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 2", "shot idle", "press Up+Dash 0.1", "wait 0.05", "shot dashing", "wait 0.5", "shot no_dash"]
+
+[[scenario]]
+name = "no_backpack"
+what = "No-backpack variant (DeepSeekChanMaid_NB), picked automatically in the prologue"
+area = "Celeste/0-Intro"
+level = "0"
+steps = ["wait 2.5", "shot idle"]
+
+[[scenario]]
+name = "ch1_campfire"
+what = "First Claude-chan conversation (theo_01_campfire): sprite and portraits"
+area = "Celeste/1-ForsakenCity"
+level = "6zb"
+steps = ["wait 2", "shot room", "press Talk", "wait 2.5", "shot dialogue"]   # unverified
+
+[[scenario]]
+name = "ch2_campfire"
+what = "Claude-chan sprite, portraits, the name Claude, themed dialogue boxes (navy / brown plaid)"
+area = "Celeste/2-OldSite"
+level = "end_2"
+x = 120
+y = -20
+steps = ["wait 1.5", "shot sprite", "press Right 0.3", "wait 0.5", "press Talk 0.25", "wait 2.5", "shot dialogue_1",
+         "press Confirm", "wait 1.5", "shot dialogue_2"]
+
+[[scenario]]
+name = "ch2_payphone"
+what = "Phone portraits (madelineph) at the payphone"
+area = "Celeste/2-OldSite"
+level = "end_6"
+steps = ["wait 2", "shot room"]   # unverified: the call may need walking into the trigger
+
+[[scenario]]
+name = "ch3_vents"
+what = "Claude-chan at the vents (walk, pull, fall)"
+area = "Celeste/3-CelestialResort"
+level = "09-d"
+steps = ["wait 2", "shot room"]   # unverified
+
+[[scenario]]
+name = "ch4_gondola"
+what = "Gondola and selfie; Claude-chan stands far down in the room (y about 690)"
+area = "Celeste/4-GoldenRidge"
+level = "d-10"
+steps = ["wait 2", "shot room"]   # unverified: add x/y once the spot is known
+
+[[scenario]]
+name = "ch5_mirror"
+what = "Mirror portraits (madelinemirror, theomirror)"
+area = "Celeste/5-MirrorTemple"
+level = "a-00b"
+steps = ["wait 2", "shot room"]   # unverified
+
+[[scenario]]
+name = "ch5_crystal"
+what = "Chapter 5 crystal: Claude-chan inside it on the pedestal (starts the found-Theo scene)"
+area = "Celeste/5-MirrorTemple"
+level = "e-00"
+x = 264
+y = 40
+steps = ["wait 3", "shot crystal"]
+
+[[scenario]]
+name = "ch5_mini_textbox"
+what = "Claude-chan's mini textbox (theo_mini) on the line at room start (ch5_theo_saving_a)"
+area = "Celeste/5-MirrorTemple"
+level = "e-01"
+steps = ["wait 2", "shot room"]   # unverified
+
+[[scenario]]
+name = "ch5_carry"
+what = "DeepSeek-chan carrying Claude-chan (walk_carry_theo) at the end of the chapter"
+area = "Celeste/5-MirrorTemple"
+level = "e-11"
+steps = ["wait 2", "shot room"]   # unverified: exact trigger not confirmed
+
+[[scenario]]
+name = "boss_proxy"
+what = "Ch.6 boss fight: Badeline's boss sprite drawn as Proxy-chan (orange tentacle hair, blue tips)"
+area = "Celeste/6-Reflection"
+level = "boss-01"
+steps = ["wait 2", "shot boss", "wait 1.5", "shot boss2"]   # checked 2026-12-09
+
+[[scenario]]
+name = "ghost_playback"
+what = "Farewell's wavedash tutorial (billboards in f-00) plays the replay ghost: DeepSeek-chan in white"
+area = "Celeste/LostLevels"
+level = "f-00"
+x = 288
+y = 136
+steps = ["wait 2", "shot ghost", "wait 2", "shot ghost2", "wait 2", "shot ghost3", "wait 2", "shot ghost4"]   # checked 2026-12-09
+
+[[scenario]]
+name = "otherself"
+what = "Proxy-chan's player sprite (player_badeline) and hair; run with --player-skin ProxyChanOtherself"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 2", "shot idle", "press Jump 0.2", "wait 0.1", "shot jump", "wait 1", "press Right 0.2", "shot run"]   # jump in place first: running 0.4 s right drops onto the spikes (the old jump shot was the death wipe)
+
+[[scenario]]
+name = "proxy_oldsite"
+what = "Ch.2 room 3: Badeline's first appearance, drawn as Proxy-chan (orange hair, black dress, blue tail)"
+area = "Celeste/2-OldSite"
+level = "3"
+steps = ["wait 3", "shot proxy", "wait 2", "shot proxy2"]   # unverified
+
+# ---- README media (docs/readme/): videos become GIFs with tools/make_readme_media.py
+
+[[scenario]]
+name = "readme_run"
+what = "README hero GIF: run, jump and dash through Ch.1 room 1 (navy hair -> pale after the dash)"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 2", "record run 10", "wait 2.5", "press Left 0.05", "down Up", "wait 0.15", "press Dash 0.1", "up Up",
+         "wait 0.9", "down Right", "wait 0.1", "down Jump", "wait 0.4", "up Jump",
+         "down Grab+Up", "wait 0.1", "up Right", "wait 1.0", "up Grab+Up", "wait 0.6",
+         "down Left", "down Jump", "wait 0.25", "press Dash 0.1", "up Jump", "wait 0.5", "up Left", "wait 2"]
+
+[[scenario]]
+name = "readme_boss"
+what = "README GIF: Proxy-chan as the Ch.6 boss"
+area = "Celeste/6-Reflection"
+level = "boss-01"
+steps = ["wait 1", "record boss 8", "wait 9"]
+
+[[scenario]]
+name = "readme_ghost"
+what = "README GIF: DeepSeek-chan's replay ghost in Farewell's wavedash tutorial"
+area = "Celeste/LostLevels"
+level = "f-00"
+x = 288
+y = 136
+steps = ["wait 1", "record ghost 8", "wait 9"]
+
+[[scenario]]
+name = "readme_proxy"
+what = "README: Proxy-chan's first appearance in Ch.2 room 3, her portrait and dialogue box"
+area = "Celeste/2-OldSite"
+level = "3"
+steps = ["wait 2", "record proxy 9", "wait 3", "shot proxy", "wait 2", "shot proxy2", "press Confirm", "wait 1.5", "shot proxy3", "wait 3"]

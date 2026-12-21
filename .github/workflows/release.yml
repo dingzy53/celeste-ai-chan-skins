@@ -1,0 +1,85 @@
+# Builds the three Everest mod zips and attaches them to the GitHub release.
+# The zips have everest.yaml at their root, so Olympus' "Install mod file"
+# (or dropping them into Celeste/Mods) installs them directly.
+#
+# Runs when:
+#   - a tag v* is pushed (creates the release if it does not exist yet), or
+#   - a release is published from the GitHub page, or
+#   - by hand (Actions > Release > Run workflow) for an existing tag.
+# The tag must match DeepSeekChanMaidSkin's version in mod/everest.yaml (v1.5.0 <-> 1.5.0). A tag with a
+# suffix (v1.6.0-rc1) makes a pre-release: use one to try the workflow, then delete the release and the tag.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build and attach zips to (e.g. v1.5.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.tag || github.event.release.tag_name || github.ref }}
+          # only what the zips and notes need; the repo also holds large art kits
+          sparse-checkout: |
+            mod
+            mod_names
+            mod_story
+            tools/build_release.sh
+            CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
+      - name: Check tag matches the skin version
+        run: |
+          VER=$(sed -n 's/^  Version: //p' mod/everest.yaml | head -1)
+          if [ "v$VER" != "${TAG%%-*}" ]; then
+            echo "::error::Tag $TAG does not match mod/everest.yaml version $VER (expected v$VER)"
+            exit 1
+          fi
+
+      - name: Build mod zips
+        run: |
+          sh tools/build_release.sh | tee zips.txt
+          for z in $(cat zips.txt); do
+            unzip -l "$z" | awk '{print $4}' | grep -qx 'everest.yaml' \
+              || { echo "::error::$z has no everest.yaml at its root"; exit 1; }
+          done
+
+      - name: Release notes from CHANGELOG
+        run: |
+          VER=${TAG#v}; VER=${VER%%-*}
+          awk -v v="$VER" '
+            /^## / { if (on) exit; if (index($0, "DeepSeekChanMaidSkin " v)) { on = 1; next } }
+            on' CHANGELOG.md > notes.md
+          cat >> notes.md <<'EOF'
+
+          ## Install
+          Needs [Everest](https://everestapi.github.io/) and **Skin Mod Helper Plus** ≥ 0.17.13.
+          Download the zips below, then in Olympus: **Manage Installed Mods → Install mod file** and pick each zip (or drop them into `Celeste/Mods`). These mods are not on GameBanana, so Olympus will not update them: replace the zips by hand.
+          `ClaudeChanNames` is optional (Theo is called "Claude").
+          `DeepSeekChanStoryArt` is optional: it replaces the selfies, chapter-end screens and Farewell art for every save while installed.
+          EOF
+
+      - name: Create or update the release
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" $(cat zips.txt) --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            PRE=; case "$TAG" in *-*) PRE=--prerelease;; esac
+            gh release create "$TAG" $(cat zips.txt) --repo "$GITHUB_REPOSITORY" $PRE \
+              --title "DeepSeekChanMaidSkin ${TAG#v}" --notes-file notes.md --verify-tag
+          fi

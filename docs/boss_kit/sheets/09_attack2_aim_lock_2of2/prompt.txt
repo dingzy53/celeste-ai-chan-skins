@@ -1,0 +1,39 @@
+Redraw the pixel-art sprite frames in image 1 with Proxy-chan, the character in image 2:
+DeepSeek-chan (a whale maid girl) disguised as Claude-chan. Image 1 is Badeline from Celeste as a
+floating boss, with her huge tentacle-like hair spreading around her. Draw Proxy-chan in exactly
+those poses: use image 1 ONLY for pose, position, size, timing and effects, never for Badeline's
+design or colours.
+Image 3 is Proxy-chan's normal in-game sprite (small, 32 px tall, with a maid headdress on orange
+hair): copy its pixel style and colours, so the boss is clearly the same girl.
+
+This sheet: attack2 aim + lock (2/2), 5 frames. What happens: holds the glowing orange energy ball and aims it; white lightning crackles around it.
+
+Her boss design (keep it identical in every cell):
+- HAIR: the big floating tentacle hair is drawn in the sprite. Keep the same number of locks and
+  the same shapes and positions as Badeline's in image 1, but make it Claude-chan's orange:
+  the front locks (dark red in image 1) #E47E36 with shade #BD6335, the back locks (near-black
+  purple in image 1) a darker orange #A7472D, and DeepSeek-chan's blue at the tips of the locks
+  (#30428F, light #8FB4FF). Keep the 1-pixel black outline around every lock.
+- On her hair: the white maid headdress band (#F6F7FF) with a small orange-yellow sunflower
+  (#F2B335) on one side.
+- FACE: where Badeline's pale face is, Proxy-chan's face: skin #EEC39A / #D9A066, blue eyes
+  #3E6EE0 (one or two pixels each). Her expression follows image 1 (glaring, scared, hurt).
+- BODY: black maid dress (#2E2428, #231B20, darkest #171114), a white apron (#F6F7FF), a black
+  bow tie with a yellow sunflower pin, and her blue whale tail (#30428F / #8FB4FF) peeking out
+  behind her where the body is visible.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, the same cell size and the same light grey
+  pixel-grid background.
+- Each cell is one sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8 square on the
+  grid lines. No anti-aliasing, gradients, glow blur or soft shading.
+- The same pose, position in the cell and size as the character in that cell. Her head and body
+  stay at the same grid position; the hair locks reach exactly as far as Badeline's.
+- The cells are consecutive animation frames. Change only what changes between the cells of
+  image 1 (the hair waving, a spark growing); everything else stays identical.
+- Effect pixels that are not her (the purple-pink sparks, the orange energy ball, white
+  lightning, white motion lines, the dark falling specks below her, pink rings) stay exactly as
+  drawn in image 1, same shape, place and colour.
+
+Pixel style as in image 3: a 1-pixel pure black outline, flat colours, very simple shapes.
+Do not add text, shadows, borders, a background scene or extra characters. Output one image.

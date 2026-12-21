@@ -1,0 +1,23 @@
+=== LOCK
+Image 1 is one frame of the ending cutscene of the game Celeste (a painted illustration).
+Redraw it with DeepSeek-chan (image 2) in place of the red-haired girl Madeline:
+
+{WHAT}.
+
+Keep EXACTLY from image 1: the same aspect ratio and framing, the same composition, pose, head
+size and position, the same expression, the same flat-colour comic style with thick dark outlines,
+soft paper texture and warm palette. Everything that is not Madeline stays the same.
+DeepSeek-chan: very long wavy hair, deep navy roots fading to sky-blue tips, a curled ahoge, a
+white frilly maid headdress, dark navy whale-fin ears with white fur underneath, big sapphire-blue
+eyes, pink blush. Use image 2 for her design and colours only, not its rendering style.
+No text, letters, watermark or signature. Output one image.
+
+=== REST
+Image 1 is one frame of the ending cutscene of the game Celeste (a painted illustration). Image 2
+is OUR approved redraw of image 3 (another vanilla frame) with DeepSeek-chan in place of Madeline.
+
+Redraw image 1 the same way: DeepSeek-chan EXACTLY as in image 2 (same style, line weight, colours,
+hair, fins, headdress, face and paper texture), with image 1's framing, pose and expression.
+Only what differs between image 1 and image 3 may differ
+(eyes, tears, mouth, head position). {NOTE}
+No text, letters, watermark or signature. Output one image with image 1's aspect ratio.

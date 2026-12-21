@@ -1,0 +1,42 @@
+Image 1 is the approved MASTER portrait of Harness-chan, the black whale maid (DeepSeek-chan's
+dark twin). Image 2 is our DeepSeek-chan "normal" sheet: copy its LAYOUT and its art style.
+Image 3 is a numbered guide showing which expression goes in each panel. Use it ONLY for the
+expression and the panel order. Do NOT copy its art style, character, hair or colours.
+
+STYLE LOCK (same as the master):
+- Cute modern anime / chibi-leaning 2D illustration, exactly the art style of image 1 and image 2.
+- Clean, BOLD, uniform very dark charcoal outline (#1A1620), the same weight as image 1.
+- Flat cel shading: 1 base tone + 1 shadow tone + 1 highlight per colour, crisp edges.
+  No airbrush gradients, no texture, no glow.
+- Background: flat solid pure green (#00FF00) in every panel.
+- No text, no letters, no numbers, no panel borders, no gaps, no effect symbols.
+
+CHARACTER LOCK (identical to image 1 — copy it, do not redesign it):
+- Long wavy glossy BLACK hair (#1E1C24, highlights #4A4656), ends fading to ash grey, side-swept
+  bangs, one tall curled ahoge.
+- Big glossy CRIMSON RED eyes (#D02838) with two white highlights each.
+- Two droopy black whale-fin ears with a pale grey frilled inner edge, sticking out sideways.
+- White frilly maid headdress with a small crimson bow; white frilly collar, crimson bow tie with
+  a small red gem brooch with a gold rim, black maid dress.
+- Fair skin, pink blush ovals, small mouth, tiny nose.
+
+Make ONE 1536x1024 image: a 3-column x 2-row grid of six equal square panels (512x512 each), with
+no gaps, borders or numbers, laid out like image 2. Panel order is left to right, top to bottom.
+
+Emotion: NORMAL — calm and confident with a hint of smugness, exactly the expression of image 1.
+View: 3/4, turned to the right, exactly as image 1.
+
+Panel 1: identical to image 1 — eyes open looking right, eyebrows relaxed, mouth closed in the
+         small slightly lopsided smile.
+Panel 2: same as panel 1, but the eyes HALF closed (blink in progress): upper lids lowered over
+         the top half of the irises. Mouth unchanged.
+Panel 3: same as panel 1, but the eyes fully CLOSED: two calm curved lash lines. Mouth unchanged.
+Panel 4: same as panel 1, but talking — mouth open ("ah"): small, cute, pink tongue visible.
+         Eyes open.
+Panel 5: same as panel 1, but talking — mouth a small rounded "oh". Eyes open.
+Panel 6: same as panel 1, but talking — mouth slightly open in a wide "ee", a hint of upper teeth.
+         Eyes open.
+
+All six panels show the identical drawing as image 1: the same head size, position, angle, crop,
+hair, ears, headdress, collar, outline and colours. Only the eyes (panels 2-3) or the mouth
+(panels 4-6) change.

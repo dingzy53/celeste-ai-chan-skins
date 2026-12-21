@@ -1,0 +1,39 @@
+Redraw the pixel-art sprite frames in image 1 with 奶鲸, the round whale in image 2 (our approved
+concept sheet: copy her design, colours, proportions and pixel style exactly). Image 3 is her
+approved idle animation: keep her looking exactly like that.
+
+This sheet: look up + walk (2/2), 10 cells.
+What happens: tilts up to look up; walking to the right.
+
+Image 1 shows Badeline (from the game Celeste) with her purple hair. Use it ONLY for the pose,
+position, size and timing of each frame. Draw 奶鲸 instead: no hair, no human body, no legs.
+She waddles and bounces on her round bottom where Badeline's legs move, her tail fluke swinging,
+and her black mitten hands do what Badeline's hands do.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, and the same light grey pixel-grid background.
+- The same layout as image 1: exactly the same number of cells in the same columns and rows.
+  Do not add extra rows, duplicate cells or invent new labels.
+- Every cell is one 32x32-pixel sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8
+  square on the grid lines. No anti-aliasing, gradients or blur.
+- The same facing direction, position in the cell and overall size as Badeline (with her hair)
+  in that cell. Her bottom sits on the row of Badeline's feet.
+- The cells are consecutive animation frames. Her design must be identical in every cell; change
+  only what changes between the cells of image 1.
+
+Pixel style as in image 2: a 1-pixel dark navy outline (#1B1F4A); flat colours, about 10 in total
+(blue #4D6BFE / #2E44B8 / #8FA6FF, belly #F7F8FC / #D5DBEE, eye #1B1F4A, mouth #3A1420,
+tongue #F27A93, hands #2B2B33). The eye is one dark pixel in a small white patch.
+
+DESIGN LOCK (copy image 2 and image 3 exactly):
+- Her head is a blue dome; her EYE is a small dark dot inside a WHITE COMMA-SHAPED PATCH on the side of
+  the head (the patch curves around the eye like a backwards "6"). Never draw a white slash or stripe
+  across the top of the head, and never leave the head plain blue.
+- Her belly is a big pale oval from the chin to the bottom; her mitten hands are dark grey/black; her
+  tail is a short blue fluke behind her hips. No legs, no hair, no clothes.
+- Every cell must sit on the same light grey pixel grid with the same cell background as image 1.
+
+LABELS: print image 1's labels exactly once, directly above each cell. Do not repeat them, do
+not print them inside the cells, and do not add any other text.
+
+Do not add text, shadows, borders or extra characters. Output one image.

@@ -1,0 +1,20 @@
+Redraw the small girl in the pixel-art sprite frames of image 1 as DeepSeek-chan. Image 1 shows
+Madeline from Celeste at a payphone on a street lamp: use it ONLY for the pose, position, size and
+timing of the girl in each frame, never for her design or colours. Image 2 is DeepSeek-chan's
+in-game sprite (a small maid girl): copy her design, colours and pixel style exactly (1-pixel dark
+outline, flat colours, very simple shapes): long navy-blue hair, white maid headdress, small whale
+fin ears, navy maid dress with a white apron. Image 3 is a large drawing of her, for her design only.
+
+Keep EXACTLY from image 1:
+- The same grid of cells, the same labels, the same cell size and the same pixel-grid background.
+- Each cell is one sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8 square on the grid
+  lines. No anti-aliasing, gradients, glow, blur or soft shading.
+- The same pose, position in the cell and size as the girl in that cell: her head and body sit
+  where Madeline's head and body are, and she is no taller or wider. Where Madeline holds the black
+  phone receiver to her ear, DeepSeek-chan holds it the same way.
+- Everything that is not the girl (the lamp post, the grey payphone, its cord, the snow, the dark
+  monster, blue sparks) stays exactly as drawn in image 1, same shape, place and colour.
+- The cells are consecutive animation frames: change only what changes between the cells of
+  image 1; everything else stays identical.
+
+Do not add text, shadows, borders, a background scene or extra characters. Output one image.

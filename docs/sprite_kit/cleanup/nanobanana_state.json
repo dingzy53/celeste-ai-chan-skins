@@ -1,0 +1,31 @@
+{
+  "sheet_01": {
+    "status": "failed",
+    "account": "pro+plus",
+    "attempts": 5,
+    "at": "2026-12-04T04:29:51.932Z",
+    "note": "All 5 generations drifted: model redraws Claude-chan as a shorter-haired chibi instead of cleaning image 1 (long hair, headband, hand on chest lost). Output resolution is 1316x800 vs the 2628x1600 used for result_NN. Baseline result_01.jpg left in place."
+  },
+  "sheet_12": {
+    "status": "pending",
+    "account": null,
+    "note": "blocked: needs an approved clean_01.jpg as image 4"
+  },
+  "sheet_05": {
+    "status": "pending",
+    "account": null,
+    "note": "blocked: needs an approved clean_01.jpg as image 4"
+  },
+  "sheet_03": {
+    "status": "pending",
+    "account": null,
+    "note": "blocked: needs an approved clean_01.jpg as image 4"
+  },
+  "environment": {
+    "chrome": "restarted after a binary update; the two Gemini tabs from the manual were gone",
+    "accounts": "two Gemini accounts (Plus and Pro), switched with the Gemini account switcher",
+    "model": "Hydrogen 高 on both",
+    "ui_language": "Chinese on Pro, English on Plus",
+    "attempts_dir": "attempts/"
+  }
+}

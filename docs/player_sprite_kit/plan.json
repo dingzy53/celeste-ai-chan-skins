@@ -1,0 +1,805 @@
+{
+ "sheets": [
+  {
+   "sheet": "01_idle",
+   "label": "idle",
+   "source": "player",
+   "frames": [
+    "idle00",
+    "idle01",
+    "idle02",
+    "idle03",
+    "idle04",
+    "idle06",
+    "idle07"
+   ]
+  },
+  {
+   "sheet": "02_idle_fidgets_1of2",
+   "label": "idle fidgets (1/2)",
+   "source": "player",
+   "frames": [
+    "idleA01",
+    "idleA02",
+    "idleA03",
+    "idleA04",
+    "idleA05",
+    "idleB01",
+    "idleB02",
+    "idleB03"
+   ]
+  },
+  {
+   "sheet": "03_idle_fidgets_2of2",
+   "label": "idle fidgets (2/2)",
+   "source": "player",
+   "frames": [
+    "idleB07",
+    "idleC01",
+    "idleC02",
+    "idleC03",
+    "idleC04",
+    "idleC05",
+    "idleC06",
+    "idleC12"
+   ]
+  },
+  {
+   "sheet": "04_look_up",
+   "label": "look up",
+   "source": "player",
+   "frames": [
+    "lookUp01",
+    "lookUp02",
+    "lookUp03",
+    "lookUp04",
+    "lookUp05",
+    "lookUp06",
+    "lookUp07"
+   ]
+  },
+  {
+   "sheet": "05_walk",
+   "label": "walk",
+   "source": "player",
+   "frames": [
+    "walk00",
+    "walk01",
+    "walk02",
+    "walk03",
+    "walk04",
+    "walk05",
+    "walk06",
+    "walk07",
+    "walk08",
+    "walk09",
+    "walk10",
+    "walk11"
+   ]
+  },
+  {
+   "sheet": "06_push_1of2",
+   "label": "push (1/2)",
+   "source": "player",
+   "frames": [
+    "push00",
+    "push01",
+    "push02",
+    "push03",
+    "push04",
+    "push05",
+    "push07"
+   ]
+  },
+  {
+   "sheet": "07_push_2of2",
+   "label": "push (2/2)",
+   "source": "player",
+   "frames": [
+    "push08",
+    "push09",
+    "push10",
+    "push11",
+    "push12",
+    "push13",
+    "push15"
+   ]
+  },
+  {
+   "sheet": "08_run_1of2",
+   "label": "run (1/2)",
+   "source": "player",
+   "frames": [
+    "runSlow00",
+    "runSlow01",
+    "runSlow02",
+    "runSlow03",
+    "runSlow04",
+    "runSlow05",
+    "runSlow06",
+    "runSlow07",
+    "runSlow08",
+    "runSlow09",
+    "runSlow10",
+    "runSlow11"
+   ]
+  },
+  {
+   "sheet": "09_run_2of2",
+   "label": "run (2/2)",
+   "source": "player",
+   "frames": [
+    "runFast00",
+    "runFast01",
+    "runFast02",
+    "runFast03",
+    "runFast04",
+    "runFast05",
+    "runFast06",
+    "runFast07",
+    "runFast08",
+    "runFast09",
+    "runFast10",
+    "runFast11"
+   ]
+  },
+  {
+   "sheet": "10_run_stumble_wind_1of2",
+   "label": "run stumble + wind (1/2)",
+   "source": "player",
+   "frames": [
+    "runStumble00",
+    "runStumble01",
+    "runStumble02",
+    "runStumble03",
+    "runStumble04",
+    "runStumble05",
+    "runStumble06",
+    "runStumble07",
+    "runStumble08",
+    "runStumble09",
+    "runStumble10",
+    "runStumble11"
+   ]
+  },
+  {
+   "sheet": "11_run_stumble_wind_2of2",
+   "label": "run stumble + wind (2/2)",
+   "source": "player",
+   "frames": [
+    "run_wind00",
+    "run_wind01",
+    "run_wind02",
+    "run_wind03",
+    "run_wind04",
+    "run_wind05",
+    "run_wind06",
+    "run_wind07",
+    "run_wind08",
+    "run_wind09",
+    "run_wind10",
+    "run_wind11"
+   ]
+  },
+  {
+   "sheet": "12_dash_slide",
+   "label": "dash + slide",
+   "source": "player",
+   "frames": [
+    "dash00",
+    "dash01",
+    "dash02",
+    "dash03",
+    "slide00",
+    "slide01",
+    "slide02"
+   ]
+  },
+  {
+   "sheet": "13_dream_dash_1of2",
+   "label": "dream dash (1/2)",
+   "source": "player",
+   "frames": [
+    "dreamDash00",
+    "dreamDash01",
+    "dreamDash02",
+    "dreamDash03",
+    "dreamDash04",
+    "dreamDash05",
+    "dreamDash06",
+    "dreamDash07",
+    "dreamDash08",
+    "dreamDash09",
+    "dreamDash10"
+   ]
+  },
+  {
+   "sheet": "14_dream_dash_2of2",
+   "label": "dream dash (2/2)",
+   "source": "player",
+   "frames": [
+    "dreamDash11",
+    "dreamDash12",
+    "dreamDash13",
+    "dreamDash14",
+    "dreamDash15",
+    "dreamDash16",
+    "dreamDash17",
+    "dreamDash18",
+    "dreamDash19",
+    "dreamDash20"
+   ]
+  },
+  {
+   "sheet": "15_jump_fall_1of2",
+   "label": "jump + fall (1/2)",
+   "source": "player",
+   "frames": [
+    "jumpSlow00",
+    "jumpSlow01",
+    "jumpSlow02",
+    "jumpSlow03",
+    "jumpFast00",
+    "jumpFast01",
+    "jumpFast02"
+   ]
+  },
+  {
+   "sheet": "16_jump_fall_2of2",
+   "label": "jump + fall (2/2)",
+   "source": "player",
+   "frames": [
+    "jumpFast03",
+    "fall00",
+    "fall01",
+    "fall02",
+    "fall03",
+    "fall04"
+   ]
+  },
+  {
+   "sheet": "17_big_fall_1of2",
+   "label": "big fall (1/2)",
+   "source": "player",
+   "frames": [
+    "bigfall00",
+    "bigfall01",
+    "bigfall02",
+    "bigfall03",
+    "bigfall04",
+    "bigfall05",
+    "bigfall06",
+    "bigfall07",
+    "bigfall08",
+    "bigfall09",
+    "bigfall10"
+   ]
+  },
+  {
+   "sheet": "18_big_fall_2of2",
+   "label": "big fall (2/2)",
+   "source": "player",
+   "frames": [
+    "fallPose00",
+    "fallPose01",
+    "fallPose02",
+    "fallPose03",
+    "fallPose04",
+    "fallPose05",
+    "fallPose06",
+    "fallPose07",
+    "fallPose08",
+    "fallPose09",
+    "fallPose10"
+   ]
+  },
+  {
+   "sheet": "19_climb_1of2",
+   "label": "climb (1/2)",
+   "source": "player",
+   "frames": [
+    "climb00",
+    "climb01",
+    "climb02",
+    "climb03",
+    "climb04",
+    "climb05",
+    "climb06",
+    "climb07"
+   ]
+  },
+  {
+   "sheet": "20_climb_2of2_tired_duck",
+   "label": "climb (2/2) + tired + duck",
+   "source": "player",
+   "frames": [
+    "climb08",
+    "climb09",
+    "climb10",
+    "climb11",
+    "climb12",
+    "climb13",
+    "climb14",
+    "tired00",
+    "tired01",
+    "tired02",
+    "tired03",
+    "duck"
+   ]
+  },
+  {
+   "sheet": "21_edge_1of2",
+   "label": "edge (1/2)",
+   "source": "player",
+   "frames": [
+    "edge00",
+    "edge01",
+    "edge02",
+    "edge03",
+    "edge05",
+    "edge06",
+    "edge07"
+   ]
+  },
+  {
+   "sheet": "22_edge_2of2",
+   "label": "edge (2/2)",
+   "source": "player",
+   "frames": [
+    "edge08",
+    "edge09",
+    "edge10",
+    "edge11",
+    "edge12",
+    "edge13"
+   ]
+  },
+  {
+   "sheet": "23_edge_back_1of2",
+   "label": "edge back (1/2)",
+   "source": "player",
+   "frames": [
+    "edge_back00",
+    "edge_back01",
+    "edge_back02",
+    "edge_back03",
+    "edge_back04",
+    "edge_back05",
+    "edge_back06"
+   ]
+  },
+  {
+   "sheet": "24_edge_back_2of2",
+   "label": "edge back (2/2)",
+   "source": "player",
+   "frames": [
+    "edge_back07",
+    "edge_back08",
+    "edge_back09",
+    "edge_back10",
+    "edge_back11",
+    "edge_back12",
+    "edge_back13"
+   ]
+  },
+  {
+   "sheet": "25_flip_spin_1of2",
+   "label": "flip + spin (1/2)",
+   "source": "player",
+   "frames": [
+    "flip00",
+    "flip01",
+    "flip02",
+    "flip03",
+    "flip04",
+    "flip05",
+    "flip06",
+    "flip07",
+    "flip08",
+    "spin00",
+    "spin01",
+    "spin02"
+   ]
+  },
+  {
+   "sheet": "26_flip_spin_2of2",
+   "label": "flip + spin (2/2)",
+   "source": "player",
+   "frames": [
+    "spin03",
+    "spin04",
+    "spin05",
+    "spin06",
+    "spin07",
+    "spin08",
+    "spin09",
+    "spin10",
+    "spin11",
+    "spin12",
+    "spin13"
+   ]
+  },
+  {
+   "sheet": "27_dangling",
+   "label": "dangling",
+   "source": "player",
+   "frames": [
+    "dangling00",
+    "dangling01",
+    "dangling02",
+    "dangling03",
+    "dangling04",
+    "dangling05",
+    "dangling06",
+    "dangling07",
+    "dangling08",
+    "dangling09"
+   ]
+  },
+  {
+   "sheet": "28_swim_1of2",
+   "label": "swim (1/2)",
+   "source": "player",
+   "frames": [
+    "swim01",
+    "swim02",
+    "swim03",
+    "swim04",
+    "swim05",
+    "swim06",
+    "swim07",
+    "swim08"
+   ]
+  },
+  {
+   "sheet": "29_swim_2of2",
+   "label": "swim (2/2)",
+   "source": "player",
+   "frames": [
+    "swim09",
+    "swim11",
+    "Swim12",
+    "Swim13",
+    "Swim14",
+    "Swim15",
+    "Swim16",
+    "Swim17"
+   ]
+  },
+  {
+   "sheet": "30_faint_dead",
+   "label": "faint + dead",
+   "source": "player",
+   "frames": [
+    "faint03",
+    "faint04",
+    "faint05",
+    "faint06",
+    "faint07",
+    "faint08",
+    "faint09",
+    "faint10",
+    "deadside00",
+    "deadside01"
+   ]
+  },
+  {
+   "sheet": "31_sleep_1of2",
+   "label": "sleep (1/2)",
+   "source": "player",
+   "frames": [
+    "sleep01",
+    "sleep02",
+    "sleep03",
+    "sleep04",
+    "sleep05",
+    "sleep06",
+    "sleep07",
+    "sleep08",
+    "sleep09",
+    "sleep11"
+   ]
+  },
+  {
+   "sheet": "32_sleep_2of2",
+   "label": "sleep (2/2)",
+   "source": "player",
+   "frames": [
+    "sleep12",
+    "sleep13",
+    "sleep14",
+    "sleep15",
+    "sleep16",
+    "sleep17",
+    "sleep18",
+    "sleep19",
+    "sleep20",
+    "sleep21"
+   ]
+  },
+  {
+   "sheet": "33_wake_up",
+   "label": "wake up",
+   "source": "player",
+   "frames": [
+    "wakeUp/04",
+    "wakeUp/05",
+    "wakeUp/06",
+    "wakeUp/07",
+    "wakeUp/08",
+    "wakeUp/09",
+    "wakeUp/10",
+    "wakeUp/11",
+    "wakeUp/12",
+    "halfWakeUp00"
+   ]
+  },
+  {
+   "sheet": "34_sit_down_1of2",
+   "label": "sit down (1/2)",
+   "source": "player",
+   "frames": [
+    "sitDown00",
+    "sitDown01",
+    "sitDown02",
+    "sitDown03",
+    "sitDown04",
+    "sitDown07",
+    "sitDown08",
+    "sitDown09"
+   ]
+  },
+  {
+   "sheet": "35_sit_down_2of2_hug_shaking",
+   "label": "sit down (2/2) + hug + shaking",
+   "source": "player",
+   "frames": [
+    "sitDown10",
+    "sitDown11",
+    "sitDown12",
+    "sitDown13",
+    "sitDown14",
+    "sitDown15",
+    "sitDown16",
+    "sitDown17",
+    "hug00",
+    "shaking00"
+   ]
+  },
+  {
+   "sheet": "36_launch_roll_1of3",
+   "label": "launch + roll (1/3)",
+   "source": "player",
+   "frames": [
+    "launch00",
+    "launch01",
+    "launch02",
+    "launch03",
+    "launch04",
+    "launch05",
+    "launch06",
+    "launch07",
+    "launchRecover01",
+    "launchRecover02",
+    "launchRecover03"
+   ]
+  },
+  {
+   "sheet": "37_launch_roll_2of3",
+   "label": "launch + roll (2/3)",
+   "source": "player",
+   "frames": [
+    "launchRecover04",
+    "launchRecover05",
+    "launchRecover06",
+    "launchRecover07",
+    "launchRecover08",
+    "launchRecover09",
+    "roll00",
+    "roll01",
+    "roll02",
+    "roll03",
+    "roll04"
+   ]
+  },
+  {
+   "sheet": "38_launch_roll_3of3",
+   "label": "launch + roll (3/3)",
+   "source": "player",
+   "frames": [
+    "roll05",
+    "roll06",
+    "roll07",
+    "roll08",
+    "roll09",
+    "roll10",
+    "roll11",
+    "roll12",
+    "roll13",
+    "roll14",
+    "roll15"
+   ]
+  },
+  {
+   "sheet": "39_carry_1of3",
+   "label": "carry (1/3)",
+   "source": "player",
+   "frames": [
+    "idle_carry00",
+    "idle_carry03",
+    "idle_carry04",
+    "idle_carry08",
+    "run_carry00",
+    "run_carry01",
+    "run_carry02",
+    "run_carry03",
+    "run_carry04",
+    "run_carry05"
+   ]
+  },
+  {
+   "sheet": "40_carry_2of3",
+   "label": "carry (2/3)",
+   "source": "player",
+   "frames": [
+    "run_carry06",
+    "run_carry07",
+    "run_carry08",
+    "run_carry09",
+    "run_carry10",
+    "run_carry11",
+    "jump_carry00",
+    "jump_carry01",
+    "jump_carry02",
+    "jump_carry03"
+   ]
+  },
+  {
+   "sheet": "41_carry_3of3",
+   "label": "carry (3/3)",
+   "source": "player",
+   "frames": [
+    "pickup00",
+    "pickup01",
+    "pickup02",
+    "pickup03",
+    "pickup04",
+    "throw00",
+    "throw01",
+    "throw02",
+    "throw03"
+   ]
+  },
+  {
+   "sheet": "42_badeline_laugh_angry",
+   "label": "Badeline: laugh + angry",
+   "source": "badeline",
+   "frames": [
+    "badeline/laugh00",
+    "badeline/laugh01",
+    "badeline/laugh02",
+    "badeline/laugh03",
+    "badeline/laugh04",
+    "badeline/angry00",
+    "badeline/angry01",
+    "badeline/angry02",
+    "badeline/angry03",
+    "badeline/angry04",
+    "badeline/angry05"
+   ]
+  },
+  {
+   "sheet": "43_badeline_boost",
+   "label": "Badeline: boost",
+   "source": "badeline",
+   "frames": [
+    "badeline/boost00",
+    "badeline/boost01",
+    "badeline/boost02",
+    "badeline/boost03",
+    "badeline/boost04",
+    "badeline/boost05",
+    "badeline/boost06",
+    "badeline/boost07",
+    "badeline/boost08",
+    "badeline/boost09"
+   ]
+  },
+  {
+   "sheet": "44_badeline_front_edge",
+   "label": "Badeline: front edge",
+   "source": "badeline",
+   "frames": [
+    "badeline/frontedge00",
+    "badeline/frontedge01",
+    "badeline/frontedge02",
+    "badeline/frontedge03",
+    "badeline/frontedge04",
+    "badeline/frontedge05",
+    "badeline/frontedge07",
+    "badeline/frontedge08"
+   ]
+  }
+ ],
+ "repeats": {
+  "idle05": "idle04",
+  "idleA00": "idle00",
+  "idleA06": "idleA04",
+  "idleA07": "idleA05",
+  "idleA08": "idleA04",
+  "idleA09": "idleA05",
+  "idleA10": "idleA03",
+  "idleA11": "idleA02",
+  "idleB00": "idle00",
+  "idleB04": "idleB03",
+  "idleB05": "idleB03",
+  "idleB06": "idleB03",
+  "idleB08": "idleB07",
+  "idleB09": "idleB07",
+  "idleB10": "idleB07",
+  "idleB11": "idleB07",
+  "idleB12": "idleB07",
+  "idleB13": "idleB02",
+  "idleB14": "idleB01",
+  "idleC00": "idle00",
+  "idleC07": "idleC02",
+  "idleC08": "idleC06",
+  "idleC09": "idleC04",
+  "idleC10": "idleC05",
+  "idleC11": "idleC06",
+  "idleC13": "idle00",
+  "idleC14": "idle00",
+  "lookUp00": "idle00",
+  "push06": "push05",
+  "push14": "push13",
+  "fall05": "fall03",
+  "fall06": "fall04",
+  "fall07": "fall03",
+  "edge04": "edge03",
+  "swim00": "bigfall10",
+  "swim10": "swim01",
+  "faint00": "tired00",
+  "faint01": "tired00",
+  "faint02": "tired00",
+  "deadup00": "deadside00",
+  "deadup01": "deadside01",
+  "deaddown00": "deadside00",
+  "deaddown01": "deadside01",
+  "sleep00": "fallPose10",
+  "sleep10": "sleep09",
+  "sleep22": "sleep21",
+  "sleep23": "sleep21",
+  "wakeUp/00": "sleep21",
+  "wakeUp/01": "sleep21",
+  "wakeUp/02": "sleep21",
+  "wakeUp/03": "sleep21",
+  "wakeUp/13": "sleep01",
+  "wakeUp/14": "fallPose10",
+  "sitDown05": "sitDown04",
+  "sitDown06": "sitDown04",
+  "launchRecover00": "launch07",
+  "roll16": "sitDown17",
+  "idle_carry01": "idle_carry00",
+  "idle_carry02": "idle_carry00",
+  "idle_carry05": "idle_carry04",
+  "idle_carry06": "idle_carry04",
+  "idle_carry07": "idle_carry04",
+  "badeline/laugh05": "badeline/laugh04",
+  "badeline/frontedge06": "badeline/frontedge04"
+ },
+ "skipped_anims": [
+  "death_h",
+  "startStarFly",
+  "startStarFlyWhite",
+  "starFly",
+  "starMorph",
+  "bubble",
+  "tentacle/",
+  "sweat/",
+  "levelUp/",
+  "walk_carry_theo",
+  "carrytheo_collapse",
+  "badeline/orb",
+  "badeline/spawn"
+ ]
+}

@@ -1,0 +1,209 @@
+# Nano Banana prompts for v1.6 step 1: the four new cast masters and the rice-bowl design.
+# One "=== <sheet>" block per Gemini chat. tools/make_cast_kit.py copies each block into
+# <job>/<sheet>/prompt.txt next to its numbered attachments (the image numbers below match them).
+# Lines starting with # are notes and are not copied.
+
+=== 01_gpt_master
+STYLE LOCK — apply to every image in this conversation.
+
+Purpose: a dialogue-box portrait for a 2D pixel platformer (Celeste). It will be shrunk to
+160x160 px and shown next to the portraits in image 2 and image 3, so it must look like it was
+drawn by the same artist in the same session, and it must read clearly when small.
+
+Art style: copy the art style of image 2 and image 3 EXACTLY (our DeepSeek-chan and Claude-chan).
+- Cute modern anime / chibi-leaning style: slightly large head, big glossy eyes with two white
+  highlights and a soft gradient iris, tiny nose, small mouth, soft pink blush ovals.
+- Clean, BOLD, uniform very dark charcoal outline (#1A1620), the same weight as image 2.
+- Flat cel shading: each colour has 1 base tone + 1 shadow tone + 1 highlight, crisp edges.
+  No painterly texture, no grain, no glow, no airbrush.
+- Image 1 is a character turnaround by another artist: use it ONLY for her design and colours,
+  never for the rendering style. Ignore its white background and the three-view layout.
+- Image 4 is the old portrait this one replaces: use it ONLY for the crop and the head angle.
+
+Framing (match image 2):
+- Extreme close-up "visual novel talk sprite" crop of the head, square image.
+- 3/4 view, the head turned toward the RIGHT side of the image (she looks to the right), like
+  image 4.
+- The face fills about 70% of the image. The top edge cuts through the horns; the bottom edge cuts
+  at the collar. The eyes sit slightly above the vertical centre, at the size of image 2's eyes.
+
+Background: one flat solid pure green (#00FF00) fill. No gradient, shadow, pattern or scenery.
+No text, letters, numbers, speech bubbles, borders, watermark or signature.
+
+CHARACTER LOCK — GPT-chan, the white dragon girl of image 1.
+- Hair: very long, wavy, pure WHITE hair with pale silver-lavender shadows (#FFFFFF base,
+  #D9D6E6 shadow), side-swept bangs, a few thin strands crossing the face, one small ahoge.
+- Horns: two curved WHITE dragon horns growing back from the top of the head, ridged, with
+  pale grey shading, exactly as image 1.
+- Ears: pointed elf-like ears.
+- Eyes: big glossy pale violet-grey eyes (#8E86B8 iris, darker #4E4878 rim), calm and knowing.
+- Ornaments: the white swirl knot-flower ornament (a hexagonal six-loop knot, like a rosette)
+  at the side of the head, as in image 1.
+- Clothes at the collar: white high-neck halter dress with a small silver clasp; the edges of
+  the white folded dragon wings may show behind the shoulders.
+- Skin: fair, pink blush.
+- No other colours: no gold, no blue hair, no hat, no glasses, no other characters.
+
+Personality and role: the "senior model" (大模型前辈), an old, wise dragon who has seen
+everything and likes to tease newcomers; she plays Granny, the old lady on the mountain who
+laughs at the climber. Gentle, amused, a little mischievous. Never scary in this master.
+
+---
+
+Make the MASTER portrait: ONE 1024x1024 image of GPT-chan following the STYLE LOCK and the
+CHARACTER LOCK. Expression: knowing and amused — eyes open looking right, slightly lowered
+lids, eyebrows relaxed, mouth closed in a small teasing smile.
+
+This image becomes the identity and framing reference for her other 36 portrait frames, so make
+it clean, sharp and exactly as specified.
+
+=== 02_gemini_master
+STYLE LOCK — apply to every image in this conversation.
+
+Purpose: a dialogue-box portrait for a 2D pixel platformer (Celeste). It will be shrunk to
+160x160 px and shown next to the portraits in image 2 and image 3, so it must look like it was
+drawn by the same artist in the same session, and it must read clearly when small.
+
+Art style: copy the art style of image 2 and image 3 EXACTLY (our DeepSeek-chan and Claude-chan).
+- Cute modern anime / chibi-leaning style: slightly large head, big glossy eyes with two white
+  highlights and a soft gradient iris, tiny nose, small mouth, soft pink blush ovals.
+- Clean, BOLD, uniform very dark charcoal outline (#1A1620), the same weight as image 2.
+- Flat cel shading: 1 base tone + 1 shadow tone + 1 highlight per colour, crisp edges.
+  No painterly texture, no grain, no glow, no airbrush.
+- Image 1 is a character turnaround by another artist: use it ONLY for her design and colours,
+  never for the rendering style. Ignore its white background and the three-view layout.
+- Image 4 is the old portrait this one replaces: use it ONLY for the crop and the head angle.
+
+Framing (match image 2):
+- Extreme close-up "visual novel talk sprite" crop of the head, square image.
+- 3/4 view, the head turned toward the RIGHT side of the image (she looks to the right), like
+  image 4.
+- The face fills about 70% of the image. The top edge cuts through the cat ears; the bottom edge
+  cuts at the collar. The eyes sit slightly above the vertical centre, at the size of image 2's.
+
+Background: one flat solid pure green (#00FF00) fill. No gradient, shadow, pattern or scenery.
+No text, letters, numbers, speech bubbles, borders, watermark or signature.
+
+CHARACTER LOCK — Gemini-chan, the cat girl of image 1.
+- Hair: long, voluminous, curly hair in a GRADIENT from blue (#4A63D8) at the top to violet
+  (#8A5BE0) and pink-magenta (#D46BE0) at the ends, side-swept bangs, one ahoge, two small buns.
+- Cat ears: two large fluffy cat ears in the same blue-violet as the hair, pale pink inside.
+- Eyes: big glossy eyes, HETEROCHROMIA exactly as image 1 (one rose-pink eye, one amber-gold
+  eye).
+- Ornaments: small four-point STAR ornaments (sparkle stars, the Gemini logo shape) in silver
+  and lavender clipped in the hair, as in image 1.
+- Clothes at the collar: dark navy-purple top with a high collar and a small star clasp,
+  purple and white trims.
+- Skin: fair, pink blush.
+- No glasses, no hat, no other characters, no other animal parts.
+
+Personality and role: she plays Oshiro, the fussy, anxious ghost host of an old hotel who
+desperately wants guests to stay: eager to please, over-excited, polite, a bit nervous, works
+too late (the "极其" verbal tic and overtime memes). Cute, never scary in this master.
+
+---
+
+Make the MASTER portrait: ONE 1024x1024 image of Gemini-chan following the STYLE LOCK and the
+CHARACTER LOCK. Expression: an eager, welcoming host — eyes open and bright looking right,
+eyebrows slightly raised, mouth open in a small happy "welcome!" smile, hands clasped together
+under the chin like image 4 (the hands may be cut by the bottom edge).
+
+This image becomes the identity and framing reference for her other 73 portrait frames, so make
+it clean, sharp and exactly as specified.
+
+=== 03_qwen_phone
+STYLE LOCK
+Art style: copy the art style of image 3 EXACTLY (our DeepSeek-chan portrait): cute modern anime,
+big glossy eyes with two white highlights, bold uniform very dark charcoal outline (#1A1620),
+flat cel shading with 1 base + 1 shadow + 1 highlight per colour, crisp edges, no airbrush,
+no glow, no texture. Images 1 and 2 are by another artist: use them ONLY for her design and
+colours, never for the rendering style.
+
+Purpose: the portrait shown during a PHONE CALL in a 2D pixel platformer (Celeste). It is shrunk
+to 160x160 px and the game lays TV-static noise and glitches over it, so it needs strong
+shapes and a clear silhouette.
+
+Image 4 is the old phone-call portrait this one replaces: copy its idea and composition only
+(a close-up of the caller holding a phone to her ear, filling the square). Do not copy its
+character.
+
+CHARACTER LOCK — Qwen-chan of images 1 and 2.
+- Hair: long, wavy BLUE-VIOLET hair (#7C86E0 base, #5A5FB8 shadow, #A9B2F2 highlights) with a
+  braid along the side of the head, side-swept bangs.
+- Hat: a small dark navy porcelain-style mini hat tilted on the head, white trim, a blue-and-white
+  porcelain flower ornament and a ribbon with a blue tassel, as in images 1 and 2.
+- Eyes: big glossy violet eyes.
+- Clothes: white hanfu-style top with a high mandarin collar and a frog button; navy brocade
+  cape with gold trim over the shoulders.
+- Skin: fair.
+
+Composition: square image, close-up from the chest up, 3/4 view turned to the LEFT. She holds a
+small modern smartphone to her right ear with one hand. Expression: COLD and dismissive —
+half-lidded bored eyes looking away, eyebrows flat, mouth a small flat line, no blush. She is
+an ex who only answers because she has to ("you only call me when you panic at midnight").
+Elegant, aloof, never angry, never crying.
+
+Background: one flat solid pure green (#00FF00) fill, no scenery. No text, letters, numbers,
+speech bubbles, borders, watermark or signature.
+
+Make ONE 1024x1024 image.
+
+=== 04_liang_phone
+STYLE LOCK
+Art style: copy the art style of image 2 EXACTLY (our DeepSeek-chan portrait): cute modern anime /
+chibi-leaning, bold uniform very dark charcoal outline (#1A1620), flat cel shading with 1 base +
+1 shadow + 1 highlight per colour, crisp edges, no airbrush, no glow, no texture.
+
+Purpose: the portrait of the caring parent who calls the climber at the end of chapter 2 of a
+2D pixel platformer (Celeste). It is shrunk to 160x160 px and the game lays TV-static noise over
+it, so it needs strong, simple shapes.
+
+Image 3 is the old phone-call portrait this one replaces: copy its idea, composition and warm
+mood (a smiling parent holding a phone to the ear, filling the square). Do not copy its
+character.
+
+CHARACTER — an ORIGINAL cartoon caricature of a friendly East Asian man in his late thirties,
+drawn from scratch in the style of image 2. Image 1 is a fan comic: use it ONLY for these
+traits, do NOT trace it and do not copy its pose, rendering or face:
+- short neat BLACK hair, side part;
+- black rectangular full-frame GLASSES;
+- a dark blue-violet double-breasted SUIT (#3B3F9E base, #262A72 shadow) with gold buttons,
+  white shirt, no tie.
+Draw him as a gentle, kind dad: soft round friendly face, warm smiling eyes behind the glasses,
+a calm reassuring smile. Not a realistic face, not a photo likeness, not muscular, not a meme
+pose, not mocking.
+
+Composition: square image, close-up from the chest up, 3/4 view turned to the RIGHT. He holds a
+smartphone to his left ear with one hand. Expression: warm and reassuring ("Take a deep breath,
+I'm here").
+
+Background: one flat solid pure green (#00FF00) fill, no scenery. No text, letters, numbers,
+names, logos, speech bubbles, borders, watermark or signature.
+
+Make ONE 1024x1024 image.
+
+=== 05_rice_design
+Purpose: a collectible item for a 2D pixel platformer (Celeste). It replaces the strawberry, so
+it must be read at a glance at the strawberry's size: about 12x14 game pixels.
+
+Image 1 (fan art, design reference only) shows the idea: a white porcelain bowl, piled HIGH
+with fluffy white rice (a heaped dome, "冒尖的大白米饭"), and a small blue whale drawn on the
+bowl's side. Image 2 shows the vanilla collectibles at 8x zoom on a pixel grid, with their
+sizes: copy their pixel size, outline weight and palette size exactly. Image 3 is our player
+sprite at 8x zoom: copy its pixel-art style and its blues.
+
+Make ONE pixel-art design sheet, 1536x1024, white background, a 2-row x 2-column grid of four
+equal cells, each cell showing ONE object large in the middle, drawn as clean PIXEL ART at about
+16x16 game pixels scaled up with hard square pixels (no anti-aliasing, no gradients, no blur),
+dark 1-pixel outline:
+Cell 1 (top left): NORMAL — white bowl with a thin blue rim stripe and a tiny blue whale on the
+  front, piled with a white rice dome showing a few grain bumps and one highlight.
+Cell 2 (top right): WINGED — the same bowl with two small blue-grey WHALE FINS sticking out of
+  its sides like wings (instead of the strawberry's white wings), fins raised.
+Cell 3 (bottom left): GOLDEN — the same bowl and rice, all in shining gold tones (like the
+  vanilla golden strawberry), one sparkle.
+Cell 4 (bottom right): GHOST — the same bowl as a pale translucent blue outline only, the way the
+  vanilla ghost strawberry is drawn.
+
+Same shape, size and angle in all four cells. No text, no labels, no numbers, no shadows on the
+background, no extra objects.

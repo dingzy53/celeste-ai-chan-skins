@@ -1,0 +1,52 @@
+{
+ "sheets": [
+  {
+   "sheet": "01_refill_idle",
+   "folder": "refill",
+   "size": [
+    16,
+    16
+   ],
+   "frames": [
+    "idle00",
+    "idle01",
+    "idle02",
+    "idle03",
+    "idle04"
+   ]
+  },
+  {
+   "sheet": "02_refillTwo_idle_1",
+   "folder": "refillTwo",
+   "size": [
+    16,
+    16
+   ],
+   "frames": [
+    "idle00",
+    "idle01",
+    "idle02",
+    "idle03",
+    "idle04",
+    "idle05",
+    "idle06"
+   ]
+  },
+  {
+   "sheet": "03_refillTwo_idle_2",
+   "folder": "refillTwo",
+   "size": [
+    16,
+    16
+   ],
+   "frames": [
+    "idle07",
+    "idle08",
+    "idle09",
+    "idle10",
+    "idle11",
+    "idle12"
+   ]
+  }
+ ]
+}

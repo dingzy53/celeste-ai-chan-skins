@@ -1,0 +1,73 @@
+{
+ "sheets": [
+  {
+   "sheet": "01_idle",
+   "size": [
+    18,
+    16
+   ],
+   "frames": [
+    "normal00",
+    "normal01",
+    "normal02",
+    "normal03",
+    "normal04",
+    "normal05",
+    "normal06"
+   ]
+  },
+  {
+   "sheet": "02_collect",
+   "size": [
+    18,
+    16
+   ],
+   "frames": [
+    "normal07",
+    "normal08",
+    "normal09",
+    "normal10",
+    "normal11"
+   ]
+  },
+  {
+   "sheet": "03_wings_1",
+   "size": [
+    40,
+    24
+   ],
+   "frames": [
+    "wings00",
+    "wings01",
+    "wings02",
+    "wings03",
+    "wings04"
+   ]
+  },
+  {
+   "sheet": "04_wings_2",
+   "size": [
+    40,
+    24
+   ],
+   "frames": [
+    "wings05",
+    "wings06",
+    "wings07",
+    "wings08",
+    "wings09"
+   ]
+  },
+  {
+   "sheet": "05_seed",
+   "size": [
+    16,
+    16
+   ],
+   "frames": [
+    "seed00",
+    "seed01"
+   ]
+  }
+ ]
+}

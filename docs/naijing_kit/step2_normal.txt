@@ -1,0 +1,53 @@
+Image 1 is the approved MASTER sheet of 奶鲸 ("Milk Whale"): the left panel is the master
+(neutral), the right panel shows her laughing with the mouth open. Copy the LEFT panel; use the
+right panel only to see how her open mouth, tongue and closed eye look.
+Image 2 is our DeepSeek-chan "normal" sheet: copy its LAYOUT and its art style.
+Image 3 is a numbered guide showing which expression goes in each panel. Use it ONLY for the
+expression and the panel order. Do NOT copy its art style, character or colours.
+
+STYLE LOCK (same as the master):
+- Cute modern anime / chibi-leaning 2D illustration, exactly the art style of image 1 and image 2.
+  NOT 3D, NOT a render.
+- Clean, BOLD, uniform dark navy outline (#1B1F4A), the same weight as image 1.
+- Flat cel shading: 1 base tone + 1 shadow tone + 1 small highlight per colour, crisp edges.
+  No airbrush gradients, no texture, no glow.
+- Background: flat solid pure green (#00FF00) in every panel.
+- No text, no letters, no numbers, no panel borders, no gaps, no effect symbols.
+
+CHARACTER LOCK (identical to image 1 — copy it, do not redesign it):
+- Chubby round upright cartoon whale, head flowing into the body with no neck, short rounded snout
+  pointing right, 3/4 view turned to the right.
+- Cobalt / DeepSeek blue back, head top and snout top (#4D6BFE, shadow #2E44B8, highlight #8FA6FF);
+  big creamy white belly, throat and lower jaw (#F7F8FC, shadow #D5DBEE).
+- ONE white comma / bean marking on the side of the head (like an orca's eye patch). The eye is
+  ONE small solid dark navy oval DOT with a tiny white highlight at the snout-side end of it.
+  NO eyelids, NO eyelashes, NO iris, NO anime eye, NO eyebrow.
+- Long, soft, smiling mouth line from the snout tip toward the eye; when open: a rounded shape
+  with dark maroon inside (#3A1420) and a big pink tongue (#F27A93), and at most one smooth thin
+  white gum-line strip on the upper jaw. NO individual teeth, NO pointed or shark teeth.
+- Pink blush under the eye. Tail fin peeking in at the upper left, as in image 1.
+- No hair, no clothes, no accessories, no human features.
+
+Make ONE 1536x1024 image: a 3-column x 2-row grid of six equal square panels (512x512 each), with
+no gaps, borders or numbers, laid out like image 2. Panel order is left to right, top to bottom.
+
+Emotion: NORMAL — calm smile with a hint of cheekiness, exactly the LEFT panel of image 1.
+View: 3/4, turned to the right, exactly as image 1.
+
+Panel 1: identical to the left panel of image 1 — dot eye open looking right, mouth closed in the
+         long soft smile.
+Panel 2: same as panel 1, but blinking: the dot eye is squashed to a short flat horizontal oval
+         (half its height). No lid, no lashes. Mouth unchanged.
+Panel 3: same as panel 1, but the eye fully CLOSED: the dot becomes one short curved dark line
+         (a happy "^" arc) inside the white marking, like the right panel of image 1. Mouth
+         unchanged.
+Panel 4: same as panel 1, but talking — mouth open wide ("ah") in the rounded "D" shape: dark
+         maroon inside and pink tongue, like the right panel of image 1 but smaller, head not
+         tipped back. No individual teeth. Eye open.
+Panel 5: same as panel 1, but talking — mouth slightly open in a small rounded "o" near the snout
+         tip, dark inside. Eye open.
+Panel 6: same as panel 1, but talking — a wide flat grin opened a little ("ee"), showing only the
+         smooth white upper gum-line strip. No individual teeth. Eye open.
+
+All six panels show the identical drawing as the left panel of image 1: the same head size, position, angle, crop,
+outline, colours, blush and tail. Only the eye (panels 2-3) or the mouth (panels 4-6) changes.

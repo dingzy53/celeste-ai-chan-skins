@@ -1,0 +1,21 @@
+modname_DeepSeekChanMaidSkin= DeepSeek-chan (Maid Whale)
+SkinModHelper_Player__DeepSeekChanMaid= DeepSeek-chan (Maid)
+SkinModHelper_Player__DeepSeekChanMaid__Description= Maid whale-chan. Hair: navy = 1 dash, pale = 0, pink = 2. Badeline becomes Proxy-chan, DeepSeek-chan disguised as Claude-chan.
+SkinModHelper_ExSprite__ClaudeChanTheo= Claude-chan
+SkinModHelper_ExSprite__ClaudeChanTheo__Description= Replaces Theo: in-game sprite, Chapter 5 crystal and portraits.
+SkinModHelper_Player__ProxyChanOtherself= Proxy-chan (Badeline as the player)
+SkinModHelper_Player__ProxyChanOtherself__Description= DeepSeek-chan disguised as Claude-chan. Meant as the Otherself variant, for playing as Badeline.
+SkinModHelper_Player__DeepSeekChanGhost= DeepSeek-chan (ghost)
+SkinModHelper_Player__DeepSeekChanGhost__Description= White replay ghost of DeepSeek-chan, like the vanilla silhouette.
+SkinModHelper_ExSprite__GPTChanGranny= GPT-chan
+SkinModHelper_ExSprite__GPTChanGranny__Description= Replaces Granny: in-game sprite, portraits and dialogue box.
+SkinModHelper_ExSprite__GeminiChanOshiro= Gemini-chan
+SkinModHelper_ExSprite__GeminiChanOshiro__Description= Replaces Oshiro: in-game sprite, boss form, portraits and dialogue boxes.
+SkinModHelper_ExSprite__QwenChanEx= Qwen-chan
+SkinModHelper_ExSprite__QwenChanEx__Description= Replaces the ex on the phone (Chapter 2 dream).
+SkinModHelper_ExSprite__LiangMomPhone= Mom on the phone
+SkinModHelper_ExSprite__LiangMomPhone__Description= Mom's phone portrait (end of Chapter 2) becomes a silhouette going "shh" at the microphones.
+SkinModHelper_ExSprite__RiceBowlBerries= Rice bowls
+SkinModHelper_ExSprite__RiceBowlBerries__Description= Strawberries become heaped bowls of white rice (winged, golden and ghost too).
+SkinModHelper_ExSprite__IronBasinRefill= Iron basin
+SkinModHelper_ExSprite__IronBasinRefill__Description= Dash crystals become DeepSeek-chan's stainless-steel basin (two stacked basins for the double dash).

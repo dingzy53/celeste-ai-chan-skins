@@ -1,0 +1,7 @@
+- Name: ClaudeChanNames
+  Version: 1.0.1
+  Dependencies:
+    - Name: Everest
+      Version: 1.4677.0
+    - Name: DeepSeekChanMaidSkin
+      Version: 1.1.0

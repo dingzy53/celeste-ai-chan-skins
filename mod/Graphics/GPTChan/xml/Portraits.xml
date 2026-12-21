@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+  <portrait_granny path="GPTChan/granny/" sfx="granny" textbox="GPTChan/granny">
+    <Center />
+
+    <sfxs>
+      <normal index="1"/>
+      <laugh index="2"/>
+      <mock index="3"/>
+    </sfxs>
+
+    <Anim id="idle_normal" path="normal" delay="0.1" frames="0*6" goto="idle_normal:10,idle_normal_blink1,idle_normal_blink2"/>
+    <Anim id="idle_normal_blink1" path="normal" delay="0.08" frames="0-1,2*2,3" goto="idle_normal"/>
+    <Anim id="idle_normal_blink2" path="normal" delay="0.08" frames="0,9,10,11,2*2,12,13,14" goto="idle_normal"/>
+    <Loop id="talk_normal" path="normal" delay="0.1" frames="4,5*2,6*2,7,8*2,7,0*2" />
+
+    <Anim id="idle_mock" path="mock" delay="0.1" frames="0*10" goto="idle_mock:5,idle_mock_blink"/>
+    <Anim id="idle_mock_blink" path="mock" delay="0.08" frames="0-1,2*2,1" goto="idle_mock"/>
+    <Loop id="talk_mock" path="mock" delay="0.2" frames="3,5,4,0" />
+
+    <Loop id="idle_creepA" path="creepA" delay="0.1" frames="0*10" />
+    <Loop id="talk_creepA" path="creepA" delay="0.1" frames="4,5*2,6*2,7,8*2,7,0*2" />
+
+    <Loop id="idle_creepB" path="creepB" delay="0.1" frames="0*10" />
+    <Loop id="talk_creepB" path="creepB" delay="0.1" frames="4,5*2,6*2,7,8*2,7,0*2" />
+    
+    <Loop id="idle_laugh" path="laugh" delay="0.1" frames="0-3" />
+    <Loop id="talk_laugh" path="laugh" delay="0.1" frames="0-3" />
+  </portrait_granny>
+</Sprites>

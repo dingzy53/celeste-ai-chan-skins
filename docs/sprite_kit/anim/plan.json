@@ -1,0 +1,672 @@
+{
+ "sheets": [
+  {
+   "anims": [
+    {
+     "anim": "idle",
+     "what": "standing idle, gentle breathing / weight shift",
+     "part": "1/1",
+     "frames": [
+      "theo00",
+      "theo01",
+      "theo02",
+      "theo04",
+      "theo06",
+      "theo07",
+      "theo08",
+      "theo09"
+     ]
+    }
+   ],
+   "frames": [
+    "theo00",
+    "theo01",
+    "theo02",
+    "theo04",
+    "theo06",
+    "theo07",
+    "theo08",
+    "theo09"
+   ],
+   "sheet": "sheet_01.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "yolo",
+     "what": "raises one arm high in excitement (\"YOLO!\"), then lowers it",
+     "part": "1/1",
+     "frames": [
+      "theo10",
+      "theo11",
+      "theo12",
+      "theo15",
+      "theo16",
+      "theo17"
+     ]
+    }
+   ],
+   "frames": [
+    "theo10",
+    "theo11",
+    "theo12",
+    "theo15",
+    "theo16",
+    "theo17"
+   ],
+   "sheet": "sheet_02.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "think",
+     "what": "hand to chin, thinking, then back to idle",
+     "part": "1/1",
+     "frames": [
+      "theo18",
+      "theo20",
+      "theo21",
+      "theo22",
+      "theo23",
+      "theo25",
+      "theo26",
+      "theo27",
+      "theo28",
+      "theo30",
+      "theo31",
+      "theo32"
+     ]
+    }
+   ],
+   "frames": [
+    "theo18",
+    "theo20",
+    "theo21",
+    "theo22",
+    "theo23",
+    "theo25",
+    "theo26",
+    "theo27",
+    "theo28",
+    "theo30",
+    "theo31",
+    "theo32"
+   ],
+   "sheet": "sheet_03.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "lookBack",
+     "what": "turns her head to look back over her shoulder, then turns back",
+     "part": "1/1",
+     "frames": [
+      "theo36",
+      "theo37",
+      "theo38",
+      "theo39",
+      "theo40"
+     ]
+    }
+   ],
+   "frames": [
+    "theo36",
+    "theo37",
+    "theo38",
+    "theo39",
+    "theo40"
+   ],
+   "sheet": "sheet_04.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "walk",
+     "what": "walking cycle to the right",
+     "part": "1/1",
+     "frames": [
+      "theo50",
+      "theo51",
+      "theo52",
+      "theo53",
+      "theo54",
+      "theo55",
+      "theo56",
+      "theo57",
+      "theo58",
+      "theo59"
+     ]
+    }
+   ],
+   "frames": [
+    "theo50",
+    "theo51",
+    "theo52",
+    "theo53",
+    "theo54",
+    "theo55",
+    "theo56",
+    "theo57",
+    "theo58",
+    "theo59"
+   ],
+   "sheet": "sheet_05.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "duck + crawl",
+     "what": "crouches down, then crawls forward on hands and knees (crawl loop)",
+     "part": "1/2",
+     "frames": [
+      "theo61",
+      "theo62",
+      "theo63",
+      "theo64",
+      "theo65",
+      "theo66",
+      "theo67"
+     ]
+    }
+   ],
+   "frames": [
+    "theo61",
+    "theo62",
+    "theo63",
+    "theo64",
+    "theo65",
+    "theo66",
+    "theo67"
+   ],
+   "sheet": "sheet_06.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "duck + crawl",
+     "what": "crouches down, then crawls forward on hands and knees (crawl loop)",
+     "part": "2/2",
+     "frames": [
+      "theo68",
+      "theo69",
+      "theo70",
+      "theo71",
+      "theo72",
+      "theo73",
+      "theo74"
+     ]
+    }
+   ],
+   "frames": [
+    "theo68",
+    "theo69",
+    "theo70",
+    "theo71",
+    "theo72",
+    "theo73",
+    "theo74"
+   ],
+   "sheet": "sheet_07.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "givePhone",
+     "what": "hands her phone forward to someone, then back to idle",
+     "part": "1/1",
+     "frames": [
+      "theo76",
+      "theo77",
+      "theo78",
+      "theo79",
+      "theo80",
+      "theo81",
+      "theo82",
+      "theo83",
+      "theo84"
+     ]
+    }
+   ],
+   "frames": [
+    "theo76",
+    "theo77",
+    "theo78",
+    "theo79",
+    "theo80",
+    "theo81",
+    "theo82",
+    "theo83",
+    "theo84"
+   ],
+   "sheet": "sheet_08.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "getPhone + usePhone",
+     "what": "takes out the phone, then looks at it and taps it (loop)",
+     "part": "1/1",
+     "frames": [
+      "theo87",
+      "theo88",
+      "theo89",
+      "theo90",
+      "theo91",
+      "theo92",
+      "theo93",
+      "theo94",
+      "theo95",
+      "theo98"
+     ]
+    }
+   ],
+   "frames": [
+    "theo87",
+    "theo88",
+    "theo89",
+    "theo90",
+    "theo91",
+    "theo92",
+    "theo93",
+    "theo94",
+    "theo95",
+    "theo98"
+   ],
+   "sheet": "sheet_09.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "vent",
+     "what": "walks to a wall vent, pulls hard on the vent cover, it pops off and she falls on her back, then gets up",
+     "part": "1/2",
+     "frames": [
+      "theo102",
+      "theo103",
+      "theo104",
+      "theo105",
+      "theo106",
+      "theo107",
+      "theo108",
+      "theo109",
+      "theo111",
+      "theo112"
+     ]
+    }
+   ],
+   "frames": [
+    "theo102",
+    "theo103",
+    "theo104",
+    "theo105",
+    "theo106",
+    "theo107",
+    "theo108",
+    "theo109",
+    "theo111",
+    "theo112"
+   ],
+   "sheet": "sheet_10.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "vent",
+     "what": "walks to a wall vent, pulls hard on the vent cover, it pops off and she falls on her back, then gets up",
+     "part": "2/2",
+     "frames": [
+      "theo113",
+      "theo114",
+      "theo116",
+      "theo117",
+      "theo118",
+      "theo119",
+      "theo120",
+      "theo121",
+      "theo122"
+     ]
+    }
+   ],
+   "frames": [
+    "theo113",
+    "theo114",
+    "theo116",
+    "theo117",
+    "theo118",
+    "theo119",
+    "theo120",
+    "theo121",
+    "theo122"
+   ],
+   "sheet": "sheet_11.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "selfie",
+     "what": "holds the phone out at arm's length and takes a selfie",
+     "part": "1/1",
+     "frames": [
+      "theo127",
+      "theo128",
+      "theo129",
+      "theo132",
+      "theo135",
+      "theo136",
+      "theo137",
+      "theo138"
+     ]
+    }
+   ],
+   "frames": [
+    "theo127",
+    "theo128",
+    "theo129",
+    "theo132",
+    "theo135",
+    "theo136",
+    "theo137",
+    "theo138"
+   ],
+   "sheet": "sheet_12.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "idleEdge + falling",
+     "what": "standing at a ledge edge (balancing), then falling through the air",
+     "part": "1/1",
+     "frames": [
+      "theo140",
+      "theo141",
+      "theo142",
+      "theo143",
+      "theo144",
+      "theo145",
+      "theo146",
+      "theo147"
+     ]
+    }
+   ],
+   "frames": [
+    "theo140",
+    "theo141",
+    "theo142",
+    "theo143",
+    "theo144",
+    "theo145",
+    "theo146",
+    "theo147"
+   ],
+   "sheet": "sheet_13.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "hitGround + ground",
+     "what": "lands hard on the ground, lies there (talking while lying), then recovers and stands up",
+     "part": "1/2",
+     "frames": [
+      "theo148",
+      "theo149",
+      "theo150",
+      "theo151",
+      "theo152",
+      "theo153",
+      "theo154"
+     ]
+    }
+   ],
+   "frames": [
+    "theo148",
+    "theo149",
+    "theo150",
+    "theo151",
+    "theo152",
+    "theo153",
+    "theo154"
+   ],
+   "sheet": "sheet_14.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "hitGround + ground",
+     "what": "lands hard on the ground, lies there (talking while lying), then recovers and stands up",
+     "part": "2/2",
+     "frames": [
+      "theo155",
+      "theo156",
+      "theo158",
+      "theo159",
+      "theo160",
+      "theo161",
+      "theo162"
+     ]
+    }
+   ],
+   "frames": [
+    "theo155",
+    "theo156",
+    "theo158",
+    "theo159",
+    "theo160",
+    "theo161",
+    "theo162"
+   ],
+   "sheet": "sheet_15.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "comfort",
+     "what": "sitting and comforting / hugging someone beside her (loop)",
+     "part": "1/1",
+     "frames": [
+      "theo169",
+      "theo170",
+      "theo171",
+      "theo172",
+      "theo173",
+      "theo174",
+      "theo175"
+     ]
+    }
+   ],
+   "frames": [
+    "theo169",
+    "theo170",
+    "theo171",
+    "theo172",
+    "theo173",
+    "theo174",
+    "theo175"
+   ],
+   "sheet": "sheet_16.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "sitDown + sleep",
+     "what": "sits down against something, falls asleep; reversed for waking up",
+     "part": "1/1",
+     "frames": [
+      "theo179",
+      "theo180",
+      "theo181",
+      "theo182",
+      "theo183",
+      "theo184",
+      "theo185",
+      "theo187",
+      "theo188"
+     ]
+    }
+   ],
+   "frames": [
+    "theo179",
+    "theo180",
+    "theo181",
+    "theo182",
+    "theo183",
+    "theo184",
+    "theo185",
+    "theo187",
+    "theo188"
+   ],
+   "sheet": "sheet_17.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "run",
+     "what": "running cycle to the right",
+     "part": "1/1",
+     "frames": [
+      "run00",
+      "run01",
+      "run02",
+      "run03",
+      "run04",
+      "run05",
+      "run06",
+      "run07"
+     ]
+    }
+   ],
+   "frames": [
+    "run00",
+    "run01",
+    "run02",
+    "run03",
+    "run04",
+    "run05",
+    "run06",
+    "run07"
+   ],
+   "sheet": "sheet_18.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "tired",
+     "what": "exhausted, bent over and panting (loop)",
+     "part": "1/1",
+     "frames": [
+      "tired00",
+      "tired01",
+      "tired02",
+      "tired03",
+      "tired04"
+     ]
+    },
+    {
+     "anim": "alert",
+     "what": "startled: jumps a little in surprise",
+     "part": "1/1",
+     "frames": [
+      "alert01",
+      "alert02",
+      "alert03",
+      "alert04",
+      "alert05",
+      "alert06",
+      "alert08"
+     ]
+    }
+   ],
+   "frames": [
+    "tired00",
+    "tired01",
+    "tired02",
+    "tired03",
+    "tired04",
+    "alert01",
+    "alert02",
+    "alert03",
+    "alert04",
+    "alert05",
+    "alert06",
+    "alert08"
+   ],
+   "sheet": "sheet_19.png"
+  },
+  {
+   "anims": [
+    {
+     "anim": "crystal (Ch.5)",
+     "part": "1/1",
+     "frames": [
+      "theoCrystal/idle00",
+      "theoCrystal/shatter16"
+     ],
+     "what": "1: curled up asleep inside a floating crystal (draw only her, small, same size and spot); 2: lying unconscious on the ground after the crystal shatters"
+    }
+   ],
+   "frames": [
+    "theoCrystal/idle00",
+    "theoCrystal/shatter16"
+   ],
+   "crop": [
+    16,
+    16
+   ],
+   "sheet": "sheet_20.png"
+  }
+ ],
+ "repeats": {
+  "theo03": "theo02",
+  "theo05": "theo04",
+  "theo13": "theo12",
+  "theo14": "theo12",
+  "theo19": "theo01",
+  "theo24": "theo22",
+  "theo29": "theo28",
+  "theo33": "theo09",
+  "theo34": "theo00",
+  "theo35": "theo01",
+  "theo41": "theo40",
+  "theo42": "theo40",
+  "theo43": "theo40",
+  "theo44": "theo37",
+  "theo45": "theo36",
+  "theo46": "theo06",
+  "theo47": "theo07",
+  "theo48": "theo08",
+  "theo49": "theo09",
+  "theo60": "theo00",
+  "theo75": "theo00",
+  "theo85": "theo00",
+  "theo86": "theo00",
+  "theo96": "theo92",
+  "theo97": "theo92",
+  "theo99": "theo92",
+  "theo100": "theo95",
+  "theo101": "theo00",
+  "theo110": "theo109",
+  "theo115": "theo114",
+  "theo123": "theo00",
+  "theo124": "theo00",
+  "theo125": "theo76",
+  "theo126": "theo77",
+  "theo130": "theo129",
+  "theo131": "theo129",
+  "theo133": "theo129",
+  "theo134": "theo129",
+  "theo139": "theo00",
+  "theo157": "theo153",
+  "theo163": "theo119",
+  "theo164": "theo120",
+  "theo165": "theo121",
+  "theo166": "theo122",
+  "theo167": "theo00",
+  "theo168": "theo00",
+  "theo176": "theo00",
+  "theo177": "theo169",
+  "theo178": "theo170",
+  "theo186": "theo185",
+  "tired05": "tired01",
+  "alert00": "theo00",
+  "alert07": "alert05"
+ }
+}

@@ -1,0 +1,16 @@
+.venv/
+vanilla/
+src/
+ref/
+dist/
+__pycache__/
+.DS_Store
+deepseek-chan-versions.png
+portrait_kit/
+build/
+
+# third-party reference frames (tools/make_aboutme_refs.py): never committed
+docs/player_sprite_kit/step2_sheets/*/4_ds_fullbody.png
+# copies of the concept and idle frames that make_player_sprite_kit.py puts in every sheet folder (~232 MB)
+docs/player_sprite_kit/step2_sheets/*/2_ds_concept.png
+docs/player_sprite_kit/step2_sheets/*/3_ds_idle.png

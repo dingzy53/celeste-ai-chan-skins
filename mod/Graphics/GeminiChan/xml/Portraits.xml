@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+  <portrait_oshiro path="GeminiChan/oshiro/" sfx="oshiro" textbox="GeminiChan/oshiro">
+    <Center />
+
+     <sfxs>
+       <drama index="1"/>
+       <lostcontrol index="2"/>
+       <nervous index="3"/>
+       <normal index="4"/>
+       <serious index="5"/>
+       <sidehappy index="6"/>
+       <sidesuspicious index="7"/>
+       <sideworried index="8"/>
+       <worried index="9"/>
+     </sfxs>
+
+    <Anim id="idle_normal" path="normal" delay="0.1" frames="0*10" goto="idle_normal:4,idle_normal_blink,idle_normal_hands"/>
+    <Anim id="idle_normal_blink" path="normal" delay="0.08" frames="0-1,2*2,3,4" goto="idle_normal"/>
+    <Anim id="idle_normal_hands" path="normal" delay="0.08" frames="8,9*8,10-12" goto="idle_normal"/>
+    <Loop id="talk_normal" path="normal" delay="0.2" frames="5,7,6,0" />
+
+    <Anim id="idle_worried" path="worried" delay="0.1" frames="0*10" goto="idle_worried:5,idle_worried_blink"/>
+    <Anim id="idle_worried_blink" path="worried" delay="0.08" frames="0-1,2*2,3,4" goto="idle_worried"/>
+    <Loop id="talk_worried" path="worried" delay="0.2" frames="5,7,6,0" />
+
+   <!--  <Anim id="idle_nervous" path="nervous" delay="0.1" frames="0,1" goto="idle_nervous:6,idle_nervous_twitch"/>
+    <Anim id="idle_nervous_twitch" path="nervous" delay="0.1" frames="2,3" goto="idle_nervous"/>
+    <Loop id="talk_nervous" path="nervous" delay="0.1" frames="4,6,5,1" /> -->
+    <Anim id="idle_nervous" path="nervous" delay="0.1" frames="0*8" goto="idle_nervous,idle_nervous_twitch"/>
+    <Anim id="idle_nervous_twitch" path="nervous" delay="0.1" frames="2" goto="idle_nervous"/>
+    <Loop id="talk_nervous" path="nervous" delay="0.1" frames="4,7,5,0" />
+
+    <Anim id="idle_drama_still" path="drama" delay="0.1" frames="0*16" goto="idle_drama_still:5,idle_drama"/>
+    <Anim id="idle_drama" path="drama" delay="0.08" frames="4,5*8,4" goto="idle_drama_still"/>
+    <Loop id="talk_drama" path="drama" delay="0.2" frames="1,3,2,0" />
+
+    <Anim id="idle_lostcontrol" path="lostcontrol" delay="0.1" frames="0*16" goto="idle_lostcontrol,idle_lostcontrol_shake"/>
+    <Anim id="idle_lostcontrol_shake" path="lostcontrol" delay="0.08" frames="4,5,4,5,4,5" goto="idle_lostcontrol"/>
+    <Loop id="talk_lostcontrol" path="lostcontrol" delay="0.2" frames="1,3,2,0" />
+
+    <Anim id="idle_sidehappy" path="sidehappy" delay="0.1" frames="0*10" goto="idle_sidehappy:5,idle_sidehappy_blink"/>
+    <Anim id="idle_sidehappy_blink" path="sidehappy" delay="0.08" frames="0-1,2,3,2,3,4" goto="idle_sidehappy"/>
+    <Loop id="talk_sidehappy" path="sidehappy" delay="0.2" frames="5,7,6,0" />
+
+    <Anim id="idle_sideworried" path="sideworried" delay="0.1" frames="0*10" goto="idle_sideworried:4,idle_sideworried_blink,idle_sideworried2"/>
+    <Anim id="idle_sideworried_blink" path="sideworried" delay="0.08" frames="0-1,2*2,3,4" goto="idle_sideworried"/>
+    <Anim id="idle_sideworried2" path="sideworried" delay="0.1" frames="8*10" goto="idle_sideworried:5,idle_sideworried2"/>
+    <Loop id="talk_sideworried" path="sideworried" delay="0.2" frames="5,7,6,0" />
+
+    <Anim id="idle_serious" path="serious" delay="0.1" frames="0*10" goto="idle_serious:5,idle_serious_blink"/>
+    <Anim id="idle_serious_blink" path="serious" delay="0.08" frames="0-1,2*2,3,4" goto="idle_serious"/>
+    <Loop id="talk_serious" path="serious" delay="0.2" frames="5,7,6,0" />
+
+    <Anim id="idle_sidesuspicious" path="sidesuspicious" delay="0.1" frames="0*10" goto="idle_sidesuspicious:5,idle_sidesuspicious_blink"/>
+    <Anim id="idle_sidesuspicious_blink" path="sidesuspicious" delay="0.08" frames="0-1,2*2,3,4" goto="idle_sidesuspicious"/>
+    <Loop id="talk_sidesuspicious" path="sidesuspicious" delay="0.2" frames="5,7,6,0" />
+  </portrait_oshiro>
+</Sprites>

@@ -1,0 +1,34 @@
+Redraw the pixel-art sprite sheet in image 1 with a different character: DeepSeek-chan, a cute
+maid whale girl. Image 2 is her approved master portrait and image 3 her approved portrait sheet:
+they ARE her design (face, colours, outfit). Image 4 is our current in-game sprite of her in the
+same frames: make a clearly better, cuter and more readable version of it.
+
+Keep EXACTLY from image 1:
+- The same 4x3 grid, the same 12 labels, and the same light grey pixel-grid background.
+- Every cell is one 32x32-pixel sprite frame drawn at 8x, so each sprite pixel is a crisp 8x8
+  square aligned to the grid lines. No anti-aliasing, no gradients, no blur.
+- The same pose, facing direction (right), position in the cell and size as Madeline in that
+  cell. Standing, she fits the red box in cell 1, feet on the same bottom row. She is tiny: the
+  head is about 7 pixels tall. Her head must sit exactly where Madeline's head is in every cell,
+  because the game draws her hair at that spot.
+- The MAGENTA shape is her hair, which the game draws itself. Keep it in every cell exactly as
+  it is in image 1: the same shape, the same place, flat magenta #FF00FF with the darker
+  #B000B0 trail and its black outline. Do not draw blue hair anywhere else.
+
+Character (from images 2 and 3), drawn over and around the magenta hair:
+- A white maid headdress (frilled headband, 1-2 pixels tall) lying on top of the magenta hair.
+- Blue eyes (1 dark pixel, 2 tall at most), light skin.
+- A navy maid dress with a white apron and white frills, a small blue bow at the collar.
+- White stockings and small dark mary-jane shoes.
+- A short navy whale tail with a lighter blue belly sticking out behind her hips (2-4 pixels),
+  like image 4. It may stick out of the red box; nothing else may.
+
+Pixel style (match Celeste and image 1):
+- A 1-pixel pure black outline around the whole character.
+- Flat colours, at most 2-3 shades per material, about 12 colours in total:
+  dress #2A2F63 / #1C1F45, apron and headdress #F6F7FF / #C3C9EA, skin #F2C9A0 / #D9A27A,
+  tail #30428F / #8FB4FF, eyes and shoes #1A1B2E, collar bow #4A7FE0, hair #FF00FF / #B000B0.
+- The headdress is a clear white band on top of the hair. The white apron must read clearly
+  against the navy dress.
+
+Do not add text, shadows, borders or extra characters. Output one image.

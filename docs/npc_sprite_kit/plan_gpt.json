@@ -1,0 +1,146 @@
+{
+ "char": "gpt",
+ "vanilla": "oldlady",
+ "size": 32,
+ "sheets": [
+  {
+   "sheet": "gpt_01_idle_1of2",
+   "label": "idle (1/2)",
+   "box": [
+    8,
+    14,
+    24,
+    32
+   ],
+   "frames": [
+    "idle00",
+    "idle01",
+    "idle02",
+    "idle03",
+    "idle04",
+    "idle05"
+   ]
+  },
+  {
+   "sheet": "gpt_02_idle_2of2",
+   "label": "idle (2/2)",
+   "box": [
+    8,
+    14,
+    25,
+    32
+   ],
+   "frames": [
+    "idle07",
+    "idle08",
+    "idle09",
+    "idle10",
+    "idle11"
+   ]
+  },
+  {
+   "sheet": "gpt_03_walk",
+   "label": "walk",
+   "box": [
+    7,
+    13,
+    25,
+    32
+   ],
+   "frames": [
+    "walk00",
+    "walk01",
+    "walk02",
+    "walk03",
+    "walk04",
+    "walk05",
+    "walk06",
+    "walk07"
+   ]
+  },
+  {
+   "sheet": "gpt_04_laugh",
+   "label": "laugh",
+   "box": [
+    8,
+    15,
+    24,
+    32
+   ],
+   "frames": [
+    "laugh00",
+    "laugh01",
+    "laugh02",
+    "laugh03"
+   ]
+  },
+  {
+   "sheet": "gpt_05_air_quotes",
+   "label": "air quotes",
+   "box": [
+    8,
+    15,
+    24,
+    32
+   ],
+   "frames": [
+    "quotes00",
+    "quotes01",
+    "quotes02",
+    "quotes11"
+   ]
+  },
+  {
+   "sheet": "gpt_06_point_staff_1of2",
+   "label": "point staff (1/2)",
+   "box": [
+    8,
+    15,
+    29,
+    32
+   ],
+   "frames": [
+    "quotes12",
+    "quotes13",
+    "quotes14",
+    "quotes15",
+    "quotes16",
+    "quotes17"
+   ]
+  },
+  {
+   "sheet": "gpt_07_point_staff_2of2",
+   "label": "point staff (2/2)",
+   "box": [
+    8,
+    15,
+    30,
+    32
+   ],
+   "frames": [
+    "quotes18",
+    "quotes20",
+    "quotes21",
+    "quotes22",
+    "quotes23",
+    "quotes26"
+   ]
+  }
+ ],
+ "repeats": {
+  "idle06": "idle00",
+  "quotes03": "quotes00",
+  "quotes04": "quotes01",
+  "quotes05": "quotes02",
+  "quotes06": "quotes00",
+  "quotes07": "quotes01",
+  "quotes08": "quotes02",
+  "quotes09": "quotes00",
+  "quotes10": "quotes01",
+  "quotes19": "quotes15",
+  "quotes24": "quotes16",
+  "quotes25": "quotes17",
+  "quotes27": "quotes15",
+  "quotes28": "quotes20"
+ }
+}

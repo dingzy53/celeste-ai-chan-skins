@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+  <portrait_theo path="ClaudeChan/theo/" sfx="theo" textbox="ClaudeChan/theo">
+    <Center />
+
+    <sfxs>
+      <excited index="1"/>
+      <nailedit index="2"/>
+      <normal index="3"/>
+      <serious index="4"/>
+      <thinking index="5"/>
+      <worried index="6"/>
+      <wtf index="7"/>
+      <yolo index="8"/>
+    </sfxs>
+
+    <Anim id="idle_normal" path="normal" delay="0.1" frames="0*6" goto="idle_normal:10,idle_normal_blink1,idle_normal_blink2"/>
+    <Anim id="idle_normal_blink1" path="normal" delay="0.08" frames="0-1,2*2,3" goto="idle_normal"/>
+    <Anim id="idle_normal_blink2" path="normal" delay="0.08" frames="0-1,2*2,7,8*6,9,2*2,3" goto="idle_normal"/>
+    <Loop id="talk_normal" path="normal" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_thinking" path="thinking" delay="0.1" frames="0*6" goto="idle_thinking:5,idle_thinking_blink"/>
+    <Anim id="idle_thinking_blink" path="thinking" delay="0.08" frames="0-1,2*2,3" goto="idle_thinking"/>
+    <Loop id="talk_thinking" path="thinking" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_excited" path="excited" delay="0.1" frames="0*6" goto="idle_excited:5,idle_excited_blink"/>
+    <Anim id="idle_excited_blink" path="excited" delay="0.08" frames="0-1,2*2,3" goto="idle_excited"/>
+    <Loop id="talk_excited" path="excited" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_worried" path="worried" delay="0.1" frames="0*6" goto="idle_worried:5,idle_worried_blink"/>
+    <Anim id="idle_worried_blink" path="worried" delay="0.08" frames="0-1,2*2,3" goto="idle_worried"/>
+    <Loop id="talk_worried" path="worried" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_wtf" path="wtf" delay="0.1" frames="0*6" goto="idle_wtf:5,idle_wtf_blink"/>
+    <Anim id="idle_wtf_blink" path="wtf" delay="0.08" frames="0-1,2*2,3" goto="idle_wtf"/>
+    <Loop id="talk_wtf" path="wtf" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_yolo" path="yolo" delay="0.1" frames="0" />
+    <Loop id="talk_yolo" path="yolo" delay="0.2" frames="3,2,1,2*40" />
+
+    <Loop id="idle_nailedit" path="nailedit" delay="0.1" frames="0*6" />
+    <Loop id="talk_nailedit" path="nailedit" delay="0.2" frames="1,3,2,0" />
+
+    <Anim id="idle_serious" path="serious" delay="0.1" frames="0*6" goto="idle_serious:5,idle_serious_blink"/>
+    <Anim id="idle_serious_blink" path="serious" delay="0.08" frames="0-1,2*2,3" goto="idle_serious"/>
+    <Loop id="talk_serious" path="serious" delay="0.2" frames="4,6,5,0" />
+
+  </portrait_theo>
+
+  <portrait_webcam_theo copy="portrait_theo" path="ClaudeChan/theo/" sfx="theo_webcam" textbox="ClaudeChan/theo" glitchy="true">
+  </portrait_webcam_theo>
+
+  <portrait_theo_mirror path="ClaudeChan/theomirror/" sfx="theo_mirror" textbox="ClaudeChan/theo">
+    <Center />
+
+    <sfxs>
+      <excited index="1"/>
+      <nailedit index="2"/>
+      <normal index="3"/>
+      <serious index="4"/>
+      <thinking index="5"/>
+      <worried index="6"/>
+      <wtf index="7"/>
+      <yolo index="8"/>
+    </sfxs>
+
+    <Anim id="idle_normal" path="normal" delay="0.1" frames="0*6" goto="idle_normal:10,idle_normal_blink1,idle_normal_blink2,idle_normal_shine:2"/>
+    <Anim id="idle_normal_shine" path="normal" delay="0.08" frames="10-13,0*10" goto="idle_normal"/>
+    <Anim id="idle_normal_blink1" path="normal" delay="0.08" frames="0-1,2*2,3" goto="idle_normal"/>
+    <Anim id="idle_normal_blink2" path="normal" delay="0.08" frames="0-1,2*2,7,8*6,9,2*2,3" goto="idle_normal"/>
+    <Loop id="talk_normal" path="normal" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_thinking" path="thinking" delay="0.1" frames="0*6" goto="idle_thinking:5,idle_thinking_blink,idle_thinking_shine"/>
+    <Anim id="idle_thinking_shine" path="thinking" delay="0.08" frames="7-10,0*10" goto="idle_thinking"/>
+    <Anim id="idle_thinking_blink" path="thinking" delay="0.08" frames="0-1,2*2,3" goto="idle_thinking"/>
+    <Loop id="talk_thinking" path="thinking" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_excited" path="excited" delay="0.1" frames="0*6" goto="idle_excited:5,idle_excited_blink,idle_excited_shine"/>
+    <Anim id="idle_excited_shine" path="excited" delay="0.08" frames="7-10,0*10" goto="idle_excited"/>
+    <Anim id="idle_excited_blink" path="excited" delay="0.08" frames="0-1,2*2,3" goto="idle_excited"/>
+    <Loop id="talk_excited" path="excited" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_worried" path="worried" delay="0.1" frames="0*6" goto="idle_worried:5,idle_worried_blink,idle_worried_shine"/>
+    <Anim id="idle_worried_shine" path="worried" delay="0.08" frames="7-10,0*10" goto="idle_worried"/>
+    <Anim id="idle_worried_blink" path="worried" delay="0.08" frames="0-1,2*2,3" goto="idle_worried"/>
+    <Loop id="talk_worried" path="worried" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_wtf" path="wtf" delay="0.1" frames="0*6" goto="idle_wtf:5,idle_wtf_blink,idle_wtf_shine"/>
+    <Anim id="idle_wtf_shine" path="wtf" delay="0.08" frames="7-10,0*10" goto="idle_wtf"/>
+    <Anim id="idle_wtf_blink" path="wtf" delay="0.08" frames="0-1,2*2,3" goto="idle_wtf"/>
+    <Loop id="talk_wtf" path="wtf" delay="0.2" frames="4,6,5,0" />
+
+    <Anim id="idle_serious" path="serious" delay="0.1" frames="0*6" goto="idle_serious:5,idle_serious_blink,idle_serious_shine"/>
+    <Anim id="idle_serious_shine" path="serious" delay="0.08" frames="7-10,0*10" goto="idle_serious"/>
+    <Anim id="idle_serious_blink" path="serious" delay="0.08" frames="0-1,2*2,3" goto="idle_serious"/>
+    <Loop id="talk_serious" path="serious" delay="0.2" frames="4,6,5,0" />
+
+  </portrait_theo_mirror>
+</Sprites>

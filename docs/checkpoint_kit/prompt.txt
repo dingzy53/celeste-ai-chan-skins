@@ -1,0 +1,31 @@
+Image 1 is a sheet of small pixel-art checkpoint pictures from the game Celeste: each numbered cell
+is one 120x80 px picture drawn at 8x (every game pixel an 8x8 square). Redraw EVERY cell with our
+characters in place of the original ones, and change nothing else.
+
+Who replaces whom (image 2 shows our in-game sprites at about 8x):
+- the red-haired girl (Madeline, the player) -> DEEPSEEK-CHAN: long navy hair with sky-blue tips,
+  white maid headdress, navy maid dress with a white apron (image 2, "DeepSeek-chan");
+- the purple-haired dark girl (Badeline) -> PROXY-CHAN: the same sprite as DeepSeek-chan but with
+  ORANGE hair with blue tips and a black dress;
+- the bearded man with glasses (Theo) -> CLAUDE-CHAN (image 2);
+- the old lady (Granny) -> GPT-CHAN (image 2);
+- the small ghost hotel owner (Oshiro) -> GEMINI-CHAN (image 2).
+Madeline's hair colour shows her dashes, so she can have RED, PINK or PALE BLUE hair: she is still
+Madeline and always becomes DeepSeek-chan (never Proxy-chan). Give DeepSeek-chan the matching hair:
+red -> navy (#3E5CC8) with sky-blue tips; pink -> pink (#FF6DEF); pale blue -> pale blue (#B9E3FF).
+Her maid headdress, navy dress and white apron stay the same. Only the PURPLE-haired, dark-clothed
+girl is Badeline. Keep every object the character holds or hangs from (a jellyfish glider, a
+feather, a crystal heart) exactly as it is.
+Draw each replacement from her own design in image 2 (all of our characters are young women): take
+nothing of the original person's face, beard, hair, build or clothes, even when the original is a
+man (Theo, Oshiro). Only where they stand and what they do carries over.
+Each replacement has exactly the same pose, size, position, facing and action (running, climbing,
+dashing, holding something) as the character it replaces, about the same pixel height.
+
+Keep EXACTLY:
+- every cell's background, terrain, objects, birds, effects, light and colours, pixel for pixel;
+- a cell without any of these characters stays exactly as it is;
+- the same grid of cells, labels, cell sizes and white sheet background;
+- crisp 8x8 pixel squares, no anti-aliasing, blur, glow or smoothing; the same small palette.
+
+No text, borders or extra objects. Output one image the same size as image 1.

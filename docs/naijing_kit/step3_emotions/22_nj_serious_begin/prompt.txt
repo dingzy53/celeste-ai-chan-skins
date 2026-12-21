@@ -1,0 +1,55 @@
+Image 1 is the approved MASTER sheet of 奶鲸 ("Milk Whale"): left panel neutral, right panel
+laughing. Image 2 is her approved NORMAL sheet (6 panels). Together they ARE the character and the
+art style: copy them exactly. Image 3 is a numbered guide from another game showing which
+expression goes in each panel. Use image 3 ONLY for the expression, head tilt and panel order. Do
+NOT copy its art style, character, hair, colours or red eyes.
+
+STYLE LOCK (identical to images 1 and 2):
+- Cute 2D anime / chibi-leaning illustration, exactly like images 1 and 2. NOT 3D, NOT a render.
+- Clean, BOLD, uniform dark navy outline (#1B1F4A), the same weight as image 2.
+- Flat cel shading: 1 base tone + 1 shadow tone + 1 small highlight per colour, crisp edges.
+  No airbrush gradients, no texture, no glow.
+- Background: flat solid pure green (#00FF00) in every panel.
+- No text, no letters, no numbers, no panel borders, no effect symbols (no sweat drops, no anger
+  veins, no sparkles, no lightning, no speed lines).
+
+CHARACTER LOCK (identical to images 1 and 2 — copy, do not redesign):
+- Chubby round upright cartoon whale, no neck, short rounded snout pointing right, 3/4 view
+  turned to the right, the same size and crop as image 2 (head fills about 70% of each panel,
+  the bottom edge cuts across the upper belly).
+- Cobalt / DeepSeek blue back, head top and snout (#4D6BFE, shadow #2E44B8, highlight #8FA6FF);
+  big creamy white belly, throat and lower jaw (#F7F8FC, shadow #D5DBEE); pink cheek blush.
+- Tail fluke peeking in at the upper left. Black mitten hands (#2B2B33) only when a panel says so.
+- EYE: ONE white comma / bean marking on the side of the head; inside its front end ONE small
+  solid dark navy eye with a tiny white highlight. NO eyelids, NO eyelashes, NO iris, NO eyebrow,
+  NO anime eye, never a second eye. Expressions come ONLY from the SHAPE of that navy eye:
+    round dot / tall oval (normal), small dot (shock), dot with its top cut off by a straight
+    horizontal edge (bored, half-lidded), dot with its top cut off by a straight edge sloping DOWN
+    toward the snout (angry), dot with its top cut off by an edge sloping UP toward the snout
+    (worried, sad), flat short horizontal oval (blink), "^" arc (happy closed eye), flat or
+    downward-curved line (calm or sad closed eye).
+  The white marking itself never changes shape.
+- MOUTH: the soft smiling dolphin mouth line of image 1. Open mouths show the dark maroon inside
+  (#3A1420) and the pink tongue (#F27A93), with at most one smooth thin white gum-line strip on
+  the upper jaw. NO individual teeth, NO pointed teeth, NO fangs, NO shark teeth.
+- No hair, no clothes, no accessories, no human features.
+
+Personality: 奶鲸 is DeepSeek-chan's mischievous "other self" (the reflection from the mirror):
+cheeky, smug, teasing, sometimes intense, but always cute and soft, never scary.
+
+Make ONE 1536x1024 image: a 3-column x 2-row grid of six equal square panels (512x512 each), with no gaps, borders or numbers, laid out like image 2. Panel order is left to right, top to bottom.
+
+Emotion: SERIOUS, ENTRANCE — a short animation into the serious pose of nj_serious.
+Panel 1: a big close-up of 奶鲸's face (zoomed in about 1.4x from image 2, the head partly cropped),
+         eye closed (a flat line), mouth a small straight line.
+Panel 2: the serious pose of nj_serious (head lower and turned a little toward the viewer), eye
+         open with its top cut flat, mouth a straight line.
+Panel 3: same as panel 2, head shifted a little up.
+Panel 4: same as panel 2, head shifted a little down.
+Panel 5: same as panel 2, head turned a little more toward the viewer.
+Panel 6: same as panel 5, eye cut a little lower (heavier look).
+
+All panels show the identical character as images 1 and 2: the same outline, colours, tail and
+white eye marking, and the same head size and crop unless the emotion above says the pose changes.
+Inside this sheet every panel keeps the same pose, size and position except where a panel line
+says the head moves, so the panels line up for animation.

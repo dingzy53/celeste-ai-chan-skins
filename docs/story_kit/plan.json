@@ -1,0 +1,242 @@
+{
+ "fc_10": {
+  "sheet": "01_fc_10",
+  "atlas": "ForsakenCity",
+  "layer": "10",
+  "key": "green",
+  "box": [
+   1581,
+   1216,
+   2288,
+   1868
+  ],
+  "size": [
+   3000,
+   2000
+  ]
+ },
+ "os_08": {
+  "sheet": "02_os_08",
+  "atlas": "OldSite",
+  "layer": "08",
+  "key": "green",
+  "box": [
+   1258,
+   288,
+   2185,
+   1900
+  ],
+  "size": [
+   2185,
+   1900
+  ]
+ },
+ "cr_01": {
+  "sheet": "03_cr_01",
+  "atlas": "CelestialResort",
+  "layer": "01",
+  "key": "green",
+  "box": [
+   879,
+   425,
+   1063,
+   607
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "cr_05a": {
+  "sheet": "04_cr_05a",
+  "atlas": "CelestialResort",
+  "layer": "05a",
+  "key": "green",
+  "box": [
+   0,
+   113,
+   819,
+   1300
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "cr_05b": {
+  "sheet": "05_cr_05b",
+  "atlas": "CelestialResort",
+  "layer": "05b",
+  "key": "green",
+  "box": [
+   795,
+   262,
+   1474,
+   1125
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "cr_06": {
+  "sheet": "06_cr_06",
+  "atlas": "CelestialResort",
+  "layer": "06",
+  "key": "green",
+  "box": [
+   606,
+   323,
+   1068,
+   650
+  ],
+  "size": [
+   1068,
+   650
+  ]
+ },
+ "cl_07": {
+  "sheet": "07_cl_07",
+  "atlas": "Cliffside",
+  "layer": "07",
+  "key": "green",
+  "box": [
+   623,
+   394,
+   1966,
+   1300
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "mt_09a": {
+  "sheet": "08_mt_09a",
+  "atlas": "MirrorTemple",
+  "layer": "09a",
+  "key": "magenta",
+  "box": [
+   0,
+   737,
+   1958,
+   1300
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "mt_09b": {
+  "sheet": "09_mt_09b",
+  "atlas": "MirrorTemple",
+  "layer": "09b",
+  "key": "green",
+  "box": [
+   288,
+   307,
+   969,
+   761
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "tf_03a": {
+  "sheet": "10_tf_03a",
+  "atlas": "TheFall",
+  "layer": "03a",
+  "key": "green",
+  "box": [
+   1388,
+   517,
+   1809,
+   938
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "tf_03b": {
+  "sheet": "11_tf_03b",
+  "atlas": "TheFall",
+  "layer": "03b",
+  "key": "green",
+  "box": [
+   241,
+   424,
+   921,
+   1018
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "tf_06": {
+  "sheet": "12_tf_06",
+  "atlas": "TheFall",
+  "layer": "06",
+  "key": "green",
+  "box": [
+   664,
+   383,
+   1465,
+   1300
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "si_10": {
+  "sheet": "13_si_10",
+  "atlas": "SummitIntro",
+  "layer": "10",
+  "key": "green",
+  "box": [
+   747,
+   566,
+   1537,
+   1300
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "se_08": {
+  "sheet": "14_se_08",
+  "atlas": "SummitEnd",
+  "layer": "08",
+  "key": "green",
+  "box": [
+   0,
+   221,
+   1282,
+   1300
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ },
+ "core_05": {
+  "sheet": "15_core_05",
+  "atlas": "Core",
+  "layer": "05",
+  "key": "green",
+  "box": [
+   667,
+   317,
+   1453,
+   1020
+  ],
+  "size": [
+   2136,
+   1300
+  ]
+ }
+}

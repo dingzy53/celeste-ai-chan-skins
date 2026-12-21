@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Sprites>
+  <oshiro path="GeminiChan/oshiro/" start="idle">
+    <Justify x=".5" y=".667" />
+
+    <Loop id="idle" path="oshiro" delay="0.08" frames="31-41" />
+    <Loop id="side" path="oshiro" delay="0.1" frames="87-93" />
+    <Loop id="move" path="oshiro" delay="0.06" frames="42-52" />
+    <Anim id="appear" path="oshiro" delay="0.08" frames="0-30" goto="idle"/>
+    
+    <Loop id="sweeping" path="sweep" delay="0.08" frames="0-6"/>
+    <Anim id="putBroomAway" path="sweep" delay="0.08" frames="7-18" goto="idle"/>
+    
+    <Anim id="fall" path="oshiro" delay="0.07" frames="73-81" goto="idle_ground"/>
+    <Anim id="recover" path="oshiro" delay="0.08" frames="94-101" goto="idle"/>
+    <Loop id="idle_ground" path="oshiro" delay="0.09" frames="82-86" />
+  </oshiro>
+
+  <oshiro_boss path="GeminiChan/oshiro/" start="transformStart">
+    <Justify x=".5" y=".5" />
+
+    <Anim id="transformStart" path="oshiro" delay="0.07" frames="53-57" goto="transformCharge"/>
+    <Loop id="transformCharge" path="oshiro" delay="0.07" frames="58-60"/>
+    <Anim id="transformFinish" path="oshiro" delay="0.07" frames="61-72" goto="idle"/>
+    <Anim id="transformBack" path="boss" delay="0.06" frames="38-53,53*4,53-67"/>
+    <Anim id="respawn" path="boss" delay="0.06" frames="0-12" goto="idle"/>
+
+    <Loop id="idle" path="boss" delay="0.09" frames="13-20" />
+    <Anim id="charge" path="boss" delay="0.08" frames="21-33"  goto="dash"/>
+    <Loop id="dash" path="boss" delay="0.06" frames="34-37"/>
+    <Anim id="hurt" path="boss" delay="0.04" frames="68-72"/>
+  </oshiro_boss>
+</Sprites>
