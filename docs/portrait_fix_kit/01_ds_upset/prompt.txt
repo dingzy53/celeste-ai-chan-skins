@@ -1,0 +1,15 @@
+Repair image 1 in place. Image 1 is a sheet of six dialogue portraits of the same maid girl: a 3-column x 2-row grid of equal square panels on flat pure green (#00FF00). Image 2 is her approved NORMAL sheet and shows how she must look in every panel.
+
+What is wrong with image 1: the three panels of the TOP row are drawn in another style. Her head is turned to the front and is smaller, the hair is more violet with extra strands, the headdress and the collar are different. The three panels of the BOTTOM row are correct.
+
+What to do: redraw the three TOP panels so they are the same drawing as the bottom-left panel: the same 3/4 view turned to the right, head size, position, hair shape and strands, blue hair colours, white headdress, light-blue bow, whale-fin ears, collar, black bow tie with the blue gem, outline and shading. Only the eyes and the mouth differ. Keep the three BOTTOM panels exactly as they are.
+
+Emotion in all six panels: UPSET, annoyed and sulky. Eyebrows pulled down toward the nose.
+Panel 1 (top left): eyes open in the same glare as the bottom-left panel; mouth closed in a small sulky pout.
+Panel 2 (top middle): the same as panel 1, but the eyes are half closed (blink in progress). Same closed pout.
+Panel 3 (top right): the same as panel 1, but the eyes are fully closed (curved lash lines), eyebrows still pulled down. Same closed pout.
+Panel 4 (bottom left): as in image 1, mouth open.
+Panel 5 (bottom middle): as in image 1, small round mouth.
+Panel 6 (bottom right): as in image 1, mouth slightly open showing the teeth.
+
+Output one 3:2 image: the same 3 x 2 grid of equal square panels with no gaps, borders, numbers or text. Flat pure green #00FF00 background in every panel. All six panels line up exactly, so they can be played as an animation.

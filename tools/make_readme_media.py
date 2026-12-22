@@ -10,6 +10,7 @@ every pixel as a 6x6 block at window scale 3 (1920 px wide), so 1/3 gives crisp 
 """
 import os, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 OUT = os.path.join(ROOT, 'docs', 'readme')
 # name: (start s, length s, crop x, y, w, h in recording pixels (multiples of 6), scale divisor, fps)
@@ -88,7 +89,6 @@ BG = (24, 26, 40)
 
 
 def _setup():
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import render_anims as r
     from celeste_data import MOD, GAMEPLAY, PORTRAITS, VANILLA, Atlas, resolve
     ga = Atlas(os.path.join(MOD, GAMEPLAY), VANILLA)

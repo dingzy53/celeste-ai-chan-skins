@@ -13,6 +13,7 @@ like vanilla). Frame numbers/counts follow vanilla exactly, so all vanilla anima
 and sfx indexes keep working. Mirror (ch.5) and togetherZoom frames are derived.
 """
 import os, sys, re, shutil
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -256,17 +257,21 @@ def main():
         print(folder, pre)
         bg = background(*bgc)
         ref = panels(find(refsid), len(SHEETS[refsid]))[0]
-        per = {}
+        per, jobs = {}, {}
         for sid, frames in SHEETS.items():
             if sid.split('_')[0] not in (pre, pre + 'ph'):
                 continue
             base = sid.split('_', 1)[1]
             if pre in BADELINE and base in MOTION:
-                fr = sheet_frames(find(sid), frames, None, intra=False)
+                jobs[sid] = (find(sid), frames, None, False)
             elif pre in BADELINE and base in FREE:
-                fr = sheet_frames(find(sid), frames, None)
+                jobs[sid] = (find(sid), frames, None)
             else:
-                fr = sheet_frames(find(sid), frames, None if sid == refsid else ref)
+                jobs[sid] = (find(sid), frames, None if sid == refsid else ref)
+        with ProcessPoolExecutor(4) as pool:   # aligning the panels is the slow part
+            results = {sid: pool.submit(sheet_frames, *a) for sid, a in jobs.items()}
+        for sid, res in results.items():
+            fr = res.result()
             per[sid] = {f: finish(im, bg, box, mirror) for f, im in fr.items()}
             if sid == 'ds_together':   # togetherZoom: 0-9 zoom in, 10 idle, 11-13 talk, 14-16 blink
                 zs = [1 + 0.3 * (1 - (1 - k / 9) ** 2) for k in range(10)]

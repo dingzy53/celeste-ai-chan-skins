@@ -1,0 +1,15 @@
+Repair image 1 in place. Image 1 is a sheet of six dialogue portraits of the same maid girl: a 3-column x 2-row grid of equal square panels on flat pure green (#00FF00). Image 2 is her approved NORMAL sheet and shows how she must look in every panel.
+
+What is wrong with image 1: in panel 4 (bottom left) her eyes have tiny pin-point irises in a lot of white. The other open-eyed panels (1, 5 and 6) have big blue irises, so the eyes flicker when the panels are played as an animation.
+
+What to do: in panel 4 redraw only the two eyes, so they are the same as the eyes of panel 1 (top left): the same wide-open shape, the same big blue irises and dark pupils, the same white highlights, the same size and position. Panels 5 and 6 must have these same eyes too. Keep everything else in image 1 exactly as it is: the head, hair, headdress, bow, fin ears, collar, eyebrows, mouths, colours, outline and the position in each panel.
+
+The panels, all SURPRISED with raised eyebrows:
+Panel 1 (top left): eyes wide open, mouth a very small "o".
+Panel 2 (top middle): eyes half closed, same mouth as panel 1.
+Panel 3 (top right): eyes closed, same mouth as panel 1.
+Panel 4 (bottom left): eyes exactly as panel 1, mouth wide open.
+Panel 5 (bottom middle): eyes exactly as panel 1, round open mouth.
+Panel 6 (bottom right): eyes exactly as panel 1, teeth showing.
+
+Output one 3:2 image: the same 3 x 2 grid of equal square panels with no gaps, borders, numbers or text. Flat pure green #00FF00 background in every panel. All six panels line up exactly, so they can be played as an animation.
