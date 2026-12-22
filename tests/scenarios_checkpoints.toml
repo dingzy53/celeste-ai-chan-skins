@@ -1,0 +1,140 @@
+# The checkpoint pictures of DeepSeekChanStoryArt on the chapter panels: every side of every chapter, all of them.
+#   .venv/bin/python -I tools/ingame_test.py --all --install zip --scenarios tests/scenarios_checkpoints.toml
+# A `checkpoints` step leaves the level for its chapter panel ("return to map" in the pause menu) and pages through
+# the pictures in the order listed; tools/find_art.py checks each shot against the picture file and against
+# Celeste's own version. This is only done in a game the tool started with a save folder of its own.
+# 4H_c-00 is Celeste's own picture: the mod does not change it.
+
+[setup]
+player_skin = "DeepSeekChanMaid"
+general_skins = ["ClaudeChanTheo"]
+otherself_skin = "ProxyChanOtherself"   # SMH+ Otherself variant (Badeline as the player)
+silhouette_skin = "DeepSeekChanGhost"    # SMH+ Silhouette variant (replay ghost)
+boot_wait = 6                     # seconds after DebugRC answers before the first load
+
+[[scenario]]
+name = "cp_1A"
+what = "Chapter 1 side A: checkpoint pictures"
+area = "Celeste/1-ForsakenCity"
+level = "1"
+steps = ["wait 1", "checkpoints 1 1_6 1_9b"]
+
+[[scenario]]
+name = "cp_2A"
+what = "Chapter 2 side A: checkpoint pictures"
+area = "Celeste/2-OldSite"
+level = "1"
+steps = ["wait 1", "checkpoints 2 2_3 2_end_3"]
+
+[[scenario]]
+name = "cp_3A"
+what = "Chapter 3 side A: checkpoint pictures"
+area = "Celeste/3-CelestialResort"
+level = "00-d"
+steps = ["wait 1", "checkpoints 3 3_08-a 3_09-d 3_00-d"]
+
+[[scenario]]
+name = "cp_4A"
+what = "Chapter 4 side A: checkpoint pictures"
+area = "Celeste/4-GoldenRidge"
+level = "a-01"
+steps = ["wait 1", "checkpoints 4 4_b-00 4_c-00 4_d-00"]
+
+[[scenario]]
+name = "cp_5A"
+what = "Chapter 5 side A: checkpoint pictures"
+area = "Celeste/5-MirrorTemple"
+level = "c-00"
+steps = ["wait 1", "checkpoints 5 5_b-00 5_c-00 5_d-00 5_e-00"]
+
+[[scenario]]
+name = "cp_6A"
+what = "Chapter 6 side A: checkpoint pictures"
+area = "Celeste/6-Reflection"
+level = "04"
+steps = ["wait 1", "checkpoints 6 6_00 6_04 6_b-00 6_boss-00 6_after-00"]
+
+[[scenario]]
+name = "cp_7A"
+what = "Chapter 7 side A: checkpoint pictures"
+area = "Celeste/7-Summit"
+level = "b-00"
+steps = ["wait 1", "checkpoints 7 7_b-00 7_c-00 7_d-00 7_e-00b 7_f-00 7_g-00"]
+
+[[scenario]]
+name = "cp_9A"
+what = "Chapter 9 side A: checkpoint pictures"
+area = "Celeste/9-Core"
+level = "a-00"
+steps = ["wait 1", "checkpoints 9 9_a-00 9_c-00 9_d-00"]
+
+[[scenario]]
+name = "cp_10A"
+what = "Farewell: checkpoint pictures"
+area = "Celeste/LostLevels"
+level = "a-00"
+steps = ["wait 1", "checkpoints 10 10_a-00 10_c-00 10_e-00z 10_f-door 10_h-00b 10_i-00 10_j-00 10_j-16"]
+
+[[scenario]]
+name = "cp_1B"
+what = "Chapter 1 side B: checkpoint pictures"
+area = "Celeste/1-ForsakenCity"
+side = "B"
+level = "04"
+steps = ["wait 1", "checkpoints 1H 1H_04 1H_08"]
+
+[[scenario]]
+name = "cp_2B"
+what = "Chapter 2 side B: checkpoint pictures"
+area = "Celeste/2-OldSite"
+side = "B"
+level = "03"
+steps = ["wait 1", "checkpoints 2H 2H_03 2H_08b"]
+
+[[scenario]]
+name = "cp_3B"
+what = "Chapter 3 side B: checkpoint pictures"
+area = "Celeste/3-CelestialResort"
+side = "B"
+level = "06"
+steps = ["wait 1", "checkpoints 3H 3H_06 3H_11 3H_16"]
+
+[[scenario]]
+name = "cp_4B"
+what = "Chapter 4 side B: checkpoint pictures"
+area = "Celeste/4-GoldenRidge"
+side = "B"
+level = "b-00"
+steps = ["wait 1", "checkpoints 4H 4H_b-00 4H_c-00 4H_d-00"]
+
+[[scenario]]
+name = "cp_5B"
+what = "Chapter 5 side B: checkpoint pictures"
+area = "Celeste/5-MirrorTemple"
+side = "B"
+level = "b-00"
+steps = ["wait 1", "checkpoints 5H 5H_b-00 5H_c-00 5H_d-00"]
+
+[[scenario]]
+name = "cp_6B"
+what = "Chapter 6 side B: checkpoint pictures"
+area = "Celeste/6-Reflection"
+side = "B"
+level = "b-00"
+steps = ["wait 1", "checkpoints 6H 6H_b-00 6H_c-00 6H_d-00"]
+
+[[scenario]]
+name = "cp_7B"
+what = "Chapter 7 side B: checkpoint pictures"
+area = "Celeste/7-Summit"
+side = "B"
+level = "b-00"
+steps = ["wait 1", "checkpoints 7H 7H_b-00 7H_c-01 7H_d-00 7H_e-00 7H_f-00 7H_g-00"]
+
+[[scenario]]
+name = "cp_9B"
+what = "Chapter 9 side B: checkpoint pictures"
+area = "Celeste/9-Core"
+side = "B"
+level = "a-00"
+steps = ["wait 1", "checkpoints 9H 9H_a-00 9H_b-00 9H_c-01"]

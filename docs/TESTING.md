@@ -4,9 +4,11 @@ Test in three layers, cheapest first. Most changes never need the game.
 
 | Layer | Command | Time | Catches |
 |---|---|---|---|
-| 1. Offline checks | `tools/test_offline.sh` | ~25 s | broken paths, missing or extra frames, canvas sizes, anim ids, hair metadata, HairConfig, textboxes, dialog keys, a stale `dist/` zip, unused pngs; plus the scenario file (rooms exist, keys are bound) |
+| 1. Offline checks | `tools/test_offline.sh` | ~25 s | broken paths, missing or extra frames, canvas sizes, anim ids, hair metadata, HairConfig, textboxes, dialog keys, a stale `dist/` zip, unused pngs; plus the scenario files (rooms exist, keys are bound, everything the mods ship has a scenario) |
 | 2. Offline renders | `.venv/bin/python -I tools/render_anims.py [--only ID] [--anim SUBSTR]` | ~1 min for all | how every animation and portrait looks, next to vanilla |
-| 3. In-game scenarios | `.venv/bin/python -I tools/ingame_test.py --all` | a few min | anything that needs the real game: SMH+ loading, cutscenes, the dialogue box in place |
+| 3. In-game scenarios | `.venv/bin/python -I tools/ingame_test.py NAME …`, everything: `tools/test_full.sh` | ~30 min for everything | anything that needs the real game: SMH+ loading, cutscenes, the dialogue box in place |
+
+**Before a release run `tools/test_full.sh`**: it builds the zips, runs layer 1, then every scenario of every `tests/scenarios*.toml` on the zips. Keep your hands off keyboard and mouse while the game is in front.
 
 First time only: `tools/fetch_vanilla.sh` copies the vanilla xml, dialog and frames the tools compare against into `vanilla/` (it reads the game files and never starts the game). `tools/test_offline.sh` runs it when `vanilla/` is missing.
 
@@ -30,29 +32,28 @@ Hair is drawn at rest, facing right (no physics), and the dialogue layout is app
 
 ## 3. In-game scenarios
 
-`tests/scenarios.toml` lists the test rooms below as scenarios. Each one names the room, an optional `x`/`y` position, key presses (by binding name, read from your own Controls) and screenshots. Then:
+`tests/scenarios*.toml` list the test rooms below as scenarios. Each one names the room, an optional `x`/`y` position, key presses (by binding name, read from your own Controls) and screenshots. Then:
 
 ```sh
 .venv/bin/python -I tools/ingame_test.py --dry-run          # validate only; touches nothing
 .venv/bin/python -I tools/ingame_test.py ch2_campfire       # one scenario
-.venv/bin/python -I tools/ingame_test.py --all --install zip   # build, install, run everything
+.venv/bin/python -I tools/ingame_test.py --all --install zip   # build, install, run all of tests/scenarios.toml
+.venv/bin/python -I tools/ingame_test.py --full --install zip  # every scenario file (what tools/test_full.sh runs)
 ```
 
 With the game **closed**, a run:
 
-1. backs up `modsettings-Everest.celeste`, `modsettings-SkinModHelperPlus.celeste` and every save slot file into `build/test/<run>/backup/`;
-2. turns on debug mode and selects the skins from `[setup]`;
-3. starts Celeste and waits for DebugRC, then loads each room with the console `load` command. That uses a debug save, so no save slot is loaded. It moves the player with `/tp`, presses the keys and screenshots the game window;
-4. compares each screenshot with `tests/golden/<scenario>/<shot>.png` if one exists and writes a red-marked `.diff.png`;
-5. quits the game with the console `exit` command (a signal makes macOS show a "quit unexpectedly" dialog) and restores both settings files. It checks every save slot by hash and puts back any that changed. It scans `log.txt` for errors and writes `build/test/<run>/report.md` and `summary.png` (all shots on one image).
+1. makes a save folder of its own, `build/test/<run>/save/` (Everest's `EVEREST_SAVEPATH`), with a copy of your settings, **no save slots** and a small debug save (`[setup]` `completed` / `collected`, for golden and ghost strawberries). Your own saves are neither loaded nor written; they are backed up into `build/test/<run>/backup/` all the same;
+2. turns on debug mode and selects the skins from `[setup]` in that copy;
+3. starts Celeste and waits for DebugRC, then loads each room with the console `load` command. It moves the player with `/tp`, presses the keys and screenshots the game window;
+4. checks that the picture a step names is really on the screen (`tools/find_art.py`: our version, not Celeste's, not another one), compares each screenshot with `tests/golden/<scenario>/<shot>.png` if one exists and writes a red-marked `.diff.png`;
+5. quits the game with the console `exit` command (a signal makes macOS show a "quit unexpectedly" dialog) and checks every real save slot by hash. It scans `log.txt` for errors and writes `build/test/<run>/report.md` and `summary.png` (all shots on one image).
 
 - `--install zip` rebuilds the three zips and replaces every installed copy (blacklisted ones too). If `_dev` folders from `tools/dev_sync.sh` are installed, it takes them out for the run (a loose folder would load instead of the zip) and syncs them back afterwards. `--install sync` uses the dev folder below. The default tests whatever is installed, and it warns when that version differs from the repo.
 - `--update-golden` saves this run's shots as the new reference images. Check them first; they are committed so later runs can compare. Timing in real time is not exact, so leave each scenario a `tolerance` (default 3 % of pixels) or a `crop`.
 - `--general-skins A,B` turns on these general skins instead of `[setup]`'s (`''` = none); `--scenarios FILE` reads another scenario file (for throwaway probes).
 - `--keep-open` leaves the game running. Afterwards run `tools/ingame_test.py --restore build/test/<run>`.
 - The terminal needs Accessibility (key events) and Screen Recording (window capture) permission.
-
-Scenarios marked "unverified" in `scenarios.toml` have not been run yet; tune their waits and positions on the first run.
 
 **v1.6 cast:** `tests/scenarios_cast.toml` (`--scenarios tests/scenarios_cast.toml --install sync`) turns on the new general skins and visits:
 
@@ -74,7 +75,15 @@ Scenarios marked "unverified" in `scenarios.toml` have not been run yet; tune th
 | `complete_1` … `complete_9` | console `complete N` (a debug preview of the chapter-complete screen; no save is touched) | the redrawn complete-screen art of Chapters 1-7 and 9 (Farewell has no complete screen) |
 | `farewell_ending` | loads Farewell's `end-cinematic`, whose `ch9_ending` event starts on spawn | Farewell frames 00-20 and the old photo `21-picture`; it stops at the photo, because the cinematic then goes to the overworld |
 
-Not covered in game: the checkpoint pictures on the chapter select and the selfies. The chapter select needs a real save file, and the console commands that leave a level (`overworld`, `mainmenu`, `titlescreen`, `returntomap`) go through the title screen to the file select, where a key press could load save slot 1, so `ingame_test.py` refuses them. Check those by hand on a test slot, or offline in `build/review/`.
+| `selfie_oldsite`, `selfie_gondola`, `selfie_campfire` | play the cutscene until the photo is on the screen (`seek`), the breathing game of Chapter 4 included (`breathe`) | the four selfies |
+
+**Checkpoint pictures:** `tests/scenarios_checkpoints.toml` has one scenario per chapter side (`cp_1A` … `cp_10A`, `cp_1B` … `cp_9B`). The `checkpoints` step leaves the level for its chapter panel ("return to map" in the pause menu) and pages through the pictures, one checked shot each. All sides are open because it is a debug save. This step only runs in a game the tool started itself, with its own save folder. The console commands that go through the title screen (`overworld`, `mainmenu`, `titlescreen`, `returntomap`) stay forbidden, because a scenario must also be harmless with `--no-launch`, where the game has your real saves.
+
+### Coverage
+
+`tools/ingame_test.py --dry-run --full` (part of `tools/test_offline.sh`) lists everything the mods ship: each skin, sprite id and portrait id, the names, and each picture of the story mod. It fails when one of them has no scenario. Checkpoints and selfies count only when a step names that very picture; the rest is claimed with `covers = ["sprite:GPTChan/granny", "art:Farewell/*"]` in the scenario that shows it. So a new character or picture needs a scenario before the tests pass. The one thing the game never shows is listed in `NOT_IN_GAME` with the reason.
+
+What a run checks by itself: that each scene loads, the checkpoint pictures and the selfies, and errors in the log. Sprites, portraits and complete screens still need a look at `summary.png`.
 
 Don't run a Nano Banana job (`tools/nano_banana/nb`) at the same time: it takes the focus, the game pauses, and the shots show the pause menu.
 

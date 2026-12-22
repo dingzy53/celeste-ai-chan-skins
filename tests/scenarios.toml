@@ -12,14 +12,20 @@
 #               press ACTION[+ACTION] [HOLD_SECONDS]   ACTION = a binding name from your Controls
 #                                                      (Jump, Dash, Talk, Confirm, Cancel, Grab, Left,
 #                                                      Right, Up, Down, Pause) or key:<XNA key name>
-#               shot NAME                              screenshot of the game window
+#               shot NAME [PICTURE]                    screenshot of the game window; with a picture of the story
+#                                                      mod (Checkpoints/2_3, Portraits/selfie), check it is there
+#               seek NAME PICTURE SECONDS [KEYS]       press KEYS (Confirm, or Talk,Confirm …) until the picture
+#                                                      comes up, then take the shot
+#               checkpoints P1 P2 …                    leave the level for its chapter panel and page through the
+#                                                      checkpoint pictures, one checked shot each
+#               breathe SECONDS                        dialogue up to the breathing game of Chapter 4, and the game
 #               down ACTION[+ACTION] · up ACTION[+ACTION]   hold keys across steps / release them
 #               record NAME SECONDS                    screen video of the window (NAME.mp4), in the background
 #                                                      while the next steps run; start it ~1 s early
 #               tp LEVEL [x y] · respawn · console COMMAND …
 #
-# Steps marked "unverified" have not been run against the game yet; fix their timing on the first run
-# and then save goldens with --update-golden.
+# covers = ["sprite:GPTChan/granny", …] says what the scenario shows (coverage check, docs/TESTING.md);
+# player_skin = "NAME" starts the game once more with that skin.
 
 [setup]
 player_skin = "DeepSeekChanMaid"
@@ -31,6 +37,7 @@ boot_wait = 6                     # seconds after DebugRC answers before the fir
 [[scenario]]
 name = "player_hair"
 what = "Player skin and hair colour by dash count: navy = 1 dash, pale = 0 after an up-dash"
+covers = ["skin:DeepSeekChanMaid"]
 area = "Celeste/1-ForsakenCity"
 level = "1"
 steps = ["wait 2", "shot idle", "press Up+Dash 0.1", "wait 0.05", "shot dashing", "wait 0.5", "shot no_dash"]
@@ -38,6 +45,7 @@ steps = ["wait 2", "shot idle", "press Up+Dash 0.1", "wait 0.05", "shot dashing"
 [[scenario]]
 name = "no_backpack"
 what = "No-backpack variant (DeepSeekChanMaid_NB), picked automatically in the prologue"
+covers = ["skin:DeepSeekChanMaid_NB"]
 area = "Celeste/0-Intro"
 level = "0"
 steps = ["wait 2.5", "shot idle"]
@@ -54,6 +62,7 @@ steps = ["wait 2", "shot room", "press Talk 0.25", "wait 3.5", "shot dialogue"]
 [[scenario]]
 name = "ch2_campfire"
 what = "Claude-chan sprite, portraits, the name Claude, themed dialogue boxes (navy / brown plaid)"
+covers = ["skin:ClaudeChanTheo", "sprite:ClaudeChan/theo", "portrait:ClaudeChan/portrait_theo", "portrait:DeepSeekChan/portrait_madeline", "names"]
 area = "Celeste/2-OldSite"
 level = "end_2"
 x = 120
@@ -62,36 +71,47 @@ steps = ["wait 1.5", "shot sprite", "press Right 0.3", "wait 0.5", "press Talk 0
          "press Confirm", "wait 1.5", "shot dialogue_2"]
 
 [[scenario]]
-name = "ch2_payphone"
-what = "Phone portraits (madelineph) at the payphone"
-area = "Celeste/2-OldSite"
-level = "end_6"
-steps = ["wait 2", "shot room"]   # unverified: the call may need walking into the trigger
-
-[[scenario]]
 name = "ch3_vents"
-what = "Claude-chan at the vents (walk, pull, fall)"
+what = "Claude-chan leaves through the vents (theo_03_vents)"
 area = "Celeste/3-CelestialResort"
 level = "09-d"
-steps = ["wait 2", "shot room"]   # unverified
+x = 288
+y = 64
+steps = ["wait 1", "shot vents_1", "wait 1.5", "shot vents_2"]
 
 [[scenario]]
-name = "ch4_gondola"
-what = "Gondola and selfie; Claude-chan stands far down in the room (y about 690)"
-area = "Celeste/4-GoldenRidge"
-level = "d-10"
-steps = ["wait 2", "shot room"]   # unverified: add x/y once the spot is known
+name = "ch3_escaping"
+what = "Claude-chan climbs out of the vent and talks (theo_03_escaping)"
+area = "Celeste/3-CelestialResort"
+level = "11-b"
+x = 272
+y = 48
+steps = ["wait 2", "shot room_1", "wait 2", "shot room_2", "press Confirm", "wait 2", "shot room_3"]
 
 [[scenario]]
 name = "ch5_mirror"
-what = "Mirror portraits (madelinemirror, theomirror)"
+what = "Claude-chan in the mirror: her mirror portraits (theomirror)"
+covers = ["portrait:ClaudeChan/portrait_theo_mirror"]
 area = "Celeste/5-MirrorTemple"
-level = "a-00b"
-steps = ["wait 2", "shot room"]   # unverified
+level = "b-00"
+steps = ["wait 1.5", "press Right 1.0", "wait 2.5", "shot talk_1", "press Confirm", "wait 1.8", "shot talk_2",
+         "press Confirm", "wait 1.8", "shot talk_3", "press Confirm", "wait 1.8", "shot talk_4"]
+
+[[scenario]]
+name = "ch5_reflection"
+what = "DeepSeek-chan in front of the mirror: her mirror portraits (madelinemirror)"
+covers = ["portrait:DeepSeekChan/portrait_madeline_mirror"]
+area = "Celeste/5-MirrorTemple"
+level = "d-00"
+x = 48
+y = 488
+steps = ["wait 1", "press Right 0.8", "wait 3", "shot talk_1", "wait 2", "press Confirm", "wait 1.8", "shot talk_2",
+         "press Confirm", "wait 1.8", "shot talk_3", "press Confirm", "wait 1.8", "shot talk_4"]
 
 [[scenario]]
 name = "ch5_crystal"
 what = "Chapter 5 crystal: Claude-chan inside it on the pedestal (starts the found-Theo scene)"
+covers = ["sprite:ClaudeChan/theo_crystal"]
 area = "Celeste/5-MirrorTemple"
 level = "e-00"
 x = 264
@@ -103,18 +123,19 @@ name = "ch5_mini_textbox"
 what = "Claude-chan's mini textbox (theo_mini) on the line at room start (ch5_theo_saving_a)"
 area = "Celeste/5-MirrorTemple"
 level = "e-01"
-steps = ["wait 2", "shot room"]   # unverified
+steps = ["wait 2", "shot room"]
 
 [[scenario]]
 name = "ch5_carry"
 what = "DeepSeek-chan carrying Claude-chan (walk_carry_theo) at the end of the chapter"
 area = "Celeste/5-MirrorTemple"
 level = "e-11"
-steps = ["wait 2", "shot room"]   # unverified: exact trigger not confirmed
+steps = ["wait 2", "shot room"]   # exact trigger not confirmed
 
 [[scenario]]
 name = "boss_proxy"
 what = "Ch.6 boss fight: Badeline's boss sprite drawn as Proxy-chan (orange tentacle hair, blue tips)"
+covers = ["sprite:DeepSeekChan/badeline_boss"]
 area = "Celeste/6-Reflection"
 level = "boss-01"
 steps = ["wait 2", "shot boss", "wait 1.5", "shot boss2"]   # checked 2026-12-09
@@ -122,6 +143,7 @@ steps = ["wait 2", "shot boss", "wait 1.5", "shot boss2"]   # checked 2026-12-09
 [[scenario]]
 name = "ghost_playback"
 what = "Farewell's wavedash tutorial (billboards in f-00) plays the replay ghost: DeepSeek-chan in white"
+covers = ["skin:DeepSeekChanGhost"]
 area = "Celeste/LostLevels"
 level = "f-00"
 x = 288
@@ -130,7 +152,9 @@ steps = ["wait 2", "shot ghost", "wait 2", "shot ghost2", "wait 2", "shot ghost3
 
 [[scenario]]
 name = "otherself"
-what = "Proxy-chan's player sprite (player_badeline) and hair; run with --player-skin ProxyChanOtherself"
+what = "Proxy-chan's player sprite (player_badeline) and hair"
+player_skin = "ProxyChanOtherself"   # one more start of the game: a player skin is chosen before it
+covers = ["skin:ProxyChanOtherself"]
 area = "Celeste/1-ForsakenCity"
 level = "1"
 steps = ["wait 2", "shot idle", "press Jump 0.2", "wait 0.1", "shot jump", "wait 1", "press Right 0.2", "shot run"]   # jump in place first: running 0.4 s right drops onto the spikes (the old jump shot was the death wipe)
@@ -138,9 +162,10 @@ steps = ["wait 2", "shot idle", "press Jump 0.2", "wait 0.1", "shot jump", "wait
 [[scenario]]
 name = "proxy_oldsite"
 what = "Ch.2 room 3: Badeline's first appearance, drawn as Proxy-chan (orange hair, black dress, blue tail)"
+covers = ["sprite:DeepSeekChan/badeline", "portrait:DeepSeekChan/portrait_badeline"]
 area = "Celeste/2-OldSite"
 level = "3"
-steps = ["wait 3", "shot proxy", "wait 2", "shot proxy2"]   # unverified
+steps = ["wait 3", "shot proxy", "wait 2", "shot proxy2"]
 
 # ---- README media (docs/readme/): videos become GIFs with tools/make_readme_media.py
 
@@ -180,6 +205,15 @@ steps = ["wait 2", "record proxy 9", "wait 3", "shot proxy", "wait 2", "shot pro
 [[scenario]]
 name = "dream_dash"
 what = "Dash through a dream block (Chapter 2 B-side): the shapes she turns into are complete, no empty frame"
+area = "Celeste/2-OldSite"
+side = "B"
+level = "02b"
+steps = ["wait 1.5", "record dream 5", "wait 1.2", "press Jump 0.2", "press Right+Dash 0.15", "wait 0.8", "shot after"]
+
+[[scenario]]
+name = "proxy_dream_dash"
+what = "Proxy-chan through the same dream block"
+player_skin = "ProxyChanOtherself"
 area = "Celeste/2-OldSite"
 side = "B"
 level = "02b"

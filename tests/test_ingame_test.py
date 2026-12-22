@@ -1,13 +1,13 @@
 """The parts of ingame_test.py that do not need the game: validation, settings edits, backup/restore, compare.
 All file work happens in a temporary Saves folder, never the real one."""
-import os, sys, json, shutil, tempfile, unittest
+import glob, os, sys, json, shutil, tempfile, unittest
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 import ingame_test as T  # noqa: E402
 
-BINDINGS = {'Talk': ['Q'], 'Dash': ['K'], 'Up': ['W'], 'Confirm': ['J']}
+BINDINGS = {'Talk': ['Q'], 'Dash': ['K'], 'Up': ['W'], 'Confirm': ['J'], 'MenuDown': ['S']}
 HAVE_MAPS = os.path.isdir(os.path.join(T.RES, 'Content', 'Maps'))
 
 
@@ -39,12 +39,20 @@ class Validate(unittest.TestCase):
         self.assertIn('save slot 1', errs[0])
 
     def test_all_scenario_files_are_valid(self):
-        for f in ('scenarios.toml', 'scenarios_cast.toml', 'scenarios_story.toml'):
-            _, scen = T.load_scenarios(os.path.join(HERE, f))
+        files = sorted(glob.glob(os.path.join(HERE, 'scenarios*.toml')))
+        self.assertGreaterEqual(len(files), 4)
+        for f in files:
+            _, scen = T.load_scenarios(f)
             self.assertTrue(scen, f)
             for sc in scen:
                 self.assertEqual([e for e in T.validate(sc, BINDINGS) if 'not in' not in e and 'not bound' not in e
                                   and 'binding' not in e], [], f'{f} {sc["name"]}')
+
+    def test_checkpoints_belong_to_the_side(self):
+        s = {'name': 'x', 'area': 'Celeste/2-OldSite', 'side': 'B', 'steps': ['checkpoints 2H 2_3']}
+        errs = T.validate(s, BINDINGS)
+        self.assertEqual(len(errs), 1, errs)
+        self.assertIn('2_3', errs[0])
 
     def test_unknown_area(self):
         self.assertTrue(T.validate({'name': 'x', 'area': 'Celeste/2-Oldsite', 'steps': []}, BINDINGS))
@@ -55,6 +63,31 @@ class Validate(unittest.TestCase):
         self.assertTrue(any('end_99' in e for e in errs), errs)
         self.assertEqual(T.validate({'name': 'x', 'area': 'Celeste/2-OldSite', 'level': 'end_2', 'steps': []},
                                     BINDINGS), [])
+
+
+class Coverage(unittest.TestCase):
+    """A full run shows everything the mods ship; a new picture or skin without a scenario fails here."""
+    def test_everything_shipped_has_a_scenario(self):
+        setup, scen = T.load_all()
+        gaps, stale = T.coverage(scen)
+        self.assertEqual(gaps, [], 'add a scenario (or a covers entry) for these')
+        self.assertEqual(stale, [])
+        names = [s['name'] for s in scen]
+        self.assertEqual(len(names), len(set(names)), 'scenario names must be unique across the files')
+        general = {x[5:] for x in T.shipped() if x.startswith('skin:')} - {
+            'DeepSeekChanMaid', 'DeepSeekChanMaid_NB', 'ProxyChanOtherself', 'DeepSeekChanGhost'}
+        self.assertEqual(general - set(setup['general_skins']), set(), 'general skins that a full run leaves off')
+
+    def test_gap_is_noticed(self):
+        _, scen = T.load_all()
+        less = [s for s in scen if s['name'] not in ('cp_2A', 'selfie_oldsite', 'granny_intro')]
+        gaps, _ = T.coverage(less)
+        for x in ('art:Checkpoints/2_3', 'art:Portraits/selfieFilter', 'sprite:GPTChan/granny'):
+            self.assertIn(x, gaps)
+
+    def test_checkpoints_need_their_own_step(self):
+        _, stale = T.coverage([{'name': 'x', 'covers': ['art:Checkpoints/*']}])
+        self.assertEqual(stale, ['x: art:Checkpoints/*'])
 
 
 class RoomMatch(unittest.TestCase):
@@ -117,6 +150,24 @@ class SavesSafety(unittest.TestCase):
         T.restore(self.run_dir)
         self.assertFalse(os.path.exists(os.path.join(self.saves, 'modsettings-SkinModHelperPlus.celeste')))
         self.assertIn('DebugModeInEverest: false', self.r('modsettings-Everest.celeste'))
+
+    def test_isolated_folder_has_no_slots(self):
+        d = T.isolated_saves(self.run_dir)
+        self.assertEqual(sorted(os.listdir(d)), ['modsettings-Everest.celeste', 'modsettings-SkinModHelperPlus.celeste',
+                                                 'settings.celeste'])
+        T.apply_settings({'player_skin': 'DeepSeekChanMaid'}, d)
+        self.assertIn('DebugModeInEverest: false', self.r('modsettings-Everest.celeste'))   # the real one is untouched
+        self.assertFalse(T.is_isolated(os.getpid(), self.run_dir))
+
+    def test_debug_save(self):
+        import xml.etree.ElementTree as ET
+        T.write_debug_save(self.saves, {'completed': ['Celeste/4-GoldenRidge'], 'collected': ['Celeste/1-ForsakenCity 3:9']})
+        root = ET.parse(os.path.join(self.saves, 'debug.celeste')).getroot()
+        areas = root.findall('Areas/AreaStats')
+        self.assertEqual([a.get('ID') for a in areas], [str(i) for i in range(10)])
+        self.assertEqual([len(a.findall('Modes/AreaModeStats')) for a in areas], [3] * 10)
+        self.assertEqual([e.get('Key') for e in areas[1].iter('EntityID')], ['3:9'])
+        self.assertEqual([a.get('ID') for a in areas if a.find('Modes/AreaModeStats').get('Completed') == 'true'], ['4'])
 
     def test_backup_covers_slots(self):
         hashes = T.backup(self.run_dir)

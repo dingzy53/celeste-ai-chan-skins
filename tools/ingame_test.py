@@ -4,6 +4,8 @@ usage:
   ingame_test.py --list                         list scenarios (tests/scenarios.toml)
   ingame_test.py --dry-run [NAME ...]           check scenarios, rooms and key bindings; touches nothing
   ingame_test.py [NAME ...] | --all             run them (the game must be closed)
+  ingame_test.py --full [--install zip]         run every scenario of every tests/scenarios*.toml (about 30 min);
+                                                refuses to start when something the mods ship has no scenario
       --install zip|sync|none                   install the build first (default none: test what is installed)
       --update-golden                           accept this run's screenshots as the new references
       --keep-open                               leave the game running; restore later with --restore
@@ -16,17 +18,19 @@ usage:
   ingame_test.py --restore build/test/<run>     put settings back after --keep-open or a crash
 
 What a run does (docs/TESTING.md has the manual version):
-  1. backs up the settings it changes and every save slot file into build/test/<run>/backup/
-  2. turns on Everest debug mode (DebugRC) and selects the skins named in [setup]
+  1. makes a Saves folder of the run's own, build/test/<run>/save/Saves (Everest's EVEREST_SAVEPATH), with a copy
+     of your settings and no save slots: your saves are never loaded or written. It backs them up all the same
+  2. in that copy, turns on Everest debug mode (DebugRC) and selects the skins named in [setup]
   3. starts Celeste, waits for DebugRC, then for each scenario: loads the room with the console
-     `load` command (a debug save: save slots are not used), optionally moves the player with /tp,
+     `load` command (a debug save), optionally moves the player with /tp,
      presses keys from your own bindings (settings.celeste), and screenshots the game window
-  4. compares each screenshot with tests/golden/<scenario>/<shot>.png when one exists
-  5. quits the game, restores the settings, checks that no save slot changed (restores it if one did),
-     scans log.txt for errors, and writes build/test/<run>/report.md and summary.png
+  4. looks for the expected picture on the shots that name one (tools/find_art.py), and compares each
+     screenshot with tests/golden/<scenario>/<shot>.png when one exists
+  5. quits the game, checks that no real save slot changed, scans log.txt for errors, and writes
+     build/test/<run>/report.md and summary.png. Exit code 1 when a scenario has a problem
 Needs: Accessibility + Screen Recording permission for the terminal (key events, window capture).
 """
-import os, sys, re, time, json, shutil, hashlib, subprocess, tomllib, urllib.request, urllib.parse
+import os, sys, re, glob, time, json, fnmatch, shutil, hashlib, subprocess, tempfile, tomllib, urllib.request, urllib.parse
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -86,6 +90,67 @@ def load_scenarios(path=None):
     return data.get('setup', {}), data.get('scenario', [])
 
 
+def load_all():
+    """Every tests/scenarios*.toml as one list, with the skins and the save contents they ask for put together."""
+    setup, scenarios = {}, []
+    for p in sorted(glob.glob(os.path.join(ROOT, 'tests', 'scenarios*.toml'))):
+        s, sc = load_scenarios(p)
+        for k, v in s.items():
+            if isinstance(v, list):
+                setup[k] = setup.get(k, []) + [x for x in v if x not in setup.get(k, [])]
+            elif setup.setdefault(k, v) != v:
+                raise ValueError(f'{os.path.basename(p)}: [setup] {k} differs from the other scenario files')
+        scenarios += sc
+    return setup, scenarios
+
+
+# what no scenario can show, and why
+NOT_IN_GAME = {'sprite:RiceBowl/goldberrySeed': 'no map of the game has a golden strawberry with seeds'}
+
+
+def shipped():
+    """Everything the mods bring that a player can see, as ids: skin:NAME, sprite:FOLDER/ID, portrait:FOLDER/ID,
+    art:PATH (each picture of the story mod) and names (ClaudeChanNames)."""
+    import xml.etree.ElementTree as ET
+    out = {'names'}
+    out |= {f'skin:{d["SkinName"]}' for d in read_yaml(os.path.join(MOD, 'SkinModHelperConfig.yaml'))}
+    for p in glob.glob(os.path.join(MOD, 'Graphics', '*', 'xml', '*.xml')):
+        kind = {'Sprites.xml': 'sprite', 'Portraits.xml': 'portrait'}[os.path.basename(p)]
+        folder = p.split(os.sep)[-3]
+        out |= {f'{kind}:{folder}/{el.tag}' for el in ET.parse(p).getroot() if isinstance(el.tag, str)}
+    base = os.path.join(MOD_STORY, 'Graphics', 'Atlases')
+    out |= {'art:' + os.path.relpath(p, base)[:-4].replace(os.sep, '/')
+            for p in glob.glob(os.path.join(base, '**', '*.png'), recursive=True)}
+    return out
+
+
+def expected_art(sc):
+    """The pictures a scenario checks by itself (find_art.py): 'Checkpoints/2_3', 'Portraits/selfie', …"""
+    out = []
+    for st in sc.get('steps', []):
+        verb, *args = st.split()
+        if verb == 'checkpoints':
+            out += ['Checkpoints/' + a for a in args]
+        elif verb in ('shot', 'seek') and len(args) > 1:
+            out.append(args[1])
+    return out
+
+
+def coverage(scenarios):
+    """(shipped things no scenario shows, `covers` entries that match nothing). Checkpoints and selfies only
+    count when a step names the very picture; the rest is claimed by a scenario's covers = ["sprite:…", "art:Farewell/*"]."""
+    have = shipped()
+    seen, stale = set(), []
+    for sc in scenarios:
+        seen |= {'art:' + a for a in expected_art(sc)}
+        for pat in sc.get('covers', []):
+            hit = {h for h in have if fnmatch.fnmatchcase(h, pat)}
+            if not hit or any(h.startswith(('art:Checkpoints/', 'art:Portraits/')) for h in hit):
+                stale.append(f'{sc["name"]}: {pat}')
+            seen |= hit
+    return sorted(have - seen - set(NOT_IN_GAME)), stale
+
+
 def read_bindings():
     """{action: [XNA key names]} from settings.celeste (Jump, Dash, Talk, Confirm, Left, …)."""
     p = os.path.join(SAVES, 'settings.celeste')
@@ -119,6 +184,15 @@ def key_codes(spec, bindings):
     return codes
 
 
+def check_art(arts):
+    import find_art
+    for x in arts:
+        if x.split('/')[0] not in find_art.KINDS:
+            raise ValueError(f'cannot look for {x}: only pictures of {", ".join(find_art.KINDS)}')
+        if os.path.isdir(find_art.VANILLA) and not os.path.exists(find_art.source(x)):
+            raise ValueError(f'no picture {x}')
+
+
 def validate(scen, bindings):
     """Problems with one scenario: unknown area, missing room, bad steps, unbound keys."""
     errs = []
@@ -148,8 +222,26 @@ def validate(scen, bindings):
                 if len(args) > 1:
                     float(args[1])
             elif verb == 'shot':
-                if len(args) != 1 or not re.fullmatch(r'[\w-]+', args[0]):
-                    raise ValueError('shot needs a name of letters, digits, _ or -')
+                if len(args) not in (1, 2) or not re.fullmatch(r'[\w-]+', args[0]):
+                    raise ValueError('shot needs a name of letters, digits, _ or - (then the picture to look for)')
+                check_art(args[1:])
+            elif verb == 'seek':
+                if len(args) not in (3, 4) or not re.fullmatch(r'[\w-]+', args[0]):
+                    raise ValueError('seek NAME PICTURE SECONDS [ACTION,ACTION…]')
+                check_art(args[1:2])
+                float(args[2])
+                for k in (args[3] if len(args) > 3 else 'Confirm').split(','):
+                    key_codes(k, bindings)
+            elif verb == 'breathe':
+                float(args[0])
+            elif verb == 'checkpoints':
+                if not args:
+                    raise ValueError('checkpoints PICTURE [PICTURE …]')
+                pre = str(AREA_ID.get(short, '')) + MAP_SUFFIX.get(side, '')
+                for x in args:
+                    if x.split('_')[0] != pre:
+                        raise ValueError(f'{x} is not a checkpoint of {short} side {side} ({pre}…)')
+                check_art(['Checkpoints/' + x for x in args])
             elif verb == 'record':
                 if len(args) != 2 or not re.fullmatch(r'[\w-]+', args[0]):
                     raise ValueError('record NAME SECONDS')
@@ -295,6 +387,96 @@ def screenshot(pid, path, crop=None):
         im.crop((round(x * W), round(y * H), round((x + w) * W), round((y + h) * H))).save(path)
 
 
+def grab(wid):
+    """The game window right now as an array of 800 px width, without the title bar (about 30 ms)."""
+    import numpy as np
+    import Quartz
+    im = Quartz.CGWindowListCreateImage(Quartz.CGRectNull, Quartz.kCGWindowListOptionIncludingWindow, wid,
+                                        Quartz.kCGWindowImageBoundsIgnoreFraming)
+    w, h, row = (f(im) for f in (Quartz.CGImageGetWidth, Quartz.CGImageGetHeight, Quartz.CGImageGetBytesPerRow))
+    raw = Quartz.CGDataProviderCopyData(Quartz.CGImageGetDataProvider(im))
+    a = np.frombuffer(raw, dtype=np.uint8).reshape(h, row // 4, 4)[h - round(w * 9 / 16):, :w, 2::-1]
+    n = w // 800 or 1     # brightest of each n x n block: a plain resize would lose the frame's thin lines
+    k = np.arange(800) * w // 800
+    out = a[k[:450]][:, k].copy()
+    for dy in range(n + 1):
+        for dx in range(n + 1):
+            np.maximum(out, a[np.minimum(k[:450] + dy, len(a) - 1)][:, np.minimum(k + dx, w - 1)], out=out)
+    return out.astype(np.int16)
+
+
+def feather_and_frame(a):
+    """(y of the feather, y of the frame's centre) in the breathing game of Chapter 4, None where not seen."""
+    import numpy as np
+    r, g, b = (a[:, 310:490, i] for i in range(3))
+    f = (r > 190) & (g > 90) & (g < 190) & (b < 110)
+    rows = f.sum(1)
+    feather = float((rows * np.arange(450)).sum() / rows.sum()) if rows.sum() > 150 else None
+    # the frame is two white corners: the top edge on the left, the bottom edge on the right,
+    # 122 px lower at first and closer together as the game goes on (they fade in and out: count pixels that are brighter than the rows 7 px above and below, not white ones)
+    m = a.min(2)
+    line = np.zeros_like(m)
+    line[7:-7] = np.minimum(m[7:-7] - m[:-14], m[7:-7] - m[14:])
+    line = line > 18
+    t = np.convolve(line[:, 322:388].sum(1), np.ones(5), 'same')
+    u = np.convolve(line[:, 412:478].sum(1), np.ones(5), 'same')
+    best = (0, None)
+    for h in range(40, 127, 2):
+        both = np.minimum(t[:450 - h], u[h:])
+        y = int(both.argmax())
+        best = max(best, (int(both[y]), y + h / 2), key=lambda p: p[0])
+    return feather, (best[1] if best[0] > 45 else None)
+
+
+def breathe(pid, codes, secs):
+    """Get through the dialogue before the breathing game of Chapter 4 (it is there once the feather lies at the
+    bottom of a dark screen), then play it: keep the feather inside the moving frame until the game ends.
+    Returns the share of the time the feather was inside, or None if the game never showed up."""
+    import math
+    import numpy as np
+    wid = window_id(pid)
+    t0 = last = time.time()
+    held, seen, inside, trail, frame, k = False, 0, 0, [], [], (0.0, 0.0)
+    w, ahead = 2 * math.pi / 8.7, 0.8   # the frame swings as a sine of 8.7 s; the feather needs 0.8 s to turn
+    try:
+        while time.time() - t0 < secs:
+            if front_pid() != pid:
+                raise RuntimeError('Celeste is not the frontmost app; key presses skipped')
+            now = time.time()
+            a = grab(wid)
+            f, c = feather_and_frame(a)
+            if not seen and (f is None or f < 360 or a.mean() > 40):
+                press(codes, 0.06)
+                time.sleep(0.4)
+                continue
+            if f is None:
+                if seen and now - last > 2.5:
+                    break
+                time.sleep(0.05)
+                continue
+            last = now
+            trail = [p for p in trail if now - p[0] < 0.35] + [(now, f)]
+            vf = (f - trail[0][1]) / max(now - trail[0][0], 1e-3)
+            if c is not None:
+                frame = [p for p in frame if now - p[0] < 1.5] + [(now, c)]
+            if len(frame) > 3:         # where the sine through the last sightings is now and will be in a moment
+                x = np.array([p[0] - now for p in frame])
+                k = np.linalg.lstsq(np.stack([np.cos(w * x), np.sin(w * x)], 1),
+                                    np.array([p[1] - 225 for p in frame]), rcond=None)[0]
+            goal = 225 + k[0] * math.cos(w * ahead) + k[1] * math.sin(w * ahead)
+            c = 225 + k[0]
+            seen += 1
+            inside += abs(f - c) < 40
+            up = f + vf * ahead > goal
+            if up != held:
+                key_event(codes, up)
+                held = up
+    finally:
+        if held:
+            key_event(codes, False)
+    return inside / seen if seen else None
+
+
 def quit_game(pid, port=None):
     """Close the game. First the console `exit` command (Engine.Exit on the game's own thread, a clean
     shutdown); a signal is only the fallback: on SIGTERM Celeste tears SDL down off the main thread,
@@ -352,9 +534,46 @@ def set_line(path, key, value):
     write(path, s)
 
 
-def apply_settings(setup):
-    set_line(os.path.join(SAVES, 'modsettings-Everest.celeste'), 'DebugModeInEverest', 'true')
-    smh = os.path.join(SAVES, 'modsettings-SkinModHelperPlus.celeste')
+def isolated_saves(run):
+    """A Saves folder of the run's own (Everest's EVEREST_SAVEPATH) with a copy of the settings and no save
+    slots: whatever a scenario does, the player's saves and settings are not there to be loaded or written."""
+    d = os.path.join(run, 'save', 'Saves')
+    os.makedirs(d)
+    for f in os.listdir(SAVES):
+        if f == 'settings.celeste' or re.fullmatch(r'modsettings-.*\.celeste', f):
+            shutil.copy2(os.path.join(SAVES, f), d)
+    return d
+
+
+def write_debug_save(saves, setup):
+    """The debug save of the run: [setup] completed = ["Celeste/4-GoldenRidge"] shows golden strawberries,
+    collected = ["Celeste/1-ForsakenCity 3:9"] (room:id of a strawberry) turns that one into its ghost."""
+    got = [c.rsplit(' ', 1) for c in setup.get('collected', [])]
+    out = ['<?xml version="1.0" encoding="utf-8"?>', '<SaveData>', '  <Version>1.4.0.0</Version>',
+           '  <Name>Madeline</Name>', '  <Assists><GameSpeed>10</GameSpeed></Assists>', '  <Areas>']
+    for short, i in AREA_ID.items():
+        if i > 9:
+            continue
+        sid = 'Celeste/' + short
+        keys = [k for a, k in got if a == sid]
+        done = str(sid in setup.get('completed', [])).lower()
+        out.append(f'    <AreaStats ID="{i}" Cassette="false" SID="{sid}"><Modes>')
+        out.append(f'      <AreaModeStats TotalStrawberries="{len(keys)}" Completed="{done}"><Strawberries>'
+                   + ''.join(f'<EntityID Key="{k}" />' for k in keys) + '</Strawberries></AreaModeStats>')
+        out.append('      <AreaModeStats /><AreaModeStats />\n    </Modes></AreaStats>')
+    write(os.path.join(saves, 'debug.celeste'), '\n'.join(out + ['  </Areas>', '</SaveData>', '']))
+
+
+def is_isolated(pid, run):
+    """True if the running game really got the run's own save folder."""
+    env = subprocess.run(['ps', 'eww', '-o', 'command=', '-p', str(pid)], capture_output=True, text=True).stdout
+    return f'EVEREST_SAVEPATH={os.path.join(run, "save")}' in env
+
+
+def apply_settings(setup, saves=None):
+    saves = saves or SAVES
+    set_line(os.path.join(saves, 'modsettings-Everest.celeste'), 'DebugModeInEverest', 'true')
+    smh = os.path.join(saves, 'modsettings-SkinModHelperPlus.celeste')
     if setup.get('player_skin'):
         set_line(smh, 'SelectedPlayerSkin', setup['player_skin'])
     # SMH+ "Otherself variant" (Badeline as the player) and "Silhouette variant" (replay ghost)
@@ -522,10 +741,42 @@ def in_room(ses, level, short):
     """DebugRC's /session is YAML (Area: Celeste/1-ForsakenCity, Side: A, Level: 1, ...): compare
     whole values. A substring test would let room "1" match any number in the text."""
     f = dict(re.findall(r'^(Area|Level):[ \t]*(.*?)[ \t]*$', ses, re.M))
-    return f.get('Level') == level and f.get('Area', '').split('/')[-1] == short
+    return (not level or f.get('Level') == level) and f.get('Area', '').split('/')[-1] == short
 
 
-def run_scenario(sc, pid, port, bindings, run, update_golden):
+def seek(pid, keys, art, secs, path):
+    """Press the KEYS one after the other, again and again (dialogue goes on, menus are answered), until the
+    picture ART is on the screen, and save the screenshot to PATH. A key pressed while the picture was still
+    sliding in closes it again: then the frame it was seen in is the screenshot. False if it did not come up
+    within SECS seconds (the screenshot shows where it stopped)."""
+    import find_art
+    from PIL import Image
+    wid = window_id(pid)
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        for codes in keys:
+            frame = Image.fromarray(grab(wid).astype('uint8'))
+            if find_art.check(frame, art)[1] is None:
+                time.sleep(1.0)        # let it finish moving
+                screenshot(pid, path)
+                if find_art.check(path, art)[1]:
+                    frame.save(path)
+                return True
+            press(codes, 0.06)
+        time.sleep(0.15)
+    screenshot(pid, path)
+    return False
+
+
+def open_checkpoints(bindings):
+    """From a level of the debug save to the checkpoint pictures of its chapter: pause, "return to map" (the
+    last item, one up from the first), yes, then Confirm on the chapter panel. All sides are open in there."""
+    for name, wait in (('Pause', 0.8), ('MenuUp', 0.4), ('Confirm', 0.8), ('Confirm', 5.0), ('Confirm', 1.5)):
+        press(key_codes(name, bindings), 0.08)
+        time.sleep(wait)
+
+
+def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
     name = sc['name']
     res = {'name': name, 'what': sc.get('what', ''), 'shots': [], 'problems': []}
     short = sc['area'].split('/', 1)[-1]
@@ -554,6 +805,31 @@ def run_scenario(sc, pid, port, bindings, run, update_golden):
     os.makedirs(d, exist_ok=True)
     recs = []
     held = []
+
+    def shot(label, art=None, taken=False):
+        p = os.path.join(d, label + '.png')
+        if not taken:
+            screenshot(pid, p, sc.get('crop'))
+        g = os.path.join(GOLDEN, name, label + '.png')
+        status = 'new'
+        if update_golden:
+            os.makedirs(os.path.dirname(g), exist_ok=True)
+            shutil.copy2(p, g)
+            status = 'golden updated'
+        elif os.path.exists(g):
+            ratio, ok = compare(p, g, os.path.join(d, label + '.diff.png'), sc.get('tolerance', 0.03))
+            status = f'{"match" if ok else "DIFFERS"} {ratio:.1%}'
+            if not ok:
+                res['problems'].append(f'{label} differs from golden by {ratio:.1%} (see {label}.diff.png)')
+        if art:
+            import find_art
+            status, problem = find_art.check(p, art)
+            if problem:
+                res['problems'].append(f'{label}: {problem}')
+                status = 'WRONG ' + status
+        res['shots'].append((label, p, status))
+        log(f'[{name}] shot {label}: {status}')
+
     for st in sc.get('steps', []):
         verb, *args = st.split()
         if verb == 'wait':
@@ -580,22 +856,28 @@ def run_scenario(sc, pid, port, bindings, run, update_golden):
             if len(args) == 3:
                 q.update(x=args[1], y=args[2])
             rc(port, 'tp', **q)
+        elif verb == 'breathe':
+            part = breathe(pid, key_codes('Confirm', bindings), float(args[0]))
+            log(f'[{name}] breathing game: feather in the frame {part or 0:.0%} of the time')
+            if part is None:
+                res['problems'].append('the breathing game did not show up')
+        elif verb == 'seek':
+            keys = [key_codes(k, bindings) for k in (args[3] if len(args) > 3 else 'Confirm').split(',')]
+            if not seek(pid, keys, args[1], float(args[2]), os.path.join(d, args[0] + '.png')):
+                res['problems'].append(f'{args[1]} did not come up within {args[2]} s')
+            shot(args[0], args[1], taken=True)
+        elif verb == 'checkpoints':
+            if not own:   # leaving the level is only safe where there is no save slot to load
+                res['problems'].append('checkpoints skipped: only in a game this tool started itself')
+                continue
+            open_checkpoints(bindings)
+            for i, art in enumerate(args):
+                if i:
+                    press(key_codes('MenuRight', bindings), 0.08)
+                    time.sleep(0.9)
+                shot(art, 'Checkpoints/' + art)
         elif verb == 'shot':
-            p = os.path.join(d, args[0] + '.png')
-            screenshot(pid, p, sc.get('crop'))
-            g = os.path.join(GOLDEN, name, args[0] + '.png')
-            status = 'new'
-            if update_golden:
-                os.makedirs(os.path.dirname(g), exist_ok=True)
-                shutil.copy2(p, g)
-                status = 'golden updated'
-            elif os.path.exists(g):
-                ratio, ok = compare(p, g, os.path.join(d, args[0] + '.diff.png'), sc.get('tolerance', 0.03))
-                status = f'{"match" if ok else "DIFFERS"} {ratio:.1%}'
-                if not ok:
-                    res['problems'].append(f'{args[0]} differs from golden by {ratio:.1%} (see {args[0]}.diff.png)')
-            res['shots'].append((args[0], p, status))
-            log(f'[{name}] shot {args[0]}: {status}')
+            shot(*args)
     if held:
         key_event(held, False)
     for rec, proc in recs:
@@ -623,6 +905,49 @@ def write_report(run, rows, notes, errors):
     return p
 
 
+def play(chosen, setup, run, saves, bindings, flags):
+    """Start the game with these settings, run the scenarios, close it again. Returns the report rows."""
+    rows, pid, port = [], None, None
+    own = saves is not None
+    try:
+        apply_settings(setup, saves)
+        port = debug_port()
+        if not own:   # e.g. Steam offline: the user starts it and presses "Play anyway"
+            log('start Celeste yourself now (Steam); waiting up to 10 min for DebugRC')
+            wait = 600
+        else:
+            # With steam_appid.txt, SteamAPI_Init() needs the Steam client running (offline is fine);
+            # without it Celeste prints "SteamAPI_IsSteamRunning() did not locate a running instance"
+            # and exits about a second after the splash, which then crashes too (macOS crash dialog).
+            if subprocess.run(['pgrep', '-f', 'Steam.AppBundle/Steam/Contents/MacOS/steam_osx'],
+                              capture_output=True).returncode:
+                raise RuntimeError('the Steam client is not running: start Steam (offline is fine), then run again')
+            log(f'starting Celeste ({APP})')
+            # steam_appid.txt makes Steamworks skip the relaunch through Steam, so no "Play anyway"
+            # dialog when Steam is offline; removed again in the finally block
+            with open(APPID, 'w') as f:
+                f.write('504230\n')
+            subprocess.run(['open', '--env', f'EVEREST_SAVEPATH={os.path.join(run, "save")}', APP], check=True)
+            wait = 180
+        if not wait_rc(port, wait):
+            raise RuntimeError(f'DebugRC did not answer on port {port} within {wait} s')
+        pid = game_pid()
+        if own and not is_isolated(pid, run):
+            raise RuntimeError('the game does not use the run\'s own save folder: stopped before any key press')
+        time.sleep(setup.get('boot_wait', 5))
+        for sc in chosen:
+            try:
+                rows.append(run_scenario(sc, pid, port, bindings, run, '--update-golden' in flags, own))
+            except Exception as e:  # noqa: BLE001 - keep going, report it
+                rows.append({'name': sc['name'], 'what': sc.get('what', ''), 'shots': [], 'problems': [f'crashed: {e}']})
+    finally:
+        if '--keep-open' not in flags or not pid:
+            quit_game(pid or game_pid(), port)
+        if os.path.exists(APPID):
+            os.remove(APPID)
+    return rows
+
+
 def main():
     a = sys.argv[1:]
     if {'-h', '--help'} & set(a):   # never fall through to a run: that changes settings and starts the game
@@ -630,7 +955,7 @@ def main():
         return
     unknown = [x for x in a if x.startswith('-') and x not in (
         '--list', '--dry-run', '--all', '--install', '--update-golden', '--keep-open', '--player-skin',
-        '--silhouette-skin', '--no-launch', '--restore', '--general-skins', '--scenarios')]
+        '--silhouette-skin', '--no-launch', '--restore', '--general-skins', '--scenarios', '--full')]
     if unknown:
         sys.exit(f'unknown option {unknown[0]} (see --help)')
 
@@ -653,7 +978,10 @@ def main():
     scen_file = opt('--scenarios')
     flags = {f for f in a if f.startswith('--')}
     names = [x for x in a if not x.startswith('--')]
-    setup, scenarios = load_scenarios(scen_file)
+    full = '--full' in flags
+    if full and (names or scen_file or skin):
+        sys.exit('--full runs everything with the skins of the scenario files: leave out names and other options')
+    setup, scenarios = load_all() if full else load_scenarios(scen_file)
     if gen is not None:
         setup['general_skins'] = [g for g in gen.split(',') if g]
     if skin:
@@ -681,12 +1009,27 @@ def main():
         print(f'WARN: {len(have)} copies of {ev["Name"]} in Mods: {have} — Everest loads only one')
     if inst == 'none' and have and all(v != ev['Version'] for _, v in have):
         print(f'WARN: Mods has {have}, the repo is {ev["Version"]}: use --install zip or --install sync')
+    gaps = []
+    if full:
+        gaps, stale = coverage(scenarios)
+        for g in gaps:
+            print(f'not covered by any scenario: {g}')
+        for g in stale:
+            print(f'covers matches nothing (or a checkpoint/selfie, which needs a step of its own): {g}')
+        gaps += stale
+        print(f'coverage: {len(shipped()) - len(gaps)} of {len(shipped())} shipped things have a scenario'
+              if gaps else f'coverage: all {len(shipped())} shipped things (not reachable in the game: '
+              + '; '.join(f'{k}, {v}' for k, v in NOT_IN_GAME.items()) + ')')
     if '--dry-run' in flags:
         print(f'{len(chosen)} scenarios, {len(bad)} with problems; bindings: '
               + ', '.join(f'{k}={v[0]}' for k, v in bindings.items() if k in ('Jump', 'Dash', 'Talk', 'Confirm', 'Up')))
-        return 1 if bad else 0
-    if bad:
+        return 1 if bad or gaps else 0
+    if bad or gaps:
         return 1
+    # a player skin is chosen before the game starts: one start per skin
+    skins = list(dict.fromkeys((None if skin else sc.get('player_skin')) for sc in chosen))
+    if len(skins) > 1 and '--keep-open' in flags:
+        sys.exit('--keep-open works with one player skin at a time')
     if game_pid():
         sys.exit('Celeste is running: quit it first (settings are only safe to change while it is closed)')
     run = os.path.join(ROOT, 'build', 'test', datetime.now().strftime('%Y%m%d-%H%M%S'))
@@ -694,47 +1037,23 @@ def main():
     if install(inst):
         write(os.path.join(run, 'dev_was_on'), 'tools/dev_sync.sh off was run for --install zip\n')
     backup(run)
-    rows, notes, pid, port = [], [], None, None
+    own = '--no-launch' not in flags   # a game the user starts has the real save folder
+    saves = isolated_saves(run) if own else None
+    if own:
+        write_debug_save(saves, setup)
+    rows, notes, errors = [], [], []
     try:
-        apply_settings(setup)
-        port = debug_port()
-        if '--no-launch' in flags:   # e.g. Steam offline: the user starts it and presses "Play anyway"
-            log('start Celeste yourself now (Steam); waiting up to 10 min for DebugRC')
-            wait = 600
-        else:
-            # With steam_appid.txt, SteamAPI_Init() needs the Steam client running (offline is fine);
-            # without it Celeste prints "SteamAPI_IsSteamRunning() did not locate a running instance"
-            # and exits about a second after the splash, which then crashes too (macOS crash dialog).
-            if subprocess.run(['pgrep', '-f', 'Steam.AppBundle/Steam/Contents/MacOS/steam_osx'],
-                              capture_output=True).returncode:
-                raise RuntimeError('the Steam client is not running: start Steam (offline is fine), then run again')
-            log(f'starting Celeste ({APP})')
-            # steam_appid.txt makes Steamworks skip the relaunch through Steam, so no "Play anyway"
-            # dialog when Steam is offline; removed again in the finally block
-            with open(APPID, 'w') as f:
-                f.write('504230\n')
-            subprocess.run(['open', APP], check=True)
-            wait = 180
-        if not wait_rc(port, wait):
-            raise RuntimeError(f'DebugRC did not answer on port {port} within {wait} s')
-        pid = game_pid()
-        time.sleep(setup.get('boot_wait', 5))
-        for sc in chosen:
-            try:
-                rows.append(run_scenario(sc, pid, port, bindings, run, '--update-golden' in flags))
-            except Exception as e:  # noqa: BLE001 - keep going, report it
-                rows.append({'name': sc['name'], 'what': sc.get('what', ''), 'shots': [], 'problems': [f'crashed: {e}']})
+        for k in skins:
+            part = [sc for sc in chosen if (None if skin else sc.get('player_skin')) == k]
+            rows += play(part, dict(setup, player_skin=k) if k else setup, run, saves, bindings, flags)
+            errors += log_errors()
+            if os.path.exists(os.path.join(RES, 'log.txt')):
+                shutil.copy2(os.path.join(RES, 'log.txt'), os.path.join(run, f'log{"-" + k if k else ""}.txt'))
     finally:
-        if '--keep-open' in flags and pid:
+        if '--keep-open' in flags and game_pid():
             print(f'game left open; afterwards run: tools/ingame_test.py --restore {os.path.relpath(run, ROOT)}')
         else:
-            quit_game(pid or game_pid(), port)
             notes += restore(run)
-        if os.path.exists(APPID):
-            os.remove(APPID)
-    errors = log_errors()
-    if os.path.exists(os.path.join(RES, 'log.txt')):
-        shutil.copy2(os.path.join(RES, 'log.txt'), run)
     summary_sheet(run, rows)
     rep = write_report(run, rows, notes, errors)
     failed = [r['name'] for r in rows if r['problems']]

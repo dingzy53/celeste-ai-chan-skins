@@ -250,9 +250,9 @@ hair colours and lengths live in `mod/Graphics/Atlases/Gameplay/DeepSeekChan/*/s
 
 | Layer | Command | Time | What it checks |
 |---|---|---|---|
-| Offline checks | `tools/test_offline.sh` | ~25 s | paths, frames, canvas sizes, animation ids, hair metadata, dialog keys, Everest packaging (everest.yaml versions and dependencies, no stray files), the release zips; unit tests; a dry run of the in-game scenarios |
+| Offline checks | `tools/test_offline.sh` | ~40 s | paths, frames, canvas sizes, animation ids, hair metadata, dialog keys, Everest packaging (everest.yaml versions and dependencies, no stray files), the release zips; unit tests; a dry run of the in-game scenarios, and that everything the mods ship has one |
 | Offline renders | `tools/render_anims.py` | ~1 min | every animation and portrait next to vanilla, in `build/render/` |
-| In game | `tools/ingame_test.py` | a few min per file | scripted scenarios (`tests/scenarios.toml`, `scenarios_cast.toml`, `scenarios_story.toml`): it starts the game, loads rooms, presses keys, takes screenshots and records video, then restores your settings; save slots are never loaded |
+| In game | `tools/test_full.sh` (one scenario: `tools/ingame_test.py NAME`) | ~30 min | every skin, sprite, portrait and story picture in the real game (`tests/scenarios*.toml`): it starts the game with a save folder of its own, loads rooms, presses keys, takes screenshots, and checks the checkpoint pictures and selfies on them |
 
 On GitHub, `.github/workflows/test.yml` checks every push and pull request without the game: the three
 `everest.yaml` files, the Skin Mod Helper config, dialog files and hair configs, what each package may hold, and the
@@ -318,9 +318,10 @@ docs/                             ← README media (readme/), image prompts and 
 | `build_story_art.py`, `story_data.py`, `build_checkpoints.py`, `complete_screens.py` | `mod_story/`: chapter-end screens, selfies, Farewell, checkpoints |
 | `snap_sheets.py`, `vanilla_effects.py` | shared: turn a Nano Banana sheet back into pixel frames; put back the white effects it loses |
 | `build_release.sh` | zips `mod/`, `mod_names/` and `mod_story/` into `dist/` |
-| `test_offline.sh`, `check_mod.py` | everything that needs no game: static checks of `mod/`, unit tests, a scenario dry run |
+| `test_offline.sh`, `check_mod.py` | everything that needs no game: static checks of `mod/`, unit tests, a scenario dry run with the coverage check |
+| `test_full.sh` | the test before a release: build, offline checks, every in-game scenario on the zips |
 | `render_anims.py` | renders every animation and portrait next to vanilla |
-| `ingame_test.py` | runs `tests/scenarios.toml` in the game: settings, launch, rooms, keys, screenshots, video, restore, report |
+| `ingame_test.py`, `find_art.py` | runs `tests/scenarios*.toml` in the game: settings, launch, rooms, keys, screenshots, video, report; finds the story pictures on the screenshots |
 | `make_readme_media.py` | turns recordings into the README GIFs; draws the sprite, hair and portrait galleries |
 | `dev_sync.sh` | installs `mod/` as a loose `_dev` folder for faster iteration |
 | `image_inventory.py` | lists every image in the git history by kind (for publishing) |

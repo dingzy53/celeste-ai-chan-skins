@@ -2,6 +2,14 @@
 
 Three mods are released from this repository: `DeepSeekChanMaidSkin` (the skin), `ClaudeChanNames` (optional, Theo is called "Claude") and `DeepSeekChanStoryArt` (optional, the story illustrations).
 
+## DeepSeekChanMaidSkin 1.6.2 (2026-12-22)
+
+The pictures and sprites are the same as in 1.6.1; this release is about testing all of them.
+
+- **Everything is now checked in the game**, in one command (`tools/test_full.sh`): every skin, sprite, portrait and story picture has a scenario, and the offline checks fail when something new comes without one.
+- New in the test: the 77 checkpoint pictures on the chapter panels (all A and B sides), the four selfies (Chapter 2 with and without the filter, the Chapter 4 gondola, the Chapter 6 campfire), DeepSeek-chan's and Claude-chan's mirror portraits, Claude-chan in the hotel vents, golden and ghost rice bowls and their seeds. Checkpoints and selfies are compared with the picture files automatically.
+- Tests run with a save folder of their own: your save files are not loaded or written.
+
 ## DeepSeekChanMaidSkin 1.6.1 (2026-12-22)
 
 - **Oshiro's charge warning is back** (Gemini-chan's boss form): the white flash, the streak and the sparks before the dash had been lost, and one frame had a see-through gap across her face. The stars when she is hurt and the steam of her transformation are back too.
