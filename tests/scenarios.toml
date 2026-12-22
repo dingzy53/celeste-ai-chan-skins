@@ -47,7 +47,9 @@ name = "ch1_campfire"
 what = "First Claude-chan conversation (theo_01_campfire): sprite and portraits"
 area = "Celeste/1-ForsakenCity"
 level = "6zb"
-steps = ["wait 2", "shot room", "press Talk", "wait 2.5", "shot dialogue"]   # unverified
+x = 112
+y = 150
+steps = ["wait 2", "shot room", "press Talk 0.25", "wait 3.5", "shot dialogue"]
 
 [[scenario]]
 name = "ch2_campfire"
@@ -174,3 +176,11 @@ what = "README: Proxy-chan's first appearance in Ch.2 room 3, her portrait and d
 area = "Celeste/2-OldSite"
 level = "3"
 steps = ["wait 2", "record proxy 9", "wait 3", "shot proxy", "wait 2", "shot proxy2", "press Confirm", "wait 1.5", "shot proxy3", "wait 3"]
+
+[[scenario]]
+name = "dream_dash"
+what = "Dash through a dream block (Chapter 2 B-side): the shapes she turns into are complete, no empty frame"
+area = "Celeste/2-OldSite"
+side = "B"
+level = "02b"
+steps = ["wait 1.5", "record dream 5", "wait 1.2", "press Jump 0.2", "press Right+Dash 0.15", "wait 0.8", "shot after"]

@@ -148,40 +148,6 @@ speech bubbles, borders, watermark or signature.
 
 Make ONE 1024x1024 image.
 
-=== 04_liang_phone
-STYLE LOCK
-Art style: copy the art style of image 2 EXACTLY (our DeepSeek-chan portrait): cute modern anime /
-chibi-leaning, bold uniform very dark charcoal outline (#1A1620), flat cel shading with 1 base +
-1 shadow + 1 highlight per colour, crisp edges, no airbrush, no glow, no texture.
-
-Purpose: the portrait of the caring parent who calls the climber at the end of chapter 2 of a
-2D pixel platformer (Celeste). It is shrunk to 160x160 px and the game lays TV-static noise over
-it, so it needs strong, simple shapes.
-
-Image 3 is the old phone-call portrait this one replaces: copy its idea, composition and warm
-mood (a smiling parent holding a phone to the ear, filling the square). Do not copy its
-character.
-
-CHARACTER — an ORIGINAL cartoon caricature of a friendly East Asian man in his late thirties,
-drawn from scratch in the style of image 2. Image 1 is a fan comic: use it ONLY for these
-traits, do NOT trace it and do not copy its pose, rendering or face:
-- short neat BLACK hair, side part;
-- black rectangular full-frame GLASSES;
-- a dark blue-violet double-breasted SUIT (#3B3F9E base, #262A72 shadow) with gold buttons,
-  white shirt, no tie.
-Draw him as a gentle, kind dad: soft round friendly face, warm smiling eyes behind the glasses,
-a calm reassuring smile. Not a realistic face, not a photo likeness, not muscular, not a meme
-pose, not mocking.
-
-Composition: square image, close-up from the chest up, 3/4 view turned to the RIGHT. He holds a
-smartphone to his left ear with one hand. Expression: warm and reassuring ("Take a deep breath,
-I'm here").
-
-Background: one flat solid pure green (#00FF00) fill, no scenery. No text, letters, numbers,
-names, logos, speech bubbles, borders, watermark or signature.
-
-Make ONE 1024x1024 image.
-
 === 05_rice_design
 Purpose: a collectible item for a 2D pixel platformer (Celeste). It replaces the strawberry, so
 it must be read at a glance at the strawberry's size: about 12x14 game pixels.

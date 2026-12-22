@@ -27,7 +27,7 @@ portrait_kit/sprites/ (gitignored): ds_sprite_concept.png and ds_sprite_idle.png
 """
 import json, os, shutil, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from celeste_data import font as load_font  # noqa: E402

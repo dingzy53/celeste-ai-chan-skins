@@ -1,13 +1,13 @@
 """Build the iron-basin dash crystals (general skin IronBasinRefill) from the Nano Banana sheets.
 
-usage: build_refill.py <results dir> [<preview.png>]
+usage: build_refill.py <results dir> [<mod root> [<preview.png>]]      (default mod root: mod)
 
 Sheets from docs/refill_kit/plan.json (tools/make_refill_kit.py). The idle frames are read back to
 pixels (tools/snap_sheets.py) with one palette, at the guide's own frame size and place. The
 flash frames (white glints) are vanilla copies; outline.png (shown while the crystal respawns) is
 traced from our idle00 silhouette in white, like vanilla's.
-Writes mod/Graphics/Atlases/Gameplay/IronBasin/{refill,refillTwo}/ and
-mod/Graphics/IronBasin/xml/Sprites.xml (SMH+'s refill/refillTwo ids, root path changed).
+Writes <mod>/Graphics/Atlases/Gameplay/IronBasin/{refill,refillTwo}/ and
+<mod>/Graphics/IronBasin/xml/Sprites.xml (SMH+'s refill/refillTwo ids, root path changed).
 """
 import json, os, shutil, sys
 import numpy as np
@@ -18,7 +18,6 @@ import snap_sheets as snap  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAN = os.path.join(ROOT, 'vanilla', 'objects')
-MOD = os.path.join(ROOT, 'mod')
 OUT = 'IronBasin'
 XML = '''<?xml version="1.0" encoding="utf-8" ?>
 <Sprites>
@@ -44,7 +43,8 @@ def outline(fr):
 
 def main():
     res = sys.argv[1]
-    preview = sys.argv[2] if len(sys.argv) > 2 else None
+    mod = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'mod')
+    preview = sys.argv[3] if len(sys.argv) > 3 else None
     plan = json.load(open(os.path.join(ROOT, 'docs', 'refill_kit', 'plan.json')))
     raw, folder_of = {}, {}
     for sh in plan['sheets']:
@@ -62,7 +62,7 @@ def main():
     for i in range(7, 13):
         frames['refillTwo/idle%02d' % i] = frames['refillTwo/idle01']
     for folder in ('refill', 'refillTwo'):
-        d = os.path.join(MOD, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
+        d = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(d)
         for f in os.listdir(os.path.join(VAN, folder)):
@@ -70,12 +70,12 @@ def main():
                 shutil.copy(os.path.join(VAN, folder, f), os.path.join(d, f))
     for key, fr in frames.items():
         folder, name = key.split('/')
-        Image.fromarray(fr).save(os.path.join(MOD, 'Graphics', 'Atlases', 'Gameplay', OUT, folder, name + '.png'))
+        Image.fromarray(fr).save(os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder, name + '.png'))
     for folder in ('refill', 'refillTwo'):
-        d = os.path.join(MOD, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
+        d = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
         Image.fromarray(outline(np.asarray(Image.open(os.path.join(d, 'idle00.png')).convert('RGBA')))).save(
             os.path.join(d, 'outline.png'))
-    xd = os.path.join(MOD, 'Graphics', OUT, 'xml')
+    xd = os.path.join(mod, 'Graphics', OUT, 'xml')
     os.makedirs(xd, exist_ok=True)
     open(os.path.join(xd, 'Sprites.xml'), 'w').write(XML)
     print(len(frames), 'idle frames, flash copied, outlines traced')
@@ -83,7 +83,7 @@ def main():
         Z = 8
         rows = []
         for folder in ('refill', 'refillTwo'):
-            d = os.path.join(MOD, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
+            d = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
             rows.append([Image.open(os.path.join(d, f)).convert('RGBA') for f in sorted(os.listdir(d))])
         s = Image.new('RGBA', (max(len(r) for r in rows) * 18 * Z, len(rows) * 18 * Z), (60, 70, 90, 255))
         for y, r in enumerate(rows):

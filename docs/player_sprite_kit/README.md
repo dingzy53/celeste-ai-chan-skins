@@ -2,8 +2,6 @@
 
 Branch `sprite-redraw`. The current in-game sprites are recolours of Madeline (`tools/build_skin.py`), and the Harness-chan recolour (`tools/build_badeline_sprites.py`, tested 2026-12-05) looked too weak at 16 px. So both get a Nano Banana redraw, the way Theo became Claude-chan (`docs/sprite_kit/`), with one difference: **DeepSeek-chan is drawn once, and Harness-chan is derived from her by recolouring.** Badeline's frames are Madeline's poses with her own palette (checked pixel by pixel), so a redrawn DeepSeek-chan frame becomes a Harness-chan frame with the palette map in `build_badeline_sprites.py`. Only Badeline's own animations (laugh, angry, boost, front edge) get extra sheets, drawn as DeepSeek-chan too.
 
-The for-fun Badeline, 奶鲸, is not Madeline-shaped and has her own kit: `docs/naijing_sprite_kit/README.md`.
-
 ## The kit
 
 `tools/make_player_sprite_kit.py` writes it here (committed). Prompts come from `step1_concept.txt` and `step2_sheets.txt`.

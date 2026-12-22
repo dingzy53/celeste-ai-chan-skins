@@ -61,14 +61,6 @@ class Atlas:
             out.append(f)
 
 
-def gameplay_atlas(mod=MOD, vanilla=VANILLA):
-    return Atlas(os.path.join(mod, GAMEPLAY), vanilla)
-
-
-def portraits_atlas(mod=MOD, vanilla=VANILLA):
-    return Atlas(os.path.join(mod, PORTRAITS), os.path.join(vanilla, 'portraits'))
-
-
 # ---------------------------------------------------------------- sprite banks
 
 def parse_frames(s):

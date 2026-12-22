@@ -12,6 +12,8 @@ import check_mod  # noqa: E402
 
 G = 'Graphics/Atlases/Gameplay'
 P = 'Graphics/Atlases/Portraits'
+with open(os.path.join(ROOT, 'mod', 'everest.yaml'), encoding='utf-8') as _f:
+    VERSION = next(line.strip() for line in _f if line.startswith('  Version:'))
 
 
 @unittest.skipUnless(os.path.exists(os.path.join(ROOT, 'vanilla', 'Portraits.xml')), 'run tools/fetch_vanilla.sh')
@@ -100,7 +102,7 @@ class BrokenMod(unittest.TestCase):
         self.assertTrue(self.warns('dialog', 'SkinModHelper_Player__Typo'))
 
     def test_version_not_semver(self):
-        self.edit('everest.yaml', 'Version: 1.6.0', 'Version: 1.6')
+        self.edit('everest.yaml', VERSION, 'Version: 1.6')
         self.assertError('package', 'is not MAJOR.MINOR.PATCH')
 
     def test_stray_file_in_package(self):
@@ -154,7 +156,7 @@ class NoVanilla(unittest.TestCase):
         with open(p, encoding='utf-8') as f:
             s = f.read()
         with open(p, 'w', encoding='utf-8') as f:
-            f.write(s.replace('Version: 1.6.0', 'Version: 1.6', 1))
+            f.write(s.replace(VERSION, 'Version: 1.6', 1))
         code, errs = self.errors()
         self.assertEqual(code, 1)
         self.assertTrue(any('MAJOR.MINOR.PATCH' in e for e in errs), errs)

@@ -216,7 +216,7 @@ data**. The art is redrawn, the timing is not:
 python3 -m venv .venv && .venv/bin/pip install pillow numpy
 # 1. copy the vanilla files the tools read into vanilla/ (from your own Celeste install; not in this repo)
 tools/fetch_vanilla.sh "<Celeste>"
-# 2. rebuild the generated files of the 1.0-1.5 parts, in order (the 1.6 builders run on their own, below)
+# 2. rebuild the generated files of mod/ and mod_names/
 tools/rebuild_all.sh
 # 3. check, then package the three mods into dist/
 tools/test_offline.sh
@@ -225,24 +225,21 @@ tools/build_release.sh
 
 On macOS `<Celeste>` is `~/Library/Application Support/Steam/steamapps/common/Celeste/Celeste.app/Contents/Resources`.
 
-`tools/rebuild_all.sh` runs, in this order:
+`tools/rebuild_all.sh` runs these groups at the same time (a few minutes; logs in `build/rebuild/`), each in order:
 
-1. `build_skin.py`: the vanilla recolour, the base of every frame;
-2. `recolor_carry_theo.py`: Claude-chan in the carry frames;
-3. `build_player_sprites.py`: the DeepSeek-chan redraw;
-4. `build_theo_sprites.py`: Claude-chan;
-5. `build_boss_sprites.py`: the Chapter 6 boss;
-6. `build_badeline_sprites.py --badeline=px`: Proxy-chan;
-7. `build_player_modes.py`: Badeline-as-player, the ghost and `Graphics/Sprites.xml`;
-8. `build_portraits.py`, `build_textboxes.py`, `build_names.py`.
+1. DeepSeek-chan and Proxy-chan: `build_skin.py` (the vanilla recolour, the base of every frame),
+   `recolor_carry_theo.py`, `build_player_sprites.py` (the redraw), `build_boss_sprites.py`, `build_badeline_sprites.py`,
+   `build_player_modes.py`, `build_payphone.py`, `build_payphone_monster.py`;
+2. Claude-chan: `build_theo_sprites.py`;
+3. GPT-chan and Gemini-chan in game: `build_npc_sprites.py`;
+4. portraits and dialogue boxes: `build_portraits.py`, `build_textboxes.py`;
+5. the small ones: `build_cast_portraits.py`, `build_mom_silhouette.py`, `build_collectibles.py`, `build_refill.py`,
+   `build_names.py`.
 
-The 1.6 parts each have their own builder, run by hand with the folder of their Nano Banana results:
-`build_npc_sprites.py` (GPT-chan, Gemini-chan), `build_cast_portraits.py`, `build_collectibles.py`, `build_refill.py`,
-`build_payphone.py`, `build_payphone_monster.py`, and for `mod_story/` `build_story_art.py` and `build_checkpoints.py`.
-Each script's first lines give its arguments.
+`mod_story/` has its own builders, run by hand: `build_story_art.py` and `build_checkpoints.py`. Each script's first
+lines give its arguments.
 
-The Nano Banana results it reads are **not in the repository** (`portrait_kit/sheets`, `portrait_kit/sprites/results`,
-`portrait_kit/sprites/boss_results`), and neither are the guide sheets they were drawn from (Celeste's own frames). The
+The Nano Banana results it reads are **not in the repository** (`portrait_kit/`, `tools/nano_banana/jobs/`), and neither are the guide sheets they were drawn from (Celeste's own frames). The
 prompts and plans are in `docs/*_kit/`; the `make_*_kit.py` scripts rebuild the guide sheets from your `vanilla/`.
 Without them, change `mod/` directly and use only steps 1 and 3.
 
@@ -253,7 +250,7 @@ hair colours and lengths live in `mod/Graphics/Atlases/Gameplay/DeepSeekChan/*/s
 
 | Layer | Command | Time | What it checks |
 |---|---|---|---|
-| Offline checks | `tools/test_offline.sh` | ~40 s | paths, frames, canvas sizes, animation ids, hair metadata, dialog keys, Everest packaging (everest.yaml versions and dependencies, no stray files), the release zips; unit tests; a dry run of the in-game scenarios |
+| Offline checks | `tools/test_offline.sh` | ~25 s | paths, frames, canvas sizes, animation ids, hair metadata, dialog keys, Everest packaging (everest.yaml versions and dependencies, no stray files), the release zips; unit tests; a dry run of the in-game scenarios |
 | Offline renders | `tools/render_anims.py` | ~1 min | every animation and portrait next to vanilla, in `build/render/` |
 | In game | `tools/ingame_test.py` | a few min per file | scripted scenarios (`tests/scenarios.toml`, `scenarios_cast.toml`, `scenarios_story.toml`): it starts the game, loads rooms, presses keys, takes screenshots and records video, then restores your settings; save slots are never loaded |
 
@@ -293,7 +290,7 @@ mod/                              ← the main Everest mod (zip this folder's co
 mod_names/                        ← the optional ClaudeChanNames mod (generated dialog overrides)
 mod_story/                        ← the optional DeepSeekChanStoryArt mod (overrides vanilla atlas paths directly)
 tools/                            ← build scripts and helpers (table below)
-tests/                            ← unit tests and in-game scenarios (scenarios.toml, scenarios_cast.toml)
+tests/                            ← unit tests and in-game scenarios (scenarios*.toml)
 docs/                             ← README media (readme/), image prompts and plans (*_kit/, *-prompts.md), TESTING.md
 .github/workflows/                ← test.yml (checks every push), release.yml (zips on the release page)
 ```
@@ -303,7 +300,7 @@ docs/                             ← README media (readme/), image prompts and 
 | Script | What it does |
 |---|---|
 | `fetch_vanilla.sh`, `unpack_atlas.py` | copy the vanilla xml, dialog and frames into `vanilla/`; unpack the game's atlases |
-| `rebuild_all.sh` | runs every build step below in order |
+| `rebuild_all.sh` | runs every build step of `mod/` and `mod_names/` |
 | `build_skin.py` | recolours Madeline's frames into DeepSeek-chan (palette, tail, headdress, fins) |
 | `recolor_carry_theo.py` | draws Theo as Claude-chan in the carry-Theo frames |
 | `build_player_sprites.py` | snaps the Nano Banana sheets into DeepSeek-chan's redrawn frames |
@@ -319,7 +316,7 @@ docs/                             ← README media (readme/), image prompts and 
 | `build_payphone.py`, `build_payphone_monster.py` | the Chapter 2 payphone and its dream monster |
 | `build_mom_silhouette.py` | Mom's phone portrait as a silhouette |
 | `build_story_art.py`, `story_data.py`, `build_checkpoints.py`, `complete_screens.py` | `mod_story/`: chapter-end screens, selfies, Farewell, checkpoints |
-| `snap_sheets.py` | shared reader that turns a Nano Banana sheet back into pixel frames |
+| `snap_sheets.py`, `vanilla_effects.py` | shared: turn a Nano Banana sheet back into pixel frames; put back the white effects it loses |
 | `build_release.sh` | zips `mod/`, `mod_names/` and `mod_story/` into `dist/` |
 | `test_offline.sh`, `check_mod.py` | everything that needs no game: static checks of `mod/`, unit tests, a scenario dry run |
 | `render_anims.py` | renders every animation and portrait next to vanilla |

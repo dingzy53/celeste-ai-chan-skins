@@ -19,6 +19,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import snap_sheets as snap  # noqa: E402
+import vanilla_effects as fx  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, 'docs', 'npc_sprite_kit')
@@ -66,14 +67,18 @@ def main():
         frames = snap.quantise(raw, 32, keep=[(255, 255, 255), (0, 0, 0)])
         dst = os.path.join(gp, out)
         os.makedirs(dst, exist_ok=True)
-        low = []
+        low, restored = [], []
         for name, fr in frames.items():
             box, vpath, size = meta[name]
             v = np.array(Image.open(vpath).convert('RGBA'))
             img, (score, _, _) = snap.place(fr, box, v, (size, size))
             if score < .35:
                 low.append(f'{name}:{score:.2f}')
+            img, n = fx.restore_white(img, v)   # flashes and sparks the sampler took for background
+            if n:
+                restored.append(name)
             Image.fromarray(img).save(os.path.join(dst, name + '.png'))
+        print(folder, 'white effects put back:', ', '.join(restored) or 'none')
         for p in plans:
             for name, first in p['repeats'].items():
                 Image.open(os.path.join(dst, first + '.png')).save(os.path.join(dst, name + '.png'))

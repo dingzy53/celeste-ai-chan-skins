@@ -8,7 +8,7 @@ Writes (all gitignored: they contain vanilla game art and third-party fan art):
                                                    the prompt asks for (expression guide only)
 """
 import os, sys
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from celeste_data import font as load_font  # noqa: E402

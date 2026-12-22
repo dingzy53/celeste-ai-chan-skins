@@ -4,7 +4,7 @@ usage: check_mod.py [--json] [--quiet] [--no-vanilla] [--mod DIR] [--names DIR] 
 Needs vanilla/ (tools/fetch_vanilla.sh). Exit code 1 when there is any ERROR.
 --no-vanilla: only config, hair, dialog, package and dist (CI, where the game files are not available).
 
-Checks (the rules in TODO.md §0, made automatic):
+Checks (the rules in TODO.md, made automatic):
   config    everest.yaml / SkinModHelperConfig.yaml parse; Mod names, Character_IDs and xml paths exist;
             OtherSprite xmls use <Sprites> as root and hold no <player…> ids; menu names in English.txt
   sprites   every sprite and portrait: copy targets resolve; same anim ids as vanilla; every anim's frames
@@ -289,7 +289,7 @@ def check_dialog():
             keys, dups = read_dialog(p)
             for k, n in dups:
                 if vanilla_keys:
-                    continue  # ClaudeChanNames re-ships blocks on purpose (see TODO §1)
+                    continue  # ClaudeChanNames re-ships blocks on purpose (Celeste expands {+KEY} while parsing)
                 say('ERROR', 'dialog', f'{rel(p)}:{n}: key {k} defined twice')
             if not keys:
                 say('ERROR', 'dialog', f'{rel(p)}: no KEY= lines')

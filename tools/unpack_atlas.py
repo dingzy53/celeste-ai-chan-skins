@@ -33,7 +33,8 @@ class R:
 
 
 def read_data(path):
-    b = open(path, 'rb').read()
+    with open(path, 'rb') as fh:
+        b = fh.read()
     w, h = struct.unpack_from('<ii', b, 0)
     alpha = b[8] != 0
     p = 9
@@ -58,7 +59,8 @@ def read_data(path):
 
 def loose_frames(adir, name):
     """{path: (w, h, fx, fy, fw, fh)} from a loose atlas's .meta (paths use '/')."""
-    r = R(open(os.path.join(adir, name + '.meta'), 'rb').read())
+    with open(os.path.join(adir, name + '.meta'), 'rb') as fh:
+        r = R(fh.read())
     r.i32(); r.s(); r.i32()
     out = {}
     for _ in range(r.i16()):
@@ -101,7 +103,8 @@ def main():
     if os.path.isdir(os.path.join(adir, name)):  # loose images (Portraits, chapter art)
         return loose(os.path.join(adir, name), outdir, prefixes,
                      loose_frames(adir, name) if pad else None)
-    r = R(open(os.path.join(adir, name + '.meta'), 'rb').read())
+    with open(os.path.join(adir, name + '.meta'), 'rb') as fh:
+        r = R(fh.read())
     r.i32(); r.s(); r.i32()
     count = r.i16()
     n_out = 0

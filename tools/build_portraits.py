@@ -48,7 +48,7 @@ BADELINE_EMO['normal'] = 'normal'
 MOTION = {'freakB_begin', 'freakC_begin', 'serious_begin'}
 # sheets in a different framing from `normal` (peeking from the edge): align panels to panel 1 only
 FREE = {'freakB', 'freakB_giggle', 'freakC'}
-# frames not drawn in any sheet: frame <- source frame (docs/naijing-portrait-prompts.md, step 3)
+# frames not drawn in any sheet: frame <- source frame
 BADELINE_EXTRA = {
     'scoff': {13: 0}, 'sigh': {13: 7}, 'freakB': {17: 16, 18: 0},
     'freakC': {3: 2, 4: 1, 5: 0, 8: 6, 9: 7, 17: 0},
@@ -70,7 +70,7 @@ CHAR = {
     # prefix: (mod folder, reference sheet, background top/bottom, crop box in aligned panel, mirror)
     'ds': ('DeepSeekChan', 'ds_normal', ((168, 214, 255), (88, 140, 226)), (70, 40, 700), False),
     'cl': ('ClaudeChan', 'cl_normal', ((255, 240, 214), (240, 180, 118)), (70, 40, 700), True),
-    # Badeline: only the candidate picked with --badeline=hc|nj|px is built (default hc)
+    # Badeline: only the candidate picked with --badeline=hc|nj|px is built (default px, Proxy-chan, the one that ships)
     'hc': ('DeepSeekChan', 'hc_normal', ((112, 40, 64), (34, 14, 30)), (70, 40, 700), False),
     'nj': ('DeepSeekChan', 'nj_normal', ((214, 236, 255), (120, 170, 232)), (70, 40, 700), False),
     # Proxy-chan: Claude-chan's warm cream on top fading into DeepSeek-chan's blue (the disguise)
@@ -111,14 +111,6 @@ def shift_corr(a, b, lim):
     win = c[cy - lim:cy + lim + 1, cx - lim:cx + lim + 1]
     dy, dx = np.unravel_index(np.argmax(win), win.shape)
     return dy - lim, dx - lim
-
-
-def warp(img, s, dy, dx, fill):
-    """scale by s about the origin, then translate (dy, dx); img HxWxC float"""
-    pil = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8))
-    t = pil.transform((P, P), Image.AFFINE, (1 / s, 0, -dx / s, 0, 1 / s, -dy / s), Image.BICUBIC,
-                      fillcolor=fill)
-    return np.asarray(t, dtype=np.float32) / 255
 
 
 def edges(rgb, n):
@@ -251,7 +243,7 @@ def xml_blocks(vanilla_xml, ids, path_map, textbox_map):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--badeline=')]
-    pick = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--badeline=')), 'hc')
+    pick = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--badeline=')), 'px')
     assert pick in BADELINE + ('none',), pick
     sheets, graphics, mod = args[:3]
     preview = args[3] if len(args) > 3 else None

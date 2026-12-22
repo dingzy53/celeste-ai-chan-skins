@@ -1,4 +1,4 @@
-"""Every image ever committed outside mod/ and mod_names/ (all branches, all tags), sorted into what
+"""Every image ever committed outside mod/ and mod_names/ (all branches and tags), sorted into what
 may be published. Writes docs/IMAGE_INVENTORY.md; docs/PUBLISHING.md §4 uses it.
 
 usage: image_inventory.py [<out.md>]
@@ -19,7 +19,7 @@ RULES = [   # (class, publish?, what, regex on the path): first match wins
      r'(current_skin|current_deepseek_skin|badeline-palette-options|textbox-themed|claude-sprite-prototype'
      r'|claude-sprite-downscale-fix)\.png$'),
     ('screenshot', 'yes', 'in-game screenshots and previews of the skin',
-     r'(docs/ingame-[^/]*|docs/(sprites|claude-sprites|badeline-proxy)\.png'
+     r'(docs/ingame-[^/]*|(docs|boss_kit)/(sprites|claude-sprites|badeline-proxy)\.png'
      r'|mockups/(harness-badeline-[a-z-]+|naijing-hair-test)\.png)$'),
     ('ai', 'like the mod', 'Nano Banana output from our prompts and its processing (masters, results, snaps)', r'.'),
 ]
@@ -27,7 +27,7 @@ IMG = re.compile(r'\.(png|jpe?g|webp|gif)$', re.I)
 
 
 def committed():
-    out = subprocess.run(['git', '-C', ROOT, 'log', '--all', '--diff-filter=A', '--name-only', '--format='],
+    out = subprocess.run(['git', '-C', ROOT, 'log', '--branches', '--tags', '--remotes=origin', '--diff-filter=A', '--name-only', '--format='],
                          capture_output=True, text=True, check=True).stdout
     return sorted({p for p in out.splitlines() if IMG.search(p) and not p.startswith(('mod/', 'mod_names/'))})
 

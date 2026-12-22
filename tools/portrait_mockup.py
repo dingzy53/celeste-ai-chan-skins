@@ -1,7 +1,7 @@
 """Approximate Celeste dialogue mockups to compare portrait candidates (not in-game rendering).
 usage: portrait_mockup.py <out.png>"""
 import sys
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from celeste_data import font as load_font  # noqa: E402

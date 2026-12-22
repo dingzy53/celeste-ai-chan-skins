@@ -24,9 +24,7 @@ SHEETS = {
     'gm_sideworried': ('oshiro', 'sideworried', OSH),
     'gm_drama': ('oshiro', 'drama', [0, 1, 2, 3, 4, 5]),
     'gm_lostcontrol': ('oshiro', 'lostcontrol', [0, 1, 2, 3, 4, 5]),
-    # the dad -> Mom on the phone (momph/: normal 7, concerned 7)
-    'lw_normal': ('momph', 'normal', STD),
-    'lw_concerned': ('momph', 'concerned', STD),
+    # Mom on the phone (momph/) has no sheet: a silhouette, tools/build_mom_silhouette.py
 }
 # vanilla frame numbers per dir/emotion (creepA/creepB skip 1-3, as in vanilla)
 FRAMES = {
@@ -34,7 +32,6 @@ FRAMES = {
                    creepA=[0, 4, 5, 6, 7, 8], creepB=[0, 4, 5, 6, 7, 8]),
     'oshiro': dict(normal=range(13), nervous=range(8), serious=range(8), worried=range(8), drama=range(6),
                    lostcontrol=range(6), sidehappy=range(8), sidesuspicious=range(8), sideworried=range(9)),
-    'momph': dict(normal=range(7), concerned=range(7)),
     'exph': dict(normal=range(1)),
 }
 EXTRA = {
@@ -48,8 +45,6 @@ CHARS = {
            ((236, 232, 250), (176, 168, 214))),
     'gm': ('GeminiChan', 'portrait_oshiro', {'oshiro': 'GeminiChan/oshiro'}, 'gm_normal',
            ((214, 200, 255), (120, 96, 214))),
-    'lw': ('LiangMom', 'portrait_mom_phone', {'momph': 'LiangMom/momph'}, 'lw_normal',
-           ((196, 214, 246), (104, 128, 196))),
     'qw': ('QwenChan', 'portrait_ex_phone', {'exph': 'QwenChan/exph'}, None,
            ((40, 52, 96), (18, 24, 52))),
 }

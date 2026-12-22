@@ -33,5 +33,7 @@ TREE=$(git write-tree)
 COMMIT=$(git commit-tree "$TREE" -p HEAD -m "Full backup of the working folder, $(date '+%Y-%m-%d %H:%M')
 
 Every file, gitignored ones included. Base: $(git rev-parse --short HEAD) ($(git rev-parse --abbrev-ref HEAD)).")
-git push --force "$REMOTE" "$COMMIT:refs/heads/backup"
+# Push to the URL, not the remote's name: by name git also records refs/remotes/<remote>/backup, which would point
+# at objects this repo does not keep and break `git log --all`, `git gc` and `git fsck`.
+git push --force "$(git remote get-url "$REMOTE")" "$COMMIT:refs/heads/backup"
 echo "backup: $COMMIT ($(git ls-tree -r "$TREE" | wc -l | tr -d ' ') files)"

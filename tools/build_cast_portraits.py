@@ -1,4 +1,4 @@
-"""Build the v1.6 cast's dialogue portraits (GPT-chan, Gemini-chan, the dad, Qwen-chan) + their Portraits.xml.
+"""Build the v1.6 cast's dialogue portraits (GPT-chan, Gemini-chan, Qwen-chan) + their Portraits.xml.
 
 usage: build_cast_portraits.py <sheets dir> <vanilla dir> <mod root> [<preview dir>]
 
@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_portraits as bp  # noqa: E402
 from cast_data import SHEETS, FRAMES, EXTRA, CHARS  # noqa: E402
 
-BOX = {'gp': (70, 40, 700), 'gm': (70, 40, 700), 'lw': (40, 20, 780), 'qw': (40, 20, 780)}
+BOX = {'gp': (70, 40, 700), 'gm': (70, 40, 700), 'qw': (40, 20, 780)}
 TEXTBOX = {'gp': {'granny': 'GPTChan/granny'}, 'gm': {'oshiro': 'GeminiChan/oshiro'}}
 
 

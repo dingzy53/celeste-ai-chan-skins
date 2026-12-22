@@ -7,7 +7,7 @@ How the sheets in this folder were made, and what to know when re-rolling one.
 - Tool: Gemini image generation (Nano Banana), one **new chat per sheet**, image mode.
 - Inputs per sheet (see `anim/PROMPTS.md`): `anim/sheet_NN.png` (Theo's frames as the pose guide), `anim/00_claude_concept.jpg`, and from sheet 02 on the approved `anim/results/result_01.jpg`.
 - Output: one image per chat, kept as the original JPEG in `anim/results/result_NN.jpg`.
-- `tools/build_theo_sprites.py` turns these into game frames (see TODO.md §3).
+- `tools/build_theo_sprites.py` turns these into game frames.
 
 ## Claude-chan sheets (20 / 20)
 
@@ -35,7 +35,7 @@ How the sheets in this folder were made, and what to know when re-rolling one.
 | 20 crystal | theoCrystal idle / shatter | 2 | off-scale; not used (the crystal frames are recoloured instead) |
 
 Quality notes:
-- Gemini draws its sprite pixels on a grid ~1% larger than cell/32, offset up to half a square from the grey background grid, with some detail finer than one sprite pixel. `build_theo_sprites.py` fits the pitch and offset per cell (see TODO.md §3); fixed cell/32 sampling garbles eyes and the flower.
+- Gemini draws its sprite pixels on a grid ~1% larger than cell/32, offset up to half a square from the grey background grid, with some detail finer than one sprite pixel. `build_theo_sprites.py` fits the pitch and offset per cell; fixed cell/32 sampling garbles eyes and the flower.
 - Grid, header and cell labels were kept on every sheet, so the cells map straight to frame names via `anim/plan.json`.
 - In-chat corrections ("keep her the same size…") failed with errors, so every fix needs a fresh chat. All delivered sheets are first-pass results.
 - The image service was intermittently overloaded; retrying in a new chat later worked.

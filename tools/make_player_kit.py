@@ -7,7 +7,7 @@ references for an AI redraw of the player skin.
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from build_skin import load_hair_meta
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from celeste_data import font as load_font  # noqa: E402

@@ -383,7 +383,7 @@ def restore(run):
         if os.path.exists(os.path.join(d, f)):
             shutil.copy2(os.path.join(d, f), os.path.join(SAVES, f))
     absent = os.path.join(d, 'absent.json')
-    for f in (json.load(open(absent)) if os.path.exists(absent) else []):
+    for f in (json.loads(read(absent)) if os.path.exists(absent) else []):
         if os.path.exists(os.path.join(SAVES, f)):     # created by apply_settings(): not there before
             os.remove(os.path.join(SAVES, f))
             notes.append(f'removed {f}: the run created it')

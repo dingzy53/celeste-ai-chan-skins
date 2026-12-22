@@ -12,7 +12,7 @@ Layout, per layer (CompleteRenderer.ImageLayer):
   The padded frame is drawn with its top-left there, scaled by the layer's `scale` (default 1).
   `img` is a comma list of animation frames; `---` is a blank frame. <ui> marks where the text goes.
 """
-import os, sys, argparse
+import argparse, os
 import xml.etree.ElementTree as ET
 from PIL import Image
 

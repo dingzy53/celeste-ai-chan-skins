@@ -28,6 +28,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_skin as bs                  # noqa: E402
 import build_badeline_sprites as bb      # noqa: E402
+import vanilla_effects as fx             # noqa: E402
 
 OUTLINE = {(0, 0, 0), (4, 0, 0)}
 WHITE, BLACK = (255, 255, 255), (4, 0, 0)
@@ -54,7 +55,10 @@ def otherself(van, sprites_xml, gp, built):
         im = Image.open(os.path.join(van, 'player_badeline', rel)).convert('RGBA')
         src = os.path.join(built, 'player', f)
         if os.path.dirname(rel) == '' and os.path.exists(src) and im.size == (32, 32):
-            bb.recolor_redraw(Image.open(src).convert('RGBA')).save(os.path.join(out, rel))
+            # inside a dream block Badeline turns into shapes of her own (a bat for Madeline's bird)
+            art = (Image.fromarray(fx.dream_symbol(os.path.join(van, 'player_badeline', rel))).copy()
+                   if f[:-4] in fx.DREAM_SYMBOLS else Image.open(src).convert('RGBA'))
+            bb.recolor_redraw(art).save(os.path.join(out, rel))
             n += 1
             redrawn += 1
             continue

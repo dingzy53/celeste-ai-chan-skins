@@ -53,21 +53,6 @@ hair, dark navy-purple top with a high collar. Her hands are drawn like image 1 
 Personality: she plays the fussy, anxious, over-eager host of an old hotel: polite, excitable,
 dramatic, easily worried, desperate to please; she works too late.
 
-=== HEADER_lw
-Image 1 is the approved phone-call portrait of the caring dad (an original cartoon character). It
-IS the character, the art style and the crop: copy it exactly. Image 2 shows our panel layout
-(another character): copy only its grid. Image 3 is a numbered guide from the original game
-showing which expression goes in each panel: use it ONLY for the expression and the panel order,
-never for the art style, the character or the colours.
-
-STYLE LOCK (identical to image 1): cute cartoon anime style, bold uniform very dark charcoal
-outline (#1A1620), flat cel shading with 1 base + 1 shadow + 1 highlight per colour, crisp edges.
-
-CHARACTER LOCK (identical to image 1 — copy, do not redesign): a friendly man with short neat
-black hair, black rectangular glasses, a dark blue double-breasted suit over a white shirt,
-holding a smartphone to his ear with one hand, 3/4 view turned to the right, the same crop as
-image 1. Gentle and kind, never mocking, no text and no names anywhere.
-
 # ---------------------------------------------------------------- GPT-chan (Granny)
 
 === gp_normal
@@ -221,24 +206,3 @@ Panel 3: same, talking: mouth a small tense "o".
 Panel 4: same, talking: gritted teeth "ee".
 Panel 5: same as panel 1, shaking: the head shifted a little to the left, the hair spiking up.
 Panel 6: same as panel 1, shaking: the head shifted a little to the right, the hair spiking up.
-
-# ---------------------------------------------------------------- the dad (Mom on the phone)
-
-=== lw_normal
-Emotion: NORMAL — warm and reassuring, the expression of image 1, phone at the ear.
-Panel 1: identical to image 1.
-Panel 2: same, eyes half closed (blink) behind the glasses. Mouth unchanged.
-Panel 3: same, eyes closed (calm curved lines). Mouth unchanged.
-Panel 4: same, talking: mouth open in a gentle "ah". Eyes open.
-Panel 5: same, talking: mouth a small "o". Eyes open.
-Panel 6: same, talking: a kind "ee" smile. Eyes open.
-
-=== lw_concerned
-Emotion: CONCERNED — a worried parent: eyebrows raised and slanted up in the middle, eyes soft
-and caring, a small worried frown, the head tilted slightly, phone at the ear.
-Panel 1: the concerned face, eyes open.
-Panel 2: same, eyes half closed (blink). Mouth unchanged.
-Panel 3: same, eyes closed. Mouth unchanged.
-Panel 4: same, talking: mouth open in a soft "ah". Eyes open.
-Panel 5: same, talking: mouth a small "o". Eyes open.
-Panel 6: same, talking: a gentle "ee". Eyes open.

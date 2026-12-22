@@ -18,6 +18,8 @@ usage: build_player_sprites.py <vanilla characters dir> <vanilla Sprites.xml> <r
    both use the same frame); exact repeats from plan.json reuse their canonical frame. Frames of
    Badeline's own animations (sheets 42-44) go to <results dir>/../built/badeline/ for Harness-chan.
    Everything not redrawn (feather, bubble, carry-Theo, ...) is left as build_skin.py wrote it.
+6. The shapes she turns into inside a dream block (dreamDash02-18) are vanilla's in her colours, and
+   1-2 px groups left over from the hair cut are cleared (vanilla_effects.py).
 """
 import json, os, shutil, sys
 import numpy as np
@@ -28,6 +30,7 @@ import build_theo_sprites as bt                                    # noqa: E402
 from build_skin import load_hair_meta                              # noqa: E402
 from build_badeline_sprites import hair_meta                       # noqa: E402
 import make_player_sprite_kit as kit                               # noqa: E402
+import vanilla_effects as fx                                       # noqa: E402
 
 N = 32
 K = 18
@@ -77,14 +80,20 @@ def classify(blocks):
     return med, mag
 
 
+def guide_path(van, name):
+    bad = name.startswith('badeline/')
+    for d in (['badeline'] if bad else ['player_no_backpack', 'player']):
+        p = os.path.join(van, d, name.split('badeline/')[-1] + '.png')
+        if os.path.exists(p):
+            break
+    return p
+
+
 def guide(van, name, meta, bmeta):
     """(rgba of the guide frame, game-hair mask) exactly as drawn in the kit"""
     bad = name.startswith('badeline/')
     base = name.split('badeline/')[-1]
-    for d in (['badeline'] if bad else ['player_no_backpack', 'player']):
-        p = os.path.join(van, d, base + '.png')
-        if os.path.exists(p):
-            break
+    p = guide_path(van, name)
     a, i = kit.split(base)
     m = bmeta if bad else meta
     a, i = HAIR_ALIAS.get((a, i), (a, i))
@@ -96,11 +105,6 @@ def guide(van, name, meta, bmeta):
     body[:v.shape[0], :v.shape[1]] = v[..., 3] > 0
     hair = (g[..., 3] > 0) & ~body   # magenta + its outline, where the body does not cover it
     return g, hair, hm is not None
-
-
-def dilate(m):
-    p = np.pad(m, 1)
-    return m | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
 
 
 def iou(a, b):
@@ -260,6 +264,15 @@ def main():
             rgba = done[name][0].copy()
             rgba[row][(rgba[row][:, :3] == col).all(1)] = 0
             done[name] = (rgba, done[name][1])
+
+    # 5d. the dream-block shapes are effects (the sampler loses their white); specks from the hair cut
+    for name in fx.DREAM_SYMBOLS:
+        if name in done:
+            done[name] = (fx.dream_symbol(os.path.join(van, 'player', name + '.png')), 1.0)
+    for name, (rgba, sc) in done.items():
+        if name not in fx.DREAM_SYMBOLS:
+            path = guide_path(van, name)
+            done[name] = (fx.drop_orphans(rgba, fx.load(path)), sc)
 
     # 6. write
     built = os.path.join(os.path.dirname(os.path.abspath(res)), 'built')

@@ -11,7 +11,7 @@ import json
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
 from make_sprite_sheets import COLS, LH, Z, cell  # noqa: E402

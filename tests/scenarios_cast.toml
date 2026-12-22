@@ -50,6 +50,13 @@ level = "roof01"
 steps = ["wait 1.5", "press Right 0.6", "wait 1.2", "shot boss_1", "wait 1.0", "shot boss_2"]
 
 [[scenario]]
+name = "oshiro_charge"
+what = "The boss's charge: white flash, streak and sparks right before Gemini-chan dashes"
+area = "Celeste/3-CelestialResort"
+level = "roof01"
+steps = ["wait 1.5", "record charge 9", "wait 1.0", "press Right 0.6", "wait 7.5", "shot end"]
+
+[[scenario]]
 name = "phone_dream"
 what = "Qwen-chan (ex) phone portrait in the Chapter 2 dream call"
 area = "Celeste/2-OldSite"

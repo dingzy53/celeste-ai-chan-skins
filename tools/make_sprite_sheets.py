@@ -8,7 +8,7 @@ sheet_NN.png, plan.json (sheet -> cells -> frame names, plus repeats) and PROMPT
 """
 import json, os, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from celeste_data import font as load_font  # noqa: E402

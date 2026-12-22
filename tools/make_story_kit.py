@@ -13,7 +13,7 @@ import json, os, shutil, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from story_data import LAYERS, MASTERS, KEYS, OUT_KEY, RIM, design_ref  # noqa: E402
+from story_data import LAYERS, KEYS, OUT_KEY, RIM, design_ref  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCREEN = {'TheFall': 'Fall', 'SummitEnd': 'Summit'}

@@ -2,6 +2,13 @@
 
 Three mods are released from this repository: `DeepSeekChanMaidSkin` (the skin), `ClaudeChanNames` (optional, Theo is called "Claude") and `DeepSeekChanStoryArt` (optional, the story illustrations).
 
+## DeepSeekChanMaidSkin 1.6.1 (unreleased)
+
+- **Oshiro's charge warning is back** (Gemini-chan's boss form): the white flash, the streak and the sparks before the dash had been lost, and one frame had a see-through gap across her face. The stars when she is hurt and the steam of her transformation are back too.
+- **Dream blocks:** the shapes the player turns into are complete again (one frame was empty, three had lost their white), for DeepSeek-chan, Proxy-chan and the replay ghost. Proxy-chan as the player has Badeline's own shapes, such as the bat.
+- Stray 1-2 pixel dots beside DeepSeek-chan's and Proxy-chan's hair are removed.
+- Checked in game on 2026-12-22 from the zips: all 40 scenarios, plus Proxy-chan as the player.
+
 ## DeepSeekChanMaidSkin 1.6.0 and DeepSeekChanStoryArt 1.0.0 (2026-12-21)
 
 - **New cast**, each a general skin you can turn on in Skin Mod Helper's menu:

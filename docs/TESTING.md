@@ -4,7 +4,7 @@ Test in three layers, cheapest first. Most changes never need the game.
 
 | Layer | Command | Time | Catches |
 |---|---|---|---|
-| 1. Offline checks | `tools/test_offline.sh` | ~10 s | broken paths, missing or extra frames, canvas sizes, anim ids, hair metadata, HairConfig, textboxes, dialog keys, a stale `dist/` zip, unused pngs; plus the scenario file (rooms exist, keys are bound) |
+| 1. Offline checks | `tools/test_offline.sh` | ~25 s | broken paths, missing or extra frames, canvas sizes, anim ids, hair metadata, HairConfig, textboxes, dialog keys, a stale `dist/` zip, unused pngs; plus the scenario file (rooms exist, keys are bound) |
 | 2. Offline renders | `.venv/bin/python -I tools/render_anims.py [--only ID] [--anim SUBSTR]` | ~1 min for all | how every animation and portrait looks, next to vanilla |
 | 3. In-game scenarios | `.venv/bin/python -I tools/ingame_test.py --all` | a few min | anything that needs the real game: SMH+ loading, cutscenes, the dialogue box in place |
 

@@ -287,7 +287,7 @@ def sunflowers(im):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
-    who = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--badeline=')), 'hc')
+    who = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--badeline=')), 'px')
     use({'hc': HARNESS, 'px': PROXY}[who])
     van, sprites_xml, mod = args[:3]
     built = args[3] if len(args) > 3 else None

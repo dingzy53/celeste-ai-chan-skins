@@ -13,7 +13,6 @@ player sprite at 8x), prompt.txt. Writes plan.json next to the sheets (and in
 docs/collectibles_kit/plan.json) for the builder.
 """
 import hashlib, json, os, shutil, sys
-import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

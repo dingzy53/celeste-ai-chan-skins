@@ -21,7 +21,7 @@ Why it looks like this:
 """
 import hashlib, json, os, shutil, sys
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from celeste_data import font as load_font  # noqa: E402
@@ -29,7 +29,7 @@ from celeste_data import font as load_font  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PROMPTS = os.path.join(ROOT, 'docs', 'boss_kit', 'prompts.txt')
 PX_MASTER = os.path.join(ROOT, 'portrait_kit', 'generated', 'px_master.png')
-PX_PREVIEW = os.path.join(ROOT, 'docs', 'badeline-proxy.png')   # bottom row = her in-game sprite
+PX_PREVIEW = os.path.join(ROOT, 'docs', 'boss_kit', 'badeline-proxy.png')   # bottom row = her in-game sprite
 IDLE = os.path.join(ROOT, 'portrait_kit', 'sprites', 'px_boss_idle.png')
 
 Z, COLS, MAXN, LH = 8, 3, 9, 34
@@ -108,7 +108,7 @@ def prompts():
 
 
 def px_sprite(out):
-    """Her in-game Proxy-chan sprite: the bottom row of docs/badeline-proxy.png, on light grey."""
+    """Her in-game Proxy-chan sprite: the bottom row of docs/boss_kit/badeline-proxy.png, on light grey."""
     im = Image.open(PX_PREVIEW).convert('RGBA')
     row = im.crop((0, 215, im.width, im.height))
     bg = np.array(row)

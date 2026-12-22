@@ -4,7 +4,7 @@ usage: make_cast_kit.py [<job dir>]           step 1, default ~/Downloads/nano-b
        make_cast_kit.py step2 [<job dir>]     step 2, default ~/Downloads/nano-banana-cast-step2
 
 Step 2 (expression sheets, docs/cast_kit/step2_sheets.txt, frames in tools/cast_data.py) needs the
-approved masters in portrait_kit/generated/ (gpt_master.png, gm_master.png, lw_master.png). Each
+approved masters in portrait_kit/generated/ (gpt_master.png, gm_master.png). Each
 sheet gets 1_<char>_master.png, 2_layout_example.png (our DeepSeek-chan sheet with the same grid)
 and 3_guide.png (the vanilla frames, numbered).
 
@@ -16,7 +16,6 @@ Each sheet folder holds its numbered attachments and prompt.txt, nothing else:
   01_gpt_master/     1_gpt_turnaround  2_style_ds_master  3_style_cl_master  4_framing_vanilla_granny
   02_gemini_master/  1_gemini_turnaround  2_style_ds_master  3_style_cl_master  4_framing_vanilla_oshiro
   03_qwen_phone/     1_qwen_turnaround  2_qwen_face  3_style_ds_master  4_framing_vanilla_exph
-  04_liang_phone/    1_liang_traits  2_style_ds_master  3_framing_vanilla_momph
   05_rice_design/    1_rice_ref  2_vanilla_collectibles  3_ds_sprite
 
 Run the job with tools/nano_banana (./nb check <job>, ./nb run <job>).
@@ -107,10 +106,6 @@ def sheets():
             ('2_qwen_face.png', png(os.path.join(REF, 'qwen', 'qwen_face.png'))),
             ('3_style_ds_master.png', png(DS_MASTER)),
             ('4_framing_vanilla_exph.png', png(os.path.join(V, 'portraits', 'exph', 'normal00.png'), 640))],
-        '04_liang_phone': [
-            ('1_liang_traits.png', png(os.path.join(REF, 'liang', 'liang_4020.png'))),
-            ('2_style_ds_master.png', png(DS_MASTER)),
-            ('3_framing_vanilla_momph.png', png(os.path.join(V, 'portraits', 'momph', 'normal00.png'), 640))],
         '05_rice_design': [
             ('1_rice_ref.png', png(os.path.join(REF, 'rice', 'rice_009.webp'))),
             ('2_vanilla_collectibles.png', strip([
@@ -127,7 +122,7 @@ def sheets():
 
 ATLAS = os.path.expanduser('~/Library/Application Support/Steam/steamapps/common/Celeste/Celeste.app'
                            '/Contents/Resources/Content/Graphics/Atlases/Portraits')
-MASTERS = {'gp': 'gpt_master.png', 'gm': 'gm_master.png', 'lw': 'lw_master.png'}
+MASTERS = {'gp': 'gpt_master.png', 'gm': 'gm_master.png'}
 GRID = {6: 'Make ONE 1536x1024 image: a 3-column x 2-row grid of six equal square panels (512x512 each), '
            'with no gaps, borders or numbers, laid out like image 2. Panel order is left to right, top to bottom.',
         4: 'Make ONE 1024x1024 image: a 2-column x 2-row grid of four equal square panels (512x512 each), '
