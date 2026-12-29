@@ -796,7 +796,7 @@ def install_zips(new, old):
         log(f'installed {f}')
 
 
-def install(mode):
+def install(mode, run=None):
     """Install the build. Returns True when dev folders (tools/dev_sync.sh) were taken out for a zip run,
     so the caller puts them back afterwards."""
     dev_was_on = False
@@ -808,7 +808,14 @@ def install(mode):
             log('dev folders found: tools/dev_sync.sh off for this run (put back afterwards)')
             subprocess.run([os.path.join(ROOT, 'tools', 'dev_sync.sh'), 'off'], check=True)
             dev_was_on = True
-        install_zips(new, old)
+        try:
+            install_zips(new, old)
+            if dev_was_on and run:
+                write(os.path.join(run, 'dev_was_on'), 'tools/dev_sync.sh off was run for --install zip\n')
+        except BaseException:
+            if dev_was_on:
+                subprocess.run([os.path.join(ROOT, 'tools', 'dev_sync.sh')], check=True)
+            raise
     elif mode == 'sync':
         subprocess.run([os.path.join(ROOT, 'tools', 'dev_sync.sh')], check=True)
     return dev_was_on
@@ -1229,8 +1236,6 @@ def main():
         sys.exit('Celeste is running: quit it first (settings are only safe to change while it is closed)')
     run = os.path.join(ROOT, 'build', 'test', datetime.now().strftime('%Y%m%d-%H%M%S'))
     os.makedirs(run, mode=0o700)
-    if install(inst):
-        write(os.path.join(run, 'dev_was_on'), 'tools/dev_sync.sh off was run for --install zip\n')
     backup(run)
     own = '--no-launch' not in flags   # a game the user starts has the real save folder
     saves = isolated_saves(run) if own else None
@@ -1238,6 +1243,7 @@ def main():
         write_debug_save(saves, setup)
     rows, notes, errors, cleanup_problems = [], [], [], []
     try:
+        install(inst, run)
         for k in skins:
             part = [sc for sc in chosen if (None if skin else sc.get('player_skin')) == k]
             rows += play(part, dict(setup, player_skin=k) if k else setup, run, saves, bindings, flags)

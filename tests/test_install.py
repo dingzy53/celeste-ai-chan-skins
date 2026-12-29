@@ -90,3 +90,20 @@ class Install(unittest.TestCase):
         T.install('zip')
         self.assertEqual(set(self.mods.iterdir()), {self.mods / f.name for f in self.dist.iterdir()})
         self.assertEqual(set(T.installed_versions()), set(T.OUR_MODS))
+
+    def test_failure_after_disabling_dev_restores_it(self):
+        (self.mods / (T.OUR_MODS[0] + '_dev')).mkdir()
+        with patch.object(T, 'install_zips', side_effect=OSError), self.assertRaises(OSError):
+            T.install('zip')
+        sync = str(self.root / 'tools/dev_sync.sh')
+        self.assertEqual([c.args[0] for c in self.commands.call_args_list][-2:], [[sync, 'off'], [sync]])
+
+    def test_failed_save_backup_stops_before_mod_install(self):
+        sc = dict(name='test', area='Celeste/1-ForsakenCity', steps=[])
+        with patch.object(sys, 'argv', ['test', '--install', 'zip']), \
+                patch.object(T, 'load_scenarios', return_value=({}, [sc])), \
+                patch.object(T, 'game_pid', return_value=None), patch.object(T, 'read_bindings', return_value={}), \
+                patch.object(T, 'install') as install, patch.object(T, 'backup', side_effect=OSError), \
+                self.assertRaises(OSError):
+            T.main()
+        install.assert_not_called()
