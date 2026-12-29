@@ -279,3 +279,12 @@ class DevSync(Scripts):
         self.assertEqual(self.script('dev_sync.sh', 'off').returncode, 0)
         self.assertEqual(black.read_text().splitlines(), ['Other.zip', 'already.zip'])
         self.assertFalse((self.mods / 'Skin_dev').exists())
+
+    @unittest.skipUnless(shutil.which('rsync'), 'needs rsync')
+    def test_dev_sync_does_not_disable_bundled_mods(self):
+        import zipfile
+        with zipfile.ZipFile(self.mods / 'collection.zip', 'w') as z:
+            z.writestr('everest.yaml', '- Name: Skin\n  Version: 1.0.0\n- Name: Other\n  Version: 1.0.0\n')
+        res = self.script('dev_sync.sh')
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertFalse((self.mods / 'blacklist.txt').exists())

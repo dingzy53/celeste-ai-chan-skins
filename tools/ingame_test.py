@@ -729,17 +729,19 @@ def installed_versions(include_blocked=False):
         p = os.path.join(MODS, f)
         y = None
         try:
-            if f.endswith('.zip'):
+            if f.endswith('.zip') and os.path.isfile(p):
                 with zipfile.ZipFile(p) as z:
-                    if 'everest.yaml' in z.namelist():
+                    if z.namelist().count('everest.yaml') == 1:
                         y = z.read('everest.yaml').decode('utf-8-sig')
             elif os.path.isfile(os.path.join(p, 'everest.yaml')):
                 y = read(os.path.join(p, 'everest.yaml'))
-        except (OSError, zipfile.BadZipFile):
+        except (OSError, UnicodeError, RuntimeError, zipfile.BadZipFile):
             continue
-        if y:
-            n = re.search(r'Name:\s*(\S+)', y)
-            v = re.search(r'Version:\s*(\S+)', y)
+        # Only a single top-level mod in our manifest format is safe to replace.
+        # Dependencies, comments and other mods in a bundle do not establish ownership.
+        if y and len(re.findall(r'^-(?:[ \t]|\r?$)', y, re.M)) == 1:
+            n = re.search(r'^-[ \t]+Name:[ \t]*([A-Za-z0-9_]+)[ \t]*(?:#.*)?\r?$', y, re.M)
+            v = re.search(r'^  Version:[ \t]*(\S+)', y, re.M)
             if n and n.group(1) in OUR_MODS:
                 out.setdefault(n.group(1), []).append((f, v.group(1) if v else '?'))
     return out

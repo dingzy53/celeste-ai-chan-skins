@@ -41,8 +41,10 @@ done
 zips_of() {
   for z in "$MODS"/*.zip; do
     [ -e "$z" ] || continue
-    unzip -p "$z" everest.yaml 2>/dev/null | sed -n 's/^- Name: *//p' | head -1 | tr -d '\r' | grep -qxF "$1" \
-      && basename "$z"
+    unzip -p "$z" everest.yaml 2>/dev/null | tr -d '\r' | awk -v name="$1" '
+      /^-([ \t]|$)/ { count++ }
+      /^- +Name: */ { if ($3 == name) ours = 1 }
+      END { exit !(count == 1 && ours) }' && basename "$z"
   done
   return 0
 }
