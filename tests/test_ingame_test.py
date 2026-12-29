@@ -193,6 +193,28 @@ class SavesSafety(unittest.TestCase):
         with open(os.path.join(self.run_dir, 'backup', 'hashes.json')) as f:
             self.assertEqual(json.load(f), hashes)
 
+    def test_isolated_restore_cannot_undo_later_play(self):
+        os.unlink(os.path.join(self.saves, T.CHANGED_SETTINGS[1]))
+        T.backup(self.run_dir)
+        T.isolated_saves(self.run_dir)
+        self.w('0.celeste', 'new progress')
+        for setting in T.CHANGED_SETTINGS:
+            self.w(setting, 'new settings')
+        problems = []
+        notes = T.restore(self.run_dir, problems)
+        self.assertEqual(problems, ['0.celeste'])
+        self.assertEqual(self.r('0.celeste'), 'new progress')
+        for setting in T.CHANGED_SETTINGS:
+            self.assertEqual(self.r(setting), 'new settings')
+        self.assertTrue(any('0.celeste' in n for n in notes))
+
+    def test_do_not_restore_while_the_game_is_running(self):
+        with patch.object(sys, 'argv', ['test', '--restore', self.run_dir]), \
+                patch.object(T, 'game_pid', return_value=100), patch.object(T, 'restore') as restore:
+            with self.assertRaises(SystemExit):
+                T.main()
+            restore.assert_not_called()
+
 
 class Compare(unittest.TestCase):
     def test_compare(self):

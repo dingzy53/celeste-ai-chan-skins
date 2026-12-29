@@ -592,18 +592,19 @@ def apply_settings(setup, saves=None):
         write(smh, s)
 
 
-def restore(run):
-    """Settings back from the backup; slots compared by hash and restored if the run changed them."""
+def restore(run, problems=None):
+    """Only --no-launch writes real saves. Isolated runs compare hashes without undoing later play."""
     d = os.path.join(run, 'backup')
+    isolated = os.path.isdir(os.path.join(run, 'save'))
     notes = []
     with open(os.path.join(d, 'hashes.json')) as f:
         hashes = json.load(f)
     for f in CHANGED_SETTINGS:
-        if os.path.exists(os.path.join(d, f)):
+        if not isolated and os.path.exists(os.path.join(d, f)):
             shutil.copy2(os.path.join(d, f), os.path.join(SAVES, f))
     absent = os.path.join(d, 'absent.json')
     for f in (json.loads(read(absent)) if os.path.exists(absent) else []):
-        if os.path.exists(os.path.join(SAVES, f)):     # created by apply_settings(): not there before
+        if not isolated and os.path.exists(os.path.join(SAVES, f)):
             os.remove(os.path.join(SAVES, f))
             notes.append(f'removed {f}: the run created it')
     for f, h in hashes.items():
@@ -611,11 +612,18 @@ def restore(run):
             continue
         cur = os.path.join(SAVES, f)
         if not os.path.exists(cur) or sha(cur) != h:
+            if isolated:
+                notes.append(f'save file {f} changed since backup (left in place)')
+                if problems is not None:
+                    problems.append(f)
+                continue
             shutil.copy2(os.path.join(d, f), cur)
             notes.append(f'save file {f} changed during the run and was restored from the backup')
     now = {f for f in os.listdir(SAVES) if SLOT_RE.match(f)}
     for f in sorted(now - set(hashes)):
         notes.append(f'new save file {f} appeared during the run (left in place)')
+        if isolated and problems is not None:
+            problems.append(f)
     flag = os.path.join(run, 'dev_was_on')
     if os.path.exists(flag):   # install('zip') took the dev folders out; the game is closed now
         subprocess.run([os.path.join(ROOT, 'tools', 'dev_sync.sh')], check=True)
@@ -971,9 +979,12 @@ def main():
     if '--restore' in a:
         if len(a) != 2 or a[0] != '--restore':
             sys.exit('use --restore RUN on its own')
-        for n in restore(opt('--restore')):
+        run = opt('--restore')
+        if game_pid():
+            sys.exit('quit Celeste before restoring this run')
+        for n in restore(run):
             print(n)
-        print('settings restored')
+        print('run cleanup complete')
         return 0
     inst = opt('--install', 'none')
     if inst not in ('zip', 'sync', 'none'):
@@ -1047,7 +1058,7 @@ def main():
     saves = isolated_saves(run) if own else None
     if own:
         write_debug_save(saves, setup)
-    rows, notes, errors = [], [], []
+    rows, notes, errors, cleanup_problems = [], [], [], []
     try:
         for k in skins:
             part = [sc for sc in chosen if (None if skin else sc.get('player_skin')) == k]
@@ -1056,16 +1067,19 @@ def main():
             if os.path.exists(os.path.join(RES, 'log.txt')):
                 shutil.copy2(os.path.join(RES, 'log.txt'), os.path.join(run, f'log{"-" + k if k else ""}.txt'))
     finally:
-        if '--keep-open' in flags and game_pid():
-            print(f'game left open; afterwards run: tools/ingame_test.py --restore {os.path.relpath(run, ROOT)}')
+        if game_pid():
+            print(f'after closing Celeste run: .venv/bin/python -I tools/ingame_test.py --restore {os.path.relpath(run, ROOT)}')
+            if '--keep-open' not in flags:
+                notes.append('Celeste is still running, cleanup deferred')
+                cleanup_problems.append('still running')
         else:
-            notes += restore(run)
+            notes += restore(run, cleanup_problems)
     summary_sheet(run, rows)
     rep = write_report(run, rows, notes, errors)
     failed = [r['name'] for r in rows if r['problems']]
     print(f'\nreport: {os.path.relpath(rep, ROOT)}   ({len(rows) - len(failed)}/{len(rows)} clean'
           + (f', problems in: {", ".join(failed)}' if failed else '') + f', {len(errors)} log lines flagged)')
-    return 1 if failed else 0
+    return 1 if failed or cleanup_problems else 0
 
 
 if __name__ == '__main__':
