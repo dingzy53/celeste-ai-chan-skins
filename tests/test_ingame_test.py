@@ -254,6 +254,17 @@ class SavesSafety(unittest.TestCase):
         with self.assertRaises(ValueError):
             T.backup(self.run_dir)
 
+    def test_restore_never_truncates_a_live_save_on_copy_failure(self):
+        T.backup(self.run_dir)
+        self.w('1.celeste', 'current progress')
+        def failed(src, dst):
+            Path(dst).write_text('partial')
+            raise OSError('disk full')
+        with patch.object(T.shutil, 'copy2', side_effect=failed), self.assertRaises(OSError):
+            T.restore(self.run_dir)
+        self.assertEqual(self.r(T.CHANGED_SETTINGS[0]), 'DebugModeInEverest: false\nDebugRCPort: 32270\n')
+        self.assertEqual(self.r('1.celeste'), 'current progress')
+
 
 class Compare(unittest.TestCase):
     def test_compare(self):

@@ -624,25 +624,30 @@ def restore(run, problems=None):
             raise ValueError(f'missing or damaged backup: {f}')
     for f in set(hashes) | set(missing):
         check_save_path(os.path.join(SAVES, f))
-    for f in CHANGED_SETTINGS:
-        if not isolated and f in hashes:
-            shutil.copy2(os.path.join(d, f), os.path.join(SAVES, f))
-    for f in missing:
-        if not isolated and os.path.exists(os.path.join(SAVES, f)):
-            os.remove(os.path.join(SAVES, f))
-            notes.append(f'removed {f}: the run created it')
+    changed = []
     for f, h in hashes.items():
-        if f in CHANGED_SETTINGS:
-            continue
         cur = os.path.join(SAVES, f)
         if not os.path.exists(cur) or sha(cur) != h:
             if isolated:
+                if f in CHANGED_SETTINGS:
+                    continue
                 notes.append(f'save file {f} changed since backup (left in place)')
                 if problems is not None:
                     problems.append(f)
                 continue
-            shutil.copy2(os.path.join(d, f), cur)
-            notes.append(f'save file {f} changed during the run and was restored from the backup')
+            changed.append(f)
+    if not isolated:
+        with tempfile.TemporaryDirectory(dir=SAVES) as stage:
+            for f in changed:
+                shutil.copy2(os.path.join(d, f), os.path.join(stage, f))
+            for f in changed:
+                os.replace(os.path.join(stage, f), os.path.join(SAVES, f))
+                if f not in CHANGED_SETTINGS:
+                    notes.append(f'save file {f} changed during the run and was restored from the backup')
+        for f in missing:
+            if os.path.exists(os.path.join(SAVES, f)):
+                os.remove(os.path.join(SAVES, f))
+                notes.append(f'removed {f}: the run created it')
     now = {f for f in os.listdir(SAVES) if SLOT_RE.match(f)}
     for f in sorted(now - set(hashes)):
         notes.append(f'new save file {f} appeared during the run (left in place)')
