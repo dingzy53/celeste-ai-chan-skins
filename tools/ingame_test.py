@@ -872,21 +872,18 @@ def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
             screenshot(pid, p, sc.get('crop'))
         g = os.path.join(GOLDEN, name, label + '.png')
         status = 'new'
-        if update_golden:
-            os.makedirs(os.path.dirname(g), exist_ok=True)
-            shutil.copy2(p, g)
-            status = 'golden updated'
-        elif os.path.exists(g):
+        if not update_golden and os.path.exists(g):
             ratio, ok = compare(p, g, os.path.join(d, label + '.diff.png'), sc.get('tolerance', 0.03))
             status = f'{"match" if ok else "DIFFERS"} {ratio:.1%}'
             if not ok:
                 res['problems'].append(f'{label} differs from golden by {ratio:.1%} (see {label}.diff.png)')
         if art:
             import find_art
-            status, problem = find_art.check(p, art)
+            result, problem = find_art.check(p, art)
             if problem:
                 res['problems'].append(f'{label}: {problem}')
-                status = 'WRONG ' + status
+                result = 'WRONG ' + result
+            status = result if status == 'new' else f'{status}, {result}'
         res['shots'].append((label, p, status))
         log(f'[{name}] shot {label}: {status}')
 
@@ -956,6 +953,15 @@ def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
                     proc.kill()
                     proc.wait()
         raise
+    if update_golden and not res['problems'] and res['shots']:
+        target = os.path.join(GOLDEN, name)
+        os.makedirs(target, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=target) as stage:
+            for label, p, _ in res['shots']:
+                shutil.copy2(p, os.path.join(stage, label + '.png'))
+            for f in os.listdir(stage):
+                os.replace(os.path.join(stage, f), os.path.join(target, f))
+        res['shots'] = [(label, p, 'golden updated') for label, p, _ in res['shots']]
     return res
 
 

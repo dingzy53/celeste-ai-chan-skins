@@ -416,6 +416,19 @@ class Scenarios(unittest.TestCase):
         self.shot.assert_not_called()
         self.assertTrue(res['problems'])
 
+    def test_wrong_picture_cannot_replace_a_golden(self):
+        golden = Path(T.GOLDEN, 'example', 'test.png')
+        golden.parent.mkdir(parents=True)
+        golden.write_text('original')
+        self.shot.side_effect = lambda pid, p, crop: Path(p).write_text('new')
+        with patch('find_art.check', return_value=('no match', 'unexpected picture')):
+            res = self.scenario(['shot test Portraits/selfie'], update=True)
+        self.assertTrue(res['problems'])
+        self.assertEqual(golden.read_text(), 'original')
+        with patch('find_art.check', return_value=('match', None)):
+            self.scenario(['shot test Portraits/selfie'], update=True)
+        self.assertEqual(golden.read_text(), 'new')
+
 
 class Compare(unittest.TestCase):
     def test_compare(self):
