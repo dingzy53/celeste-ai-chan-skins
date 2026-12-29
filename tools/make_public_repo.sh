@@ -20,7 +20,9 @@ SYNC=
 if [ "$1" = "--sync" ]; then
   SYNC=$2
   [ -d "$SYNC/.git" ] || { echo "usage: $0 --sync CLONE (absolute path)"; exit 2; }
-  [ -z "$(git -C "$SYNC" status --porcelain)" ] || { echo "$SYNC has uncommitted changes"; exit 2; }
+  SYNC=$(cd "$SYNC" && pwd -P)
+  changes=$(git -C "$SYNC" status --porcelain)
+  [ -z "$changes" ] || { echo "$SYNC has uncommitted changes"; exit 2; }
   TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
   set -- "$TMP/copy"
 fi
@@ -42,7 +44,7 @@ for md in $(find . -name '*.md' -not -path './.git/*'); do
   done
 done
 if [ -n "$SYNC" ]; then
-  rsync -rlpc --delete --exclude .git --exclude .DS_Store "$DEST/" "$SYNC/"
+  python3 -I "$SRC/tools/public_files.py" --sync "$SYNC" "$SRC"
   echo "synced $SYNC: $(git -C "$SYNC" status --porcelain | wc -l | tr -d ' ') changes to commit"
   exit $bad
 fi

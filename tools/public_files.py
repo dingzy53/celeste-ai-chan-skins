@@ -1,5 +1,5 @@
 """Copy the tracked public files for make_public_repo.sh."""
-import os, re, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 PRIVATE = re.compile(
@@ -44,5 +44,29 @@ def export(dest, archive):
         print(f'archive: {count} files -> {archive}')
 
 
+def sync(clone, source):
+    if clone.is_relative_to(source) or source.is_relative_to(clone):
+        raise SystemExit('sync needs a separate public clone')
+    old = set(tracked(clone))
+    new = {p for p in Path('.').rglob('*') if p.is_file()}
+    for name in old | new:
+        path = clone / name
+        check_path(clone, path)
+        if path.exists() and (name not in old or not path.is_file()):
+            raise SystemExit(f'would replace an untracked file or directory: {path}')
+    with tempfile.TemporaryDirectory(dir=clone) as tmp:
+        for name in new:
+            path = clone / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            staged = Path(tmp) / 'next'
+            shutil.copy2(name, staged)
+            staged.replace(path)
+    for name in old - new:
+        (clone / name).unlink()
+
+
 if __name__ == '__main__':
-    export(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve() if sys.argv[2] else None)
+    if sys.argv[1] == '--sync':
+        sync(Path(sys.argv[2]).resolve(), Path(sys.argv[3]).resolve())
+    else:
+        export(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve() if sys.argv[2] else None)

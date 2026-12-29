@@ -41,6 +41,7 @@ class PublicCopy(Scripts):
         self.stub('git', r"""
 case "$1" in
   ls-files)
+    if [ -d .git ]; then printf 'stale.txt\0'; exit 0; fi
     case "$*" in *-z*) find -L mod* docs -type f -print0;; *) find -L mod* docs -type f;; esac;;
   init|config|add|-c|-C) ;;
   *) exit 1;;
@@ -82,3 +83,30 @@ esac""")
         (self.root / self.kit / 'guide.png').write_text('private fixture')
         res = self.script('make_public_repo.sh', self.public, self.public / 'old')
         self.assertNotEqual(res.returncode, 0)
+
+    def test_sync_removes_only_obsolete_tracked_files(self):
+        (self.public / '.git').mkdir(parents=True)
+        (self.public / 'stale.txt').touch()
+        ignored = self.public / 'build' / 'unsaved.txt'
+        ignored.parent.mkdir()
+        ignored.write_text('mine')
+        res = self.script('make_public_repo.sh', '--sync', self.public)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertFalse((self.public / 'stale.txt').exists())
+        self.assertEqual(ignored.read_text(), 'mine')
+
+    def test_sync_rejects_a_collision_with_an_ignored_file(self):
+        (self.public / '.git').mkdir(parents=True)
+        (self.public / 'mod').mkdir()
+        ignored = self.public / 'mod' / 'everest.yaml'
+        ignored.write_text('mine')
+        res = self.script('make_public_repo.sh', '--sync', self.public)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertEqual(ignored.read_text(), 'mine')
+
+    def test_sync_stops_if_status_fails(self):
+        (self.public / '.git').mkdir(parents=True)
+        self.stub('git', 'if [ "$1" = -C ]; then exit 1; fi\nfind mod -type f -print0')
+        res = self.script('make_public_repo.sh', '--sync', self.public)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertFalse((self.public / 'mod').exists())
