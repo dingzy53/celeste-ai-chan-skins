@@ -747,25 +747,41 @@ def installed_versions(include_blocked=False):
     return out
 
 
+def zip_plan():
+    installed = installed_versions(include_blocked=True)
+    new, old = {}, []
+    for root, name in zip((MOD, MOD_NAMES, MOD_STORY), OUR_MODS):
+        ev = read_yaml(os.path.join(root, 'everest.yaml'))[0]
+        if ev['Name'] != name or not re.fullmatch(r'\d+\.\d+\.\d+', str(ev['Version'])):
+            raise RuntimeError(f'unexpected release manifest in {root}')
+        target = f'{name}-{ev["Version"]}.zip'
+        copies = [f for f, _ in installed.get(name, []) if f.endswith('.zip')]
+        if os.path.lexists(os.path.join(MODS, target)) and target not in copies:
+            raise RuntimeError(f'cannot replace unrelated {target}')
+        if any(os.path.islink(os.path.join(MODS, f)) for f in copies):
+            raise RuntimeError(f'cannot replace a linked copy of {name}')
+        new[name] = target
+        old.extend(copies)
+    return new, old
+
+
 def install(mode):
     """Install the build. Returns True when dev folders (tools/dev_sync.sh) were taken out for a zip run,
     so the caller puts them back afterwards."""
     dev_was_on = False
     if mode == 'zip':
         subprocess.run([os.path.join(ROOT, 'tools', 'build_release.sh')], check=True)
+        new, old = zip_plan()
         if any(os.path.isdir(os.path.join(MODS, f'{n}_dev')) for n in OUR_MODS):
             # a loose _dev folder would load instead of (or next to) the zip: test the zip alone
             log('dev folders found: tools/dev_sync.sh off for this run (put back afterwards)')
             subprocess.run([os.path.join(ROOT, 'tools', 'dev_sync.sh'), 'off'], check=True)
             dev_was_on = True
-        installed = installed_versions(include_blocked=True)
-        for root in (MOD, MOD_NAMES, MOD_STORY):
-            ev = read_yaml(os.path.join(root, 'everest.yaml'))[0]
-            for f, _ in installed.get(ev['Name'], []):   # any file name (Olympus: <Name>.zip), blacklisted too
-                if f.endswith('.zip'):
-                    os.remove(os.path.join(MODS, f))
-            shutil.copy2(os.path.join(ROOT, 'dist', f'{ev["Name"]}-{ev["Version"]}.zip'), MODS)
-            log(f'installed {ev["Name"]}-{ev["Version"]}.zip')
+        for f in old:
+            os.remove(os.path.join(MODS, f))
+        for f in new.values():
+            shutil.copy2(os.path.join(ROOT, 'dist', f), MODS)
+            log(f'installed {f}')
         dup = {k: v for k, v in installed_versions().items() if len(v) > 1}
         if dup:
             raise RuntimeError(f'more than one copy installed: {dup}')

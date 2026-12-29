@@ -49,3 +49,21 @@ class Install(unittest.TestCase):
         archive(self.mods / 'unrelated.zip', b'\xff')
         archive(self.mods / 'mine.zip', manifest(T.OUR_MODS[0]))
         self.assertEqual(T.installed_versions(), {T.OUR_MODS[0]: [('mine.zip', '1.2.3')]})
+
+    def test_unrecognized_destination_is_not_replaced(self):
+        target = self.mods / (T.OUR_MODS[-1] + '-1.2.3.zip')
+        target.write_text('unrelated data')
+        old = archive(self.mods / 'original.zip', manifest(T.OUR_MODS[0]))
+        with self.assertRaises(RuntimeError):
+            T.install('zip')
+        self.assertEqual(target.read_text(), 'unrelated data')
+        self.assertTrue(old.is_file())
+
+    def test_no_copy_through_a_linked_target(self):
+        other = self.root / 'user-file'
+        other.write_text('mine')
+        target = self.mods / (T.OUR_MODS[-1] + '-1.2.3.zip')
+        target.symlink_to(other)
+        with self.assertRaises(RuntimeError):
+            T.install('zip')
+        self.assertEqual(other.read_text(), 'mine')
