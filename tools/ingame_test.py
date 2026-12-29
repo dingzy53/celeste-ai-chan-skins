@@ -962,16 +962,22 @@ def main():
     def opt(name, default=None):
         if name in a:
             i = a.index(name)
+            if a.count(name) != 1 or i + 1 == len(a) or a[i + 1].startswith('-'):
+                sys.exit(f'{name} needs one value (see --help)')
             v = a[i + 1]
             del a[i:i + 2]
             return v
         return default
     if '--restore' in a:
+        if len(a) != 2 or a[0] != '--restore':
+            sys.exit('use --restore RUN on its own')
         for n in restore(opt('--restore')):
             print(n)
         print('settings restored')
         return 0
     inst = opt('--install', 'none')
+    if inst not in ('zip', 'sync', 'none'):
+        sys.exit('--install needs zip, sync or none')
     skin = opt('--player-skin')
     sil = opt('--silhouette-skin')   # e.g. Default: compare with the vanilla ghost
     gen = opt('--general-skins')
@@ -979,7 +985,7 @@ def main():
     flags = {f for f in a if f.startswith('--')}
     names = [x for x in a if not x.startswith('--')]
     full = '--full' in flags
-    if full and (names or scen_file or skin):
+    if full and (names or any(x is not None for x in (scen_file, skin, sil, gen))):
         sys.exit('--full runs everything with the skins of the scenario files: leave out names and other options')
     setup, scenarios = load_all() if full else load_scenarios(scen_file)
     if gen is not None:

@@ -1,6 +1,7 @@
 """The parts of ingame_test.py that do not need the game: validation, settings edits, backup/restore, compare.
 All file work happens in a temporary Saves folder, never the real one."""
 import glob, os, sys, json, shutil, tempfile, unittest
+from unittest.mock import patch
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -9,6 +10,21 @@ import ingame_test as T  # noqa: E402
 
 BINDINGS = {'Talk': ['Q'], 'Dash': ['K'], 'Up': ['W'], 'Confirm': ['J'], 'MenuDown': ['S']}
 HAVE_MAPS = os.path.isdir(os.path.join(T.RES, 'Content', 'Maps'))
+
+
+class CommandLine(unittest.TestCase):
+    def test_malformed_options_stop_before_a_run_or_restore(self):
+        for args in (['--install', '--dry-run'], ['--player-skin', '--dry-run'], ['--scenarios'],
+                     ['--restore', 'old', '--dry-run'], ['--install', 'unknown'],
+                     ['--full', '--general-skins', ''], ['--full', '--silhouette-skin', 'Default']):
+            with self.subTest(args=args), patch.object(sys, 'argv', ['test', *args]), \
+                    patch.object(T, 'restore') as restore, patch.object(T, 'load_scenarios') as load, \
+                    patch.object(T, 'load_all') as load_all:
+                with self.assertRaises(SystemExit):
+                    T.main()
+                restore.assert_not_called()
+                load.assert_not_called()
+                load_all.assert_not_called()
 
 
 class Validate(unittest.TestCase):
