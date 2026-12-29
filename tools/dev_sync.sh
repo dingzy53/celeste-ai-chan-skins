@@ -55,10 +55,11 @@ if [ "$1" = "off" ]; then
     tmp=$(mktemp "$BL.XXXXXX")
     trap 'rm -f "$tmp"' EXIT
     awk -v m="$MARK" -v st="$STATE" '
-      BEGIN { while ((getline l < st) > 0) added[l] = 1 }
-      $0 == m { skip = 1; next }
+      BEGIN { while ((getline l < st) > 0) { sub(/\r$/, "", l); added[l] = 1 } }
+      { key = $0; sub(/\r$/, "", key) }
+      key == m { skip = 1; next }
       skip { skip = 0; next }
-      ($0 in added) { next }
+      (key in added) { next }
       { print }' "$BL" > "$tmp"
     mv "$tmp" "$BL"
   fi
@@ -71,10 +72,10 @@ for d in mod mod_names mod_story; do
   N=$(names "$d")
   rsync -a --delete --exclude .DS_Store "$d/" "$MODS/${N}_dev/"
   zips_of "$N" | while IFS= read -r b; do
-    if ! grep -qxF "$b" "$BL" 2>/dev/null; then
+    if [ ! -f "$BL" ] || ! tr -d '\r' < "$BL" | grep -qxF -e "$b"; then
       [ -s "$BL" ] && [ "$(tail -c1 "$BL")" != "" ] && echo >> "$BL"   # no final newline: add one
-      echo "$b" >> "$BL"
-      echo "$b" >> "$STATE"
+      printf '%s\n' "$b" >> "$BL"
+      printf '%s\n' "$b" >> "$STATE"
     fi
   done
   echo "synced $d/ -> Mods/${N}_dev/"

@@ -263,3 +263,19 @@ class DevSync(Scripts):
         path.symlink_to(self.game / 'user-file')
         res = self.script('dev_sync.sh', 'off')
         self.assertNotEqual(res.returncode, 0)
+
+    @unittest.skipUnless(shutil.which('rsync'), 'needs rsync')
+    def test_dev_sync_preserves_user_blacklist_entries(self):
+        import zipfile
+        for name in ('-mine.zip', 'already.zip'):
+            with zipfile.ZipFile(self.mods / name, 'w') as z:
+                z.write(self.root / 'mod/everest.yaml', 'everest.yaml')
+        black = self.mods / 'blacklist.txt'
+        black.write_bytes(b'Other.zip\r\nalready.zip\r\n')
+        for _ in range(2):
+            res = self.script('dev_sync.sh')
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertEqual(black.read_text().splitlines(), ['Other.zip', 'already.zip', '-mine.zip'])
+        self.assertEqual(self.script('dev_sync.sh', 'off').returncode, 0)
+        self.assertEqual(black.read_text().splitlines(), ['Other.zip', 'already.zip'])
+        self.assertFalse((self.mods / 'Skin_dev').exists())
