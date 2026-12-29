@@ -43,25 +43,40 @@ class R:
         v = self.b[self.p:self.p + n].decode('utf-8'); self.p += n; return v
 
 
+def check_size(w, h):
+    if w <= 0 or h <= 0 or (Image.MAX_IMAGE_PIXELS and w * h > Image.MAX_IMAGE_PIXELS):
+        raise ValueError(f'invalid atlas size: {w}x{h}')
+
+
 def read_data(path):
     with open(path, 'rb') as fh:
         b = fh.read()
+    if len(b) < 9:
+        raise ValueError(f'{path}: truncated atlas header')
     w, h = struct.unpack_from('<ii', b, 0)
+    check_size(w, h)
     alpha = b[8] != 0
     p = 9
+    # Even a transparent run takes two bytes and represents at most 255 pixels.
+    if w * h > (len(b) - p) // (2 if alpha else 4) * 255:
+        raise ValueError(f'{path}: truncated atlas data')
     out = bytearray(w * h * 4)
     o = 0
     n = len(out)
     while o < n:
-        cnt = b[p]; p += 1
-        if alpha:
-            a = b[p]; p += 1
-            if a > 0:
-                bl, g, r = b[p], b[p + 1], b[p + 2]; p += 3
-            else:
-                bl = g = r = 0
+        if p + (2 if alpha else 1) > len(b):
+            raise ValueError(f'{path}: truncated pixel run')
+        cnt = b[p]
+        a = b[p + 1] if alpha else 255
+        p += 2 if alpha else 1
+        if not cnt or o + 4 * cnt > n:
+            raise ValueError(f'{path}: invalid pixel run')
+        if a:
+            if p + 3 > len(b):
+                raise ValueError(f'{path}: truncated pixel colour')
+            bl, g, r = b[p], b[p + 1], b[p + 2]; p += 3
         else:
-            bl, g, r = b[p], b[p + 1], b[p + 2]; p += 3; a = 255
+            bl = g = r = 0
         px = bytes((r, g, bl, a)) * cnt
         out[o:o + 4 * cnt] = px
         o += 4 * cnt
@@ -99,6 +114,7 @@ def loose(root, outdir, prefixes, frames=None):
                 if img.size != (w, h):
                     sys.exit(f'{path}: image is {img.size}, meta says {(w, h)}')
                 if (fx, fy, fw, fh) != (0, 0, w, h):
+                    check_size(fw, fh)
                     full = Image.new('RGBA', (fw, fh))
                     full.paste(img, (-fx, -fy))
                     img = full
@@ -130,6 +146,9 @@ def main():
                 continue
             if sheet is None:
                 sheet = read_data(atlas_path(adir, dname + '.data'))
+            if min(x, y, w, h) < 0 or x + w > sheet.width or y + h > sheet.height:
+                raise ValueError(f'{path}: frame outside sheet')
+            check_size(fw, fh)
             img = Image.new('RGBA', (fw, fh))
             img.paste(sheet.crop((x, y, x + w, y + h)), (-fx, -fy))
             dst = atlas_path(outdir, path + '.png')

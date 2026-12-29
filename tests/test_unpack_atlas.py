@@ -61,3 +61,21 @@ class Atlas(unittest.TestCase):
         (self.src / 'folder/test.data').write_bytes(data())
         with self.assertRaises(ValueError):
             U.loose(self.src, self.dest, ['folder/'])
+
+    def test_invalid_pixel_runs_fail_before_decoding_a_partial_sheet(self):
+        path = self.src / 'sheet.data'
+        for bad in (data()[:9] + b'\x02' + data()[10:], data()[:-1], data()[:9] + b'\x00\x00', b'bad'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                path.write_bytes(bad)
+                U.read_data(path)
+
+    def test_out_of_bounds_crop_does_not_create_a_blank_frame(self):
+        with self.assertRaises(ValueError):
+            self.unpack('bad', rect=(1, 0, 1, 1, 0, 0, 1, 1))
+
+    def test_unreasonable_dimensions_do_not_allocate_an_image(self):
+        path = self.src / 'sheet.data'
+        path.write_bytes(struct.pack('<iiB', 50000, 50000, 0))
+        with patch('builtins.bytearray', side_effect=AssertionError('unbounded allocation')), \
+                self.assertRaises(ValueError):
+            U.read_data(path)
