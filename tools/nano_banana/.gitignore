@@ -4,3 +4,4 @@ bin/cuaa
 jobs/
 evidence/
 logs/
+run.lock

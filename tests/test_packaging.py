@@ -1,0 +1,57 @@
+"""Run the packaging scripts on tiny working trees, with no remote or game."""
+import os, shutil, subprocess, tempfile, unittest
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parents[1] / 'tools'
+
+
+class Scripts(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.base = Path(tmp.name)
+        self.root = self.base / 'test project'
+        (self.root / 'tools').mkdir(parents=True)
+        self.bin = self.base / 'bin'
+        self.bin.mkdir()
+        self.env = dict(os.environ, HOME=str(self.base), TMPDIR=str(self.base),
+                        PATH=str(self.bin) + os.pathsep + os.environ['PATH'])
+        for d, name in [('mod', 'Skin'), ('mod_names', 'Names'), ('mod_story', 'Art')]:
+            (self.root / d).mkdir()
+            (self.root / d / 'everest.yaml').write_text(f'- Name: {name}\n  Version: 1.2.3\n')
+
+    def stub(self, name, body):
+        cmd = self.bin / name
+        cmd.write_text('#!/bin/sh\nset -e\n' + body + '\n')
+        cmd.chmod(0o755)
+
+    def script(self, name, *args):
+        shutil.copy(TOOLS / name, self.root / 'tools')
+        return subprocess.run(['sh', 'tools/' + name, *args], cwd=self.root,
+                              env=self.env, capture_output=True, text=True, timeout=20)
+
+
+class PublicCopy(Scripts):
+    def setUp(self):
+        super().setUp()
+        self.public = self.base / 'public'
+        # Simulate local Git metadata only. No commits, pushes or config changes.
+        self.stub('git', r"""
+case "$1" in
+  ls-files)
+    case "$*" in *-z*) find mod* docs -type f -print0;; *) find mod* docs -type f;; esac;;
+  init|config|add|-c|-C) ;;
+  *) exit 1;;
+esac""")
+        self.kit = Path('docs/sprite_kit/cleanup')
+        (self.root / self.kit).mkdir(parents=True)
+
+    def test_sheets_are_public_but_local_run_state_is_private(self):
+        state = self.kit / 'nanobanana_state.json'
+        plan = self.kit / 'plan.json'
+        (self.root / state).write_text('private fixture')
+        (self.root / plan).write_text('{}')
+        res = self.script('make_public_repo.sh', self.public)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertTrue((self.public / plan).exists())
+        self.assertFalse((self.public / state).exists())

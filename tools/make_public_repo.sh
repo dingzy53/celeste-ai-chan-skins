@@ -29,7 +29,7 @@ DEST=$1; ARCHIVE=$2
 [ ! -e "$DEST" ] || { echo "$DEST exists"; exit 2; }
 
 left_out() {   # reads paths on stdin, prints the ones that stay private
-  grep -E '^archive/|^docs/.*_kit/.*\.(png|gif|jpg|jpeg|webp)$|^docs/[^/]+\.(png|gif)$|^TODO\.md$|^docs/(PUBLISHING|RELEASE_REQUIREMENTS|IMAGE_INVENTORY)\.md$'
+  grep -E '(^|/)nanobanana_state\.json$|^tools/nano_banana/(run\.lock$|jobs/|logs/|evidence/)|^archive/|^docs/.*_kit/.*\.(png|gif|jpg|jpeg|webp)$|^docs/[^/]+\.(png|gif)$|^TODO\.md$|^docs/(PUBLISHING|RELEASE_REQUIREMENTS|IMAGE_INVENTORY)\.md$'
 }
 
 LIST=$(mktemp); OUT=$(mktemp)
