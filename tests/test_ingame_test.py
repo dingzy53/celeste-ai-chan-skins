@@ -2,6 +2,7 @@
 All file work happens in a temporary Saves folder, never the real one."""
 import glob, os, sys, json, shutil, tempfile, unittest
 from unittest.mock import patch
+from pathlib import Path
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -214,6 +215,44 @@ class SavesSafety(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 T.main()
             restore.assert_not_called()
+
+    def test_restore_checks_the_whole_backup_before_touching_anything(self):
+        T.backup(self.run_dir)
+        d = Path(self.run_dir, 'backup')
+        self.w(T.CHANGED_SETTINGS[0], 'current settings')
+        self.w('1.celeste', 'current progress')
+        (d / '1.celeste').write_text('truncated')
+        with self.assertRaises(ValueError):
+            T.restore(self.run_dir)
+        self.assertEqual(self.r(T.CHANGED_SETTINGS[0]), 'current settings')
+        self.assertEqual(self.r('1.celeste'), 'current progress')
+
+    def test_restore_rejects_unrelated_files_in_the_manifest(self):
+        T.backup(self.run_dir)
+        p = Path(self.tmp, 'mine')
+        p.write_text('keep')
+        Path(self.run_dir, 'backup/absent.json').write_text('["../mine"]')
+        with self.assertRaises(ValueError):
+            T.restore(self.run_dir)
+        self.assertEqual(p.read_text(), 'keep')
+
+    def test_restore_does_not_write_through_links(self):
+        T.backup(self.run_dir)
+        p = Path(self.tmp, 'mine')
+        p.write_text('keep')
+        slot = Path(self.saves, '0.celeste')
+        slot.unlink()
+        slot.symlink_to(p)
+        with self.assertRaises(ValueError):
+            T.restore(self.run_dir)
+        self.assertEqual(p.read_text(), 'keep')
+
+    def test_refuse_linked_settings_before_a_run(self):
+        p = Path(self.saves, T.CHANGED_SETTINGS[0])
+        p.unlink()
+        p.symlink_to(Path(self.saves, 'settings.celeste'))
+        with self.assertRaises(ValueError):
+            T.backup(self.run_dir)
 
 
 class Compare(unittest.TestCase):

@@ -509,12 +509,18 @@ def sha(p):
         return hashlib.sha256(f.read()).hexdigest()
 
 
+def check_save_path(path):
+    if os.path.islink(path) or (os.path.exists(path) and not os.path.isfile(path)):
+        raise ValueError(f'expected an ordinary save file: {path}')
+
+
 def backup(run):
     d = os.path.join(run, 'backup')
-    os.makedirs(d, exist_ok=True)
+    os.makedirs(d, mode=0o700)
     hashes = {}
     for f in sorted(os.listdir(SAVES)):
         if SLOT_RE.match(f) or f in CHANGED_SETTINGS:
+            check_save_path(os.path.join(SAVES, f))
             shutil.copy2(os.path.join(SAVES, f), d)
             hashes[f] = sha(os.path.join(SAVES, f))
     with open(os.path.join(d, 'hashes.json'), 'w') as f:
@@ -597,13 +603,31 @@ def restore(run, problems=None):
     d = os.path.join(run, 'backup')
     isolated = os.path.isdir(os.path.join(run, 'save'))
     notes = []
-    with open(os.path.join(d, 'hashes.json')) as f:
-        hashes = json.load(f)
-    for f in CHANGED_SETTINGS:
-        if not isolated and os.path.exists(os.path.join(d, f)):
-            shutil.copy2(os.path.join(d, f), os.path.join(SAVES, f))
+    if os.path.islink(d):
+        raise ValueError('backup must not be a symlink')
+    manifest = os.path.join(d, 'hashes.json')
     absent = os.path.join(d, 'absent.json')
-    for f in (json.loads(read(absent)) if os.path.exists(absent) else []):
+    check_save_path(manifest)
+    check_save_path(absent)
+    hashes = json.loads(read(manifest))
+    missing = json.loads(read(absent)) if os.path.exists(absent) else []
+    if not isinstance(hashes, dict) or not isinstance(missing, list) or any(
+            f not in CHANGED_SETTINGS or f in hashes for f in missing):
+        raise ValueError('invalid backup manifest')
+    # Check the entire backup before replacing or removing the first file.
+    for f, h in hashes.items():
+        if '/' in f or '\\' in f or (f not in CHANGED_SETTINGS and not SLOT_RE.fullmatch(f)):
+            raise ValueError(f'unexpected backup entry: {f}')
+        src = os.path.join(d, f)
+        check_save_path(src)
+        if not os.path.isfile(src) or sha(src) != h:
+            raise ValueError(f'missing or damaged backup: {f}')
+    for f in set(hashes) | set(missing):
+        check_save_path(os.path.join(SAVES, f))
+    for f in CHANGED_SETTINGS:
+        if not isolated and f in hashes:
+            shutil.copy2(os.path.join(d, f), os.path.join(SAVES, f))
+    for f in missing:
         if not isolated and os.path.exists(os.path.join(SAVES, f)):
             os.remove(os.path.join(SAVES, f))
             notes.append(f'removed {f}: the run created it')
@@ -1050,7 +1074,7 @@ def main():
     if game_pid():
         sys.exit('Celeste is running: quit it first (settings are only safe to change while it is closed)')
     run = os.path.join(ROOT, 'build', 'test', datetime.now().strftime('%Y%m%d-%H%M%S'))
-    os.makedirs(run)
+    os.makedirs(run, mode=0o700)
     if install(inst):
         write(os.path.join(run, 'dev_was_on'), 'tools/dev_sync.sh off was run for --install zip\n')
     backup(run)
