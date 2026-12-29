@@ -790,11 +790,17 @@ def log_errors():
 
 # ---------------------------------------------------------------- run
 
-def in_room(ses, level, short):
+def in_room(ses, level, short, side='A'):
     """DebugRC's /session is YAML (Area: Celeste/1-ForsakenCity, Side: A, Level: 1, ...): compare
     whole values. A substring test would let room "1" match any number in the text."""
-    f = dict(re.findall(r'^(Area|Level):[ \t]*(.*?)[ \t]*$', ses, re.M))
-    return (not level or f.get('Level') == level) and f.get('Area', '').split('/')[-1] == short
+    fields = {}
+    for key, value in re.findall(r'^(Area|Side|Level):(.*)$', ses, re.M):
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        fields[key] = value
+    return (fields.get('Area') in (short, 'Celeste/' + short) and fields.get('Side') == side
+            and (not level or fields.get('Level') == level))
 
 
 def seek(pid, keys, art, secs, path):
@@ -845,11 +851,12 @@ def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
             ses = rc(port, 'session')
         except OSError:
             continue
-        if in_room(ses, sc.get('level', ''), short):
+        if in_room(ses, sc.get('level', ''), short, side):
             seen = True
             break
     if not seen:
-        res['problems'].append('could not confirm the room from /session (check the screenshots)')
+        res['problems'].append('could not confirm the room and side from /session, skipping inputs')
+        return res
     if 'x' in sc and 'y' in sc:
         rc(port, 'tp', area=sc['area'], side=side, level=sc.get('level', ''), x=sc['x'], y=sc['y'])
         time.sleep(1.0)

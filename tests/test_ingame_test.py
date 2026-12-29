@@ -115,6 +115,11 @@ class RoomMatch(unittest.TestCase):
         self.assertFalse(T.in_room(self.SES, '1', '1-ForsakenCity'))      # "1" is in the text, not the room
         self.assertFalse(T.in_room(self.SES, '0', '1-ForsakenCity'))
         self.assertFalse(T.in_room(self.SES, '10z', '0-Intro'))
+        self.assertFalse(T.in_room(self.SES.replace('Celeste/', 'Other/'), '10z', '1-ForsakenCity'))
+
+    def test_session_with_quoted_level_and_crlf(self):
+        ses = self.SES.replace('10z', "'10z'").replace('\n', '\r\n')
+        self.assertTrue(T.in_room(ses, '10z', '1-ForsakenCity'))
 
 
 class SavesSafety(unittest.TestCase):
@@ -403,6 +408,13 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(self.keys.call_args_list[-1].args[:2], ([T.MAC_KEYS['W']], False))
         proc.terminate.assert_called_once()
         proc.wait.assert_called()
+
+    def test_wrong_side_never_sends_input_even_after_timeout(self):
+        with patch.object(T.time, 'time', side_effect=[0, 1, 42]):
+            res = self.scenario(['down Up', 'shot hello'], side='B')
+        self.keys.assert_not_called()
+        self.shot.assert_not_called()
+        self.assertTrue(res['problems'])
 
 
 class Compare(unittest.TestCase):
