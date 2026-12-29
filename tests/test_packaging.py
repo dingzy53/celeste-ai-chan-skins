@@ -27,6 +27,8 @@ class Scripts(unittest.TestCase):
 
     def script(self, name, *args):
         shutil.copy(TOOLS / name, self.root / 'tools')
+        for helper in TOOLS.glob('*.py'):
+            shutil.copy(helper, self.root / 'tools')
         return subprocess.run(['sh', 'tools/' + name, *args], cwd=self.root,
                               env=self.env, capture_output=True, text=True, timeout=20)
 
@@ -39,14 +41,14 @@ class PublicCopy(Scripts):
         self.stub('git', r"""
 case "$1" in
   ls-files)
-    case "$*" in *-z*) find mod* docs -type f -print0;; *) find mod* docs -type f;; esac;;
+    case "$*" in *-z*) find -L mod* docs -type f -print0;; *) find -L mod* docs -type f;; esac;;
   init|config|add|-c|-C) ;;
   *) exit 1;;
 esac""")
         self.kit = Path('docs/sprite_kit/cleanup')
         (self.root / self.kit).mkdir(parents=True)
 
-    def test_sheets_are_public_but_local_run_state_is_private(self):
+    def test_plans_are_public_but_local_run_state_is_private(self):
         state = self.kit / 'nanobanana_state.json'
         plan = self.kit / 'plan.json'
         (self.root / state).write_text('private fixture')
@@ -55,3 +57,28 @@ esac""")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertTrue((self.public / plan).exists())
         self.assertFalse((self.public / state).exists())
+
+    def test_never_publish_a_link_target(self):
+        source = self.base / 'untracked.txt'
+        source.write_text('not part of the project')
+        (self.root / 'docs/link').symlink_to(source)
+        res = self.script('make_public_repo.sh', self.public)
+        self.assertNotEqual(res.returncode, 0)
+        self.assertFalse((self.public / 'docs/link').exists())
+
+    def test_copy_names_verbatim_and_archive_mixed_case_images(self):
+        name = self.kit / '练习\nnotes.txt'
+        image = self.kit / 'Guide.PNG'
+        for path in (name, image):
+            (self.root / path).write_text('example')
+        archive = self.base / 'archive'
+        res = self.script('make_public_repo.sh', self.public, archive)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual((self.public / name).read_text(), 'example')
+        self.assertFalse((self.public / image).exists())
+        self.assertTrue((archive / image).exists())
+
+    def test_cannot_archive_into_the_public_folder(self):
+        (self.root / self.kit / 'guide.png').write_text('private fixture')
+        res = self.script('make_public_repo.sh', self.public, self.public / 'old')
+        self.assertNotEqual(res.returncode, 0)

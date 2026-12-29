@@ -28,24 +28,7 @@ DEST=$1; ARCHIVE=$2
 [ -n "$DEST" ] || { echo "usage: $0 DEST [ARCHIVE] | --sync CLONE"; exit 2; }
 [ ! -e "$DEST" ] || { echo "$DEST exists"; exit 2; }
 
-left_out() {   # reads paths on stdin, prints the ones that stay private
-  grep -E '(^|/)nanobanana_state\.json$|^tools/nano_banana/(run\.lock$|jobs/|logs/|evidence/)|^archive/|^docs/.*_kit/.*\.(png|gif|jpg|jpeg|webp)$|^docs/[^/]+\.(png|gif)$|^TODO\.md$|^docs/(PUBLISHING|RELEASE_REQUIREMENTS|IMAGE_INVENTORY)\.md$'
-}
-
-LIST=$(mktemp); OUT=$(mktemp)
-git ls-files > "$LIST"
-left_out < "$LIST" > "$OUT" || true
-mkdir -p "$DEST"
-grep -v -x -F -f "$OUT" "$LIST" | while IFS= read -r f; do
-  mkdir -p "$DEST/$(dirname "$f")"; cp -p "$f" "$DEST/$f"
-done
-if [ -n "$ARCHIVE" ]; then
-  while IFS= read -r f; do
-    mkdir -p "$ARCHIVE/$(dirname "$f")"; cp -p "$f" "$ARCHIVE/$f"
-  done < "$OUT"
-  echo "archive: $(wc -l < "$OUT" | tr -d ' ') files -> $ARCHIVE"
-fi
-rm -f "$LIST" "$OUT"
+python3 -I tools/public_files.py "$DEST" "$ARCHIVE"
 
 # links in the public markdown must still resolve
 SRC=$(pwd)
