@@ -1,7 +1,7 @@
 """The parts of ingame_test.py that do not need the game: validation, settings edits, backup/restore, compare.
 All file work happens in a temporary Saves folder, never the real one."""
 import glob, os, sys, json, shutil, tempfile, unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock, call
 from pathlib import Path
 from PIL import Image
 
@@ -344,6 +344,35 @@ class Shutdown(unittest.TestCase):
                 patch.object(T.time, 'sleep'):
             T.quit_game(1234)
             command.assert_called_once_with(['kill', '-TERM', '1234'])
+
+
+class Inputs(unittest.TestCase):
+    def setUp(self):
+        self.quartz = Mock()
+        self.enterContext(patch.dict(sys.modules, Quartz=self.quartz))
+        self.front = self.enterContext(patch.object(T, 'front_pid', return_value=123))
+        self.game = self.enterContext(patch.object(T, 'game_pid', return_value=123))
+        self.sleep = self.enterContext(patch.object(T.time, 'sleep'))
+
+    def test_missing_pids_do_not_allow_keys(self):
+        self.front.return_value = self.game.return_value = None
+        with self.assertRaises(RuntimeError):
+            T.press([1], 0.1)
+        self.quartz.CGEventPost.assert_not_called()
+
+    def test_interrupted_press_releases_all_keys(self):
+        self.sleep.side_effect = [None, None, KeyboardInterrupt(), None, None]
+        with self.assertRaises(KeyboardInterrupt):
+            T.press([1, 2], 1.0)
+        self.assertEqual(self.quartz.CGEventCreateKeyboardEvent.call_args_list,
+                         [call(None, 1, True), call(None, 2, True), call(None, 2, False), call(None, 1, False)])
+
+    def test_lost_focus_during_a_combo_only_releases_held_keys(self):
+        self.front.side_effect = [123, 456]
+        with self.assertRaises(RuntimeError):
+            T.key_event([1, 2], True)
+        self.assertEqual(self.quartz.CGEventCreateKeyboardEvent.call_args_list,
+                         [call(None, 1, True), call(None, 1, False)])
 
 
 class Compare(unittest.TestCase):

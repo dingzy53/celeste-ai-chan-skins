@@ -309,25 +309,34 @@ def front_pid():
     return app.processIdentifier() if app else None
 
 
-def key_event(codes, down):
+def key_event(codes, down, pid=None):
     import Quartz
-    if front_pid() != game_pid():   # keys go to the frontmost app: never type into someone else's window
-        raise RuntimeError('Celeste is not the frontmost app; key presses skipped')
-    for c in (codes if down else reversed(codes)):
-        Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateKeyboardEvent(None, c, down))
-        time.sleep(0.01)
+    pressed = []
+    try:
+        if down:
+            game = game_pid()
+            if not game or (pid is not None and game != pid):
+                raise RuntimeError('Celeste is no longer running')
+        for c in (codes if down else reversed(codes)):
+            # Key-down goes to the foreground app. Always release our own keys even if focus moves.
+            if down and front_pid() != game:
+                raise RuntimeError('Celeste is not the frontmost app; key presses skipped')
+            Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateKeyboardEvent(None, c, down))
+            if down:
+                pressed.append(c)
+                time.sleep(0.01)
+    except BaseException:
+        if pressed:
+            key_event(pressed, False)
+        raise
 
 
-def press(codes, hold):
-    import Quartz
-    if front_pid() != game_pid():   # keys go to the frontmost app: never type into someone else's window
-        raise RuntimeError('Celeste is not the frontmost app; key presses skipped')
-    for c in codes:
-        Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateKeyboardEvent(None, c, True))
-        time.sleep(0.01)
-    time.sleep(hold)
-    for c in reversed(codes):
-        Quartz.CGEventPost(Quartz.kCGHIDEventTap, Quartz.CGEventCreateKeyboardEvent(None, c, False))
+def press(codes, hold, pid=None):
+    key_event(codes, True, pid)
+    try:
+        time.sleep(hold)
+    finally:
+        key_event(codes, False)
     time.sleep(0.05)
 
 
@@ -446,7 +455,7 @@ def breathe(pid, codes, secs):
             a = grab(wid)
             f, c = feather_and_frame(a)
             if not seen and (f is None or f < 360 or a.mean() > 40):
-                press(codes, 0.06)
+                press(codes, 0.06, pid)
                 time.sleep(0.4)
                 continue
             if f is None:
@@ -469,7 +478,7 @@ def breathe(pid, codes, secs):
             inside += abs(f - c) < 40
             up = f + vf * ahead > goal
             if up != held:
-                key_event(codes, up)
+                key_event(codes, up, pid)
                 held = up
     finally:
         if held:
@@ -806,17 +815,17 @@ def seek(pid, keys, art, secs, path):
                 if find_art.check(path, art)[1]:
                     frame.save(path)
                 return True
-            press(codes, 0.06)
+            press(codes, 0.06, pid)
         time.sleep(0.15)
     screenshot(pid, path)
     return False
 
 
-def open_checkpoints(bindings):
+def open_checkpoints(bindings, pid):
     """From a level of the debug save to the checkpoint pictures of its chapter: pause, "return to map" (the
     last item, one up from the first), yes, then Confirm on the chapter panel. All sides are open in there."""
     for name, wait in (('Pause', 0.8), ('MenuUp', 0.4), ('Confirm', 0.8), ('Confirm', 5.0), ('Confirm', 1.5)):
-        press(key_codes(name, bindings), 0.08)
+        press(key_codes(name, bindings), 0.08, pid)
         time.sleep(wait)
 
 
@@ -879,10 +888,10 @@ def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
         if verb == 'wait':
             time.sleep(float(args[0]))
         elif verb == 'press':
-            press(key_codes(args[0], bindings), float(args[1]) if len(args) > 1 else 0.08)
+            press(key_codes(args[0], bindings), float(args[1]) if len(args) > 1 else 0.08, pid)
         elif verb == 'down':   # hold keys across the next steps (released by up, or at the end)
             codes = key_codes(args[0], bindings)
-            key_event(codes, True)
+            key_event(codes, True, pid)
             held.extend(codes)
         elif verb == 'up':
             codes = key_codes(args[0], bindings)
@@ -914,10 +923,10 @@ def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
             if not own:   # leaving the level is only safe where there is no save slot to load
                 res['problems'].append('checkpoints skipped: only in a game this tool started itself')
                 continue
-            open_checkpoints(bindings)
+            open_checkpoints(bindings, pid)
             for i, art in enumerate(args):
                 if i:
-                    press(key_codes('MenuRight', bindings), 0.08)
+                    press(key_codes('MenuRight', bindings), 0.08, pid)
                     time.sleep(0.9)
                 shot(art, 'Checkpoints/' + art)
         elif verb == 'shot':
