@@ -110,3 +110,35 @@ esac""")
         res = self.script('make_public_repo.sh', '--sync', self.public)
         self.assertNotEqual(res.returncode, 0)
         self.assertFalse((self.public / 'mod').exists())
+
+
+class Backup(Scripts):
+    def setUp(self):
+        super().setUp()
+        self.pushes = self.base / 'would-push'
+        self.env.update(FETCH='file:///tmp/example', PUSH='file:///tmp/example')
+        self.stub('git', r"""
+case "$1" in
+  remote)
+    case "$*" in *--push*) printf '%s\n' "$PUSH";; *) echo "$FETCH";; esac;;
+  push) echo "$*" >> "$HOME/would-push";;
+  add|ls-tree|rev-parse) ;;
+  write-tree|commit-tree) echo dummy;;
+  *) exit 1;;
+esac""")
+
+    def test_refuse_github_before_the_first_push(self):
+        for url in ('git@github.com:example/project.git', 'https://GITHUB.COM/example/project',
+                    'ssh://git@ssh.github.com:443/example/project.git'):
+            with self.subTest(url=url):
+                self.env['PUSH'] = url
+                res = self.script('backup_local.sh')
+                self.assertFalse(self.pushes.exists())
+                self.assertNotEqual(res.returncode, 0)
+
+    def test_do_not_use_the_fetch_url_for_the_snapshot(self):
+        self.env['FETCH'] = 'https://github.com/example/project'
+        res = self.script('backup_local.sh')
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn('push --force ' + self.env['PUSH'] + ' ', self.pushes.read_text())
+        self.assertNotIn('github.com', self.pushes.read_text())

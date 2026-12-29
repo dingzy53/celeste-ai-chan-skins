@@ -6,11 +6,22 @@
 #      .venv/, dist/, ...). Nested repos (src/*) keep their .git renamed to `dot-git`.
 # The snapshot's objects go to a temporary object store, so this repo's .git does not grow.
 # Usage: tools/backup_local.sh [remote]   (default: local)
+# Choose a trusted private remote. Git can expand URL rewrites, but cannot tell
+# whether your SSH alias or a proxy forwards to a public service.
 set -e
 cd "$(dirname "$0")/.."
 REPO=$(pwd)
 REMOTE=${1:-local}
-git remote get-url "$REMOTE" >/dev/null
+case "$REMOTE" in -*) echo "expected a remote name" >&2; exit 2;; esac
+URL=$(git remote get-url --push --all "$REMOTE")
+case "$URL" in
+  ''|-*|*'
+'*) echo "backup needs a single private push URL" >&2; exit 2;;
+esac
+if printf '%s\n' "$URL" | grep -Eiq '(^|[./@:])github\.com\.?([:/]|$)'; then
+  echo "refusing to send a private backup to GitHub" >&2
+  exit 2
+fi
 
 git push "$REMOTE" --all
 git push "$REMOTE" --tags
@@ -35,5 +46,5 @@ COMMIT=$(git commit-tree "$TREE" -p HEAD -m "Full backup of the working folder, 
 Every file, gitignored ones included. Base: $(git rev-parse --short HEAD) ($(git rev-parse --abbrev-ref HEAD)).")
 # Push to the URL, not the remote's name: by name git also records refs/remotes/<remote>/backup, which would point
 # at objects this repo does not keep and break `git log --all`, `git gc` and `git fsck`.
-git push --force "$(git remote get-url "$REMOTE")" "$COMMIT:refs/heads/backup"
+git push --force "$URL" "$COMMIT:refs/heads/backup"
 echo "backup: $COMMIT ($(git ls-tree -r "$TREE" | wc -l | tr -d ' ') files)"
