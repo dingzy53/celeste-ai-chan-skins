@@ -181,3 +181,31 @@ class Release(Scripts):
         res = self.script('build_release.sh')
         self.assertEqual(old.read_bytes(), b'mine')
         self.assertNotEqual(res.returncode, 0)
+
+    def test_require_all_three_distinct_mods(self):
+        last = self.root / 'mod_story/everest.yaml'
+        last.unlink()
+        res = self.script('build_release.sh')
+        self.assertNotEqual(res.returncode, 0)
+        shutil.copy(self.root / 'mod/everest.yaml', last)
+        self.assertNotEqual(self.script('build_release.sh').returncode, 0)
+
+    def test_failed_build_keeps_previous_archives(self):
+        dist = self.root / 'dist'
+        dist.mkdir()
+        old = dist / 'Skin-1.2.3.zip'
+        old.write_text('previous good archive')
+        self.stub('zip', 'exit 1')
+        res = self.script('build_release.sh')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertEqual(old.read_text(), 'previous good archive')
+
+    def test_output_paths_install_directly(self):
+        import zipfile
+        (self.root / 'mod/.DS_Store').touch()
+        res = self.script('build_release.sh')
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(len(res.stdout.splitlines()), 3)
+        for name in res.stdout.splitlines():
+            with zipfile.ZipFile(self.root / name) as z:
+                self.assertEqual(z.namelist(), ['everest.yaml'])
