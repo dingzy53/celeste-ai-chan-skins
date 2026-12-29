@@ -945,6 +945,7 @@ def write_report(run, rows, notes, errors):
 def play(chosen, setup, run, saves, bindings, flags):
     """Start the game with these settings, run the scenarios, close it again. Returns the report rows."""
     rows, pid, port = [], None, None
+    appid = None
     own = saves is not None
     try:
         apply_settings(setup, saves)
@@ -962,8 +963,13 @@ def play(chosen, setup, run, saves, bindings, flags):
             log(f'starting Celeste ({APP})')
             # steam_appid.txt makes Steamworks skip the relaunch through Steam, so no "Play anyway"
             # dialog when Steam is offline; removed again in the finally block
-            with open(APPID, 'w') as f:
-                f.write('504230\n')
+            try:
+                appid = open(APPID, 'x+b')
+            except FileExistsError:
+                pass   # Steam or the user already provided one
+            else:
+                appid.write(b'504230\n')
+                appid.flush()
             subprocess.run(['open', '--env', f'EVEREST_SAVEPATH={os.path.join(run, "save")}', APP], check=True)
             wait = 180
         if not wait_rc(port, wait):
@@ -978,10 +984,18 @@ def play(chosen, setup, run, saves, bindings, flags):
             except Exception as e:  # noqa: BLE001 - keep going, report it
                 rows.append({'name': sc['name'], 'what': sc.get('what', ''), 'shots': [], 'problems': [f'crashed: {e}']})
     finally:
-        if '--keep-open' not in flags or not pid:
-            quit_game(pid or game_pid(), port)
-        if os.path.exists(APPID):
-            os.remove(APPID)
+        try:
+            if '--keep-open' not in flags or not pid:
+                quit_game(pid or game_pid(), port)
+        finally:
+            if appid is not None:
+                with appid:
+                    appid.seek(0)
+                    try:
+                        if os.path.samestat(os.fstat(appid.fileno()), os.lstat(APPID)) and appid.read(8) == b'504230\n':
+                            os.remove(APPID)
+                    except FileNotFoundError:
+                        pass
     return rows
 
 

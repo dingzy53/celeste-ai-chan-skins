@@ -266,6 +266,53 @@ class SavesSafety(unittest.TestCase):
         self.assertEqual(self.r('1.celeste'), 'current progress')
 
 
+class Launch(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.run_dir = Path(tmp.name)
+        self.appid = self.run_dir / 'steam_appid.txt'
+        self.enterContext(patch.object(T, 'APPID', str(self.appid)))
+        self.enterContext(patch.object(T, 'apply_settings'))
+        self.enterContext(patch.object(T, 'debug_port', return_value=1234))
+        self.enterContext(patch.object(T, 'wait_rc', return_value=True))
+        self.enterContext(patch.object(T, 'game_pid', return_value=123))
+        self.enterContext(patch.object(T, 'quit_game'))
+        self.enterContext(patch.object(T, 'is_isolated', return_value=True))
+        self.commands = self.enterContext(patch.object(T.subprocess, 'run'))
+        self.commands.return_value.returncode = 0
+
+    def play(self, own=True):
+        saves = self.run_dir if own else None
+        return T.play([], {'boot_wait': 0}, self.run_dir, saves, {}, set())
+
+    def test_existing_appid_is_untouched_even_when_not_launching(self):
+        for own in (True, False):
+            with self.subTest(own=own):
+                self.appid.write_text('mine\n')
+                self.play(own)
+                self.assertEqual(self.appid.read_text(), 'mine\n')
+
+    def test_dont_follow_an_appid_symlink(self):
+        user_file = self.run_dir / 'user-file'
+        user_file.write_text('mine')
+        self.appid.symlink_to(user_file)
+        self.play()
+        self.assertEqual(user_file.read_text(), 'mine')
+        self.assertTrue(self.appid.is_symlink())
+
+    def test_cleanup_only_removes_the_file_it_created(self):
+        self.play()
+        self.assertFalse(self.appid.exists())
+        def replace(*args):
+            self.appid.unlink()
+            self.appid.write_text('new')
+            return True
+        with patch.object(T, 'wait_rc', side_effect=replace):
+            self.play()
+        self.assertEqual(self.appid.read_text(), 'new')
+
+
 class Compare(unittest.TestCase):
     def test_compare(self):
         tmp = tempfile.mkdtemp()
