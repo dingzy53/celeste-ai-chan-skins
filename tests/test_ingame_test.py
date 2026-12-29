@@ -254,6 +254,16 @@ class SavesSafety(unittest.TestCase):
         with self.assertRaises(ValueError):
             T.backup(self.run_dir)
 
+    def test_isolation_requires_the_whole_save_path(self):
+        run = self.run_dir + ' with spaces'
+        entry = 'EVEREST_SAVEPATH=' + os.path.join(run, 'save')
+        with patch.object(T.subprocess, 'run') as cmd:
+            for text, ok in [(entry, True), (entry + ' USER=test', True), ('OLD_' + entry, False),
+                             (entry + '-other', False), (entry + ' copy', False)]:
+                with self.subTest(text=text):
+                    cmd.return_value.stdout = 'Celeste ' + text + '\n'
+                    self.assertEqual(T.is_isolated(123, run), ok)
+
     def test_restore_never_truncates_a_live_save_on_copy_failure(self):
         T.backup(self.run_dir)
         self.w('1.celeste', 'current progress')

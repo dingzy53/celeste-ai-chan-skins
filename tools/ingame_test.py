@@ -572,8 +572,11 @@ def write_debug_save(saves, setup):
 
 def is_isolated(pid, run):
     """True if the running game really got the run's own save folder."""
+    if not pid:
+        return False
     env = subprocess.run(['ps', 'eww', '-o', 'command=', '-p', str(pid)], capture_output=True, text=True).stdout
-    return f'EVEREST_SAVEPATH={os.path.join(run, "save")}' in env
+    entry = re.escape('EVEREST_SAVEPATH=' + os.path.join(run, 'save'))
+    return bool(re.search(r'(?<!\S)' + entry + r'(?=\s+[A-Za-z_]\w*=|\s*$)', env))
 
 
 def apply_settings(setup, saves=None):
