@@ -481,7 +481,7 @@ def quit_game(pid, port=None):
     """Close the game. First the console `exit` command (Engine.Exit on the game's own thread, a clean
     shutdown); a signal is only the fallback: on SIGTERM Celeste tears SDL down off the main thread,
     AppKit aborts, and macOS shows a "quit unexpectedly" dialog that someone has to click away."""
-    if not pid:
+    if not pid or game_pid() != pid:
         return
     if port:
         try:
@@ -489,15 +489,19 @@ def quit_game(pid, port=None):
         except Exception:  # noqa: BLE001 - the game may close before it answers
             pass
         for _ in range(40):
-            if not game_pid():
+            if game_pid() != pid:
                 return
             time.sleep(0.5)
+        if game_pid() != pid:
+            return
         log('console exit did not close the game; sending SIGTERM')
     subprocess.run(['kill', '-TERM', str(pid)])
     for _ in range(40):
-        if not game_pid():
+        if game_pid() != pid:
             return
         time.sleep(0.5)
+    if game_pid() != pid:
+        return
     subprocess.run(['kill', '-KILL', str(pid)])
     time.sleep(1)
 
@@ -977,19 +981,24 @@ def play(chosen, setup, run, saves, bindings, flags):
             wait = 180
         if not wait_rc(port, wait):
             raise RuntimeError(f'DebugRC did not answer on port {port} within {wait} s')
-        pid = game_pid()
-        if own and not is_isolated(pid, run):
+        candidate = game_pid()
+        if not candidate:
+            raise RuntimeError('DebugRC answered but the Celeste process was not found')
+        if own and not is_isolated(candidate, run):
             raise RuntimeError('the game does not use the run\'s own save folder: stopped before any key press')
+        pid = candidate
         time.sleep(setup.get('boot_wait', 5))
         for sc in chosen:
+            if game_pid() != pid:
+                raise RuntimeError('Celeste exited or restarted during the run')
             try:
                 rows.append(run_scenario(sc, pid, port, bindings, run, '--update-golden' in flags, own))
             except Exception as e:  # noqa: BLE001 - keep going, report it
                 rows.append({'name': sc['name'], 'what': sc.get('what', ''), 'shots': [], 'problems': [f'crashed: {e}']})
     finally:
         try:
-            if '--keep-open' not in flags or not pid:
-                quit_game(pid or game_pid(), port)
+            if pid and '--keep-open' not in flags:
+                quit_game(pid, port)
         finally:
             if appid is not None:
                 with appid:

@@ -287,7 +287,7 @@ class Launch(unittest.TestCase):
         self.enterContext(patch.object(T, 'debug_port', return_value=1234))
         self.enterContext(patch.object(T, 'wait_rc', return_value=True))
         self.enterContext(patch.object(T, 'game_pid', return_value=123))
-        self.enterContext(patch.object(T, 'quit_game'))
+        self.quit = self.enterContext(patch.object(T, 'quit_game'))
         self.enterContext(patch.object(T, 'is_isolated', return_value=True))
         self.commands = self.enterContext(patch.object(T.subprocess, 'run'))
         self.commands.return_value.returncode = 0
@@ -302,6 +302,14 @@ class Launch(unittest.TestCase):
                 self.appid.write_text('mine\n')
                 self.play(own)
                 self.assertEqual(self.appid.read_text(), 'mine\n')
+
+    def test_failure_before_a_verified_launch_cannot_quit_another_game(self):
+        with patch.object(T, 'apply_settings', side_effect=OSError), self.assertRaises(OSError):
+            self.play()
+        self.quit.assert_not_called()
+        with patch.object(T, 'is_isolated', return_value=False), self.assertRaises(RuntimeError):
+            self.play()
+        self.quit.assert_not_called()
 
     def test_dont_follow_an_appid_symlink(self):
         user_file = self.run_dir / 'user-file'
@@ -321,6 +329,21 @@ class Launch(unittest.TestCase):
         with patch.object(T, 'wait_rc', side_effect=replace):
             self.play()
         self.assertEqual(self.appid.read_text(), 'new')
+
+
+class Shutdown(unittest.TestCase):
+    def test_do_not_signal_a_stale_pid(self):
+        with patch.object(T.subprocess, 'run') as command, patch.object(T, 'game_pid', return_value=4321), \
+                patch.object(T.time, 'sleep'), patch.object(T, 'rc') as rc:
+            T.quit_game(1234, 123)
+            command.assert_not_called()
+            rc.assert_not_called()
+
+    def test_recheck_before_forced_kill(self):
+        with patch.object(T.subprocess, 'run') as command, patch.object(T, 'game_pid', side_effect=[1234, 4321]), \
+                patch.object(T.time, 'sleep'):
+            T.quit_game(1234)
+            command.assert_called_once_with(['kill', '-TERM', '1234'])
 
 
 class Compare(unittest.TestCase):
