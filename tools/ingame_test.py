@@ -883,59 +883,72 @@ def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
         res['shots'].append((label, p, status))
         log(f'[{name}] shot {label}: {status}')
 
-    for st in sc.get('steps', []):
-        verb, *args = st.split()
-        if verb == 'wait':
-            time.sleep(float(args[0]))
-        elif verb == 'press':
-            press(key_codes(args[0], bindings), float(args[1]) if len(args) > 1 else 0.08, pid)
-        elif verb == 'down':   # hold keys across the next steps (released by up, or at the end)
-            codes = key_codes(args[0], bindings)
-            key_event(codes, True, pid)
-            held.extend(codes)
-        elif verb == 'up':
-            codes = key_codes(args[0], bindings)
-            key_event(codes, False)
-            held[:] = [c for c in held if c not in codes]
-        elif verb == 'console':
-            rc(port, 'console', command=' '.join(args))
-        elif verb == 'respawn':
-            rc(port, 'respawn')
-        elif verb == 'record':   # runs alongside the next steps; ffmpeg needs about a second to start
-            recs.append((args[0], record(pid, os.path.join(d, args[0] + '.mp4'), float(args[1]))))
-            log(f'[{name}] recording {args[0]} for {args[1]} s')
-        elif verb == 'tp':
-            q = {'area': sc['area'], 'side': side, 'level': args[0]}
-            if len(args) == 3:
-                q.update(x=args[1], y=args[2])
-            rc(port, 'tp', **q)
-        elif verb == 'breathe':
-            part = breathe(pid, key_codes('Confirm', bindings), float(args[0]))
-            log(f'[{name}] breathing game: feather in the frame {part or 0:.0%} of the time')
-            if part is None:
-                res['problems'].append('the breathing game did not show up')
-        elif verb == 'seek':
-            keys = [key_codes(k, bindings) for k in (args[3] if len(args) > 3 else 'Confirm').split(',')]
-            if not seek(pid, keys, args[1], float(args[2]), os.path.join(d, args[0] + '.png')):
-                res['problems'].append(f'{args[1]} did not come up within {args[2]} s')
-            shot(args[0], args[1], taken=True)
-        elif verb == 'checkpoints':
-            if not own:   # leaving the level is only safe where there is no save slot to load
-                res['problems'].append('checkpoints skipped: only in a game this tool started itself')
-                continue
-            open_checkpoints(bindings, pid)
-            for i, art in enumerate(args):
-                if i:
-                    press(key_codes('MenuRight', bindings), 0.08, pid)
-                    time.sleep(0.9)
-                shot(art, 'Checkpoints/' + art)
-        elif verb == 'shot':
-            shot(*args)
-    if held:
-        key_event(held, False)
-    for rec, proc in recs:
-        if proc.wait(timeout=120) != 0:
-            res['problems'].append(f'recording {rec} failed (ffmpeg exit {proc.returncode})')
+    try:
+        try:
+            for st in sc.get('steps', []):
+                verb, *args = st.split()
+                if verb == 'wait':
+                    time.sleep(float(args[0]))
+                elif verb == 'press':
+                    press(key_codes(args[0], bindings), float(args[1]) if len(args) > 1 else 0.08, pid)
+                elif verb == 'down':   # hold keys across the next steps (released by up, or at the end)
+                    codes = key_codes(args[0], bindings)
+                    key_event(codes, True, pid)
+                    held.extend(codes)
+                elif verb == 'up':
+                    codes = key_codes(args[0], bindings)
+                    key_event(codes, False)
+                    held[:] = [c for c in held if c not in codes]
+                elif verb == 'console':
+                    rc(port, 'console', command=' '.join(args))
+                elif verb == 'respawn':
+                    rc(port, 'respawn')
+                elif verb == 'record':   # runs alongside the next steps; ffmpeg needs about a second to start
+                    recs.append((args[0], record(pid, os.path.join(d, args[0] + '.mp4'), float(args[1]))))
+                    log(f'[{name}] recording {args[0]} for {args[1]} s')
+                elif verb == 'tp':
+                    q = {'area': sc['area'], 'side': side, 'level': args[0]}
+                    if len(args) == 3:
+                        q.update(x=args[1], y=args[2])
+                    rc(port, 'tp', **q)
+                elif verb == 'breathe':
+                    part = breathe(pid, key_codes('Confirm', bindings), float(args[0]))
+                    log(f'[{name}] breathing game: feather in the frame {part or 0:.0%} of the time')
+                    if part is None:
+                        res['problems'].append('the breathing game did not show up')
+                elif verb == 'seek':
+                    keys = [key_codes(k, bindings) for k in (args[3] if len(args) > 3 else 'Confirm').split(',')]
+                    if not seek(pid, keys, args[1], float(args[2]), os.path.join(d, args[0] + '.png')):
+                        res['problems'].append(f'{args[1]} did not come up within {args[2]} s')
+                    shot(args[0], args[1], taken=True)
+                elif verb == 'checkpoints':
+                    if not own:   # leaving the level is only safe where there is no save slot to load
+                        res['problems'].append('checkpoints skipped: only in a game this tool started itself')
+                        continue
+                    open_checkpoints(bindings, pid)
+                    for i, art in enumerate(args):
+                        if i:
+                            press(key_codes('MenuRight', bindings), 0.08, pid)
+                            time.sleep(0.9)
+                        shot(art, 'Checkpoints/' + art)
+                elif verb == 'shot':
+                    shot(*args)
+        finally:
+            if held:
+                key_event(held, False)
+        for rec, proc in recs:
+            if proc.wait(timeout=120) != 0:
+                res['problems'].append(f'recording {rec} failed (ffmpeg exit {proc.returncode})')
+    except BaseException:
+        for _, proc in recs:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+        raise
     return res
 
 

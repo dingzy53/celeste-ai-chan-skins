@@ -375,6 +375,36 @@ class Inputs(unittest.TestCase):
                          [call(None, 1, True), call(None, 1, False)])
 
 
+class Scenarios(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.run_dir = tmp.name
+        self.enterContext(patch.object(T.time, 'sleep'))
+        self.enterContext(patch.object(T, 'game_pid', return_value=123))
+        self.enterContext(patch.object(T, 'front_pid', return_value=123))
+        self.enterContext(patch.object(T, 'focus'))
+        self.enterContext(patch.object(T, 'rc', return_value=RoomMatch.SES))
+        self.keys = self.enterContext(patch.object(T, 'key_event'))
+        self.record = self.enterContext(patch.object(T, 'record'))
+        self.shot = self.enterContext(patch.object(T, 'screenshot'))
+        self.enterContext(patch.object(T, 'GOLDEN', os.path.join(tmp.name, 'golden')))
+
+    def scenario(self, steps, *, side='A', update=False):
+        sc = dict(area='Celeste/1-ForsakenCity', side=side, level='10z', name='example', steps=steps)
+        return T.run_scenario(sc, 123, 1234, BINDINGS, self.run_dir, update)
+
+    def test_crash_releases_holds_and_stops_recording(self):
+        self.shot.side_effect = RuntimeError('capture failed')
+        proc = self.record.return_value
+        proc.poll.return_value = None
+        with self.assertRaises(RuntimeError):
+            self.scenario(['down Up', 'record demo 30', 'shot hello'])
+        self.assertEqual(self.keys.call_args_list[-1].args[:2], ([T.MAC_KEYS['W']], False))
+        proc.terminate.assert_called_once()
+        proc.wait.assert_called()
+
+
 class Compare(unittest.TestCase):
     def test_compare(self):
         tmp = tempfile.mkdtemp()
