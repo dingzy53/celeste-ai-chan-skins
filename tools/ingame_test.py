@@ -32,6 +32,7 @@ Needs: Accessibility + Screen Recording permission for the terminal (key events,
 """
 import os, sys, re, glob, time, json, fnmatch, shutil, hashlib, subprocess, tempfile, tomllib, urllib.request, urllib.parse
 from datetime import datetime
+import math
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from celeste_data import ROOT, MOD, read_yaml, read_map  # noqa: E402
@@ -128,6 +129,8 @@ def expected_art(sc):
     """The pictures a scenario checks by itself (find_art.py): 'Checkpoints/2_3', 'Portraits/selfie', …"""
     out = []
     for st in sc.get('steps', []):
+        if not isinstance(st, str) or not st.strip():
+            continue
         verb, *args = st.split()
         if verb == 'checkpoints':
             out += ['Checkpoints/' + a for a in args]
@@ -195,6 +198,11 @@ def check_art(arts):
 
 def validate(scen, bindings):
     """Problems with one scenario: unknown area, missing room, bad steps, unbound keys."""
+    def duration(text, positive=False):
+        value = float(text)
+        if not math.isfinite(value) or value < 0 or (positive and value == 0):
+            raise ValueError('invalid duration in seconds')
+
     errs = []
     if not re.fullmatch(r'[\w-]+', scen.get('name', '')):
         errs.append('scenario name must be letters, digits, _ or -')
@@ -214,18 +222,24 @@ def validate(scen, bindings):
         if scen.get('level') and os.path.exists(mp) and scen['level'] not in read_map(mp):
             errs.append(f'room "{scen["level"]}" is not in {os.path.basename(mp)}')
     for st in scen.get('steps', []):
-        verb, *args = st.split()
         try:
+            if not isinstance(st, str) or not st.strip():
+                raise ValueError('expected a nonempty step')
+            verb, *args = st.split()
             if verb == 'wait':
-                float(args[0])
+                if len(args) != 1:
+                    raise ValueError('wait SECONDS')
+                duration(args[0])
             elif verb in ('down', 'up'):
                 if len(args) != 1:
                     raise ValueError(f'{verb} ACTION[+ACTION]')
                 key_codes(args[0], bindings)
             elif verb == 'press':
+                if len(args) not in (1, 2):
+                    raise ValueError('press ACTION[+ACTION] [SECONDS]')
                 key_codes(args[0], bindings)
                 if len(args) > 1:
-                    float(args[1])
+                    duration(args[1])
             elif verb == 'shot':
                 if len(args) not in (1, 2) or not re.fullmatch(r'[\w-]+', args[0]):
                     raise ValueError('shot needs a name of letters, digits, _ or - (then the picture to look for)')
@@ -234,11 +248,14 @@ def validate(scen, bindings):
                 if len(args) not in (3, 4) or not re.fullmatch(r'[\w-]+', args[0]):
                     raise ValueError('seek NAME PICTURE SECONDS [ACTION,ACTION…]')
                 check_art(args[1:2])
-                float(args[2])
+                duration(args[2], positive=True)
                 for k in (args[3] if len(args) > 3 else 'Confirm').split(','):
                     key_codes(k, bindings)
             elif verb == 'breathe':
-                float(args[0])
+                if len(args) != 1:
+                    raise ValueError('breathe SECONDS')
+                duration(args[0], positive=True)
+                key_codes('Confirm', bindings)
             elif verb == 'checkpoints':
                 if not args:
                     raise ValueError('checkpoints PICTURE [PICTURE …]')
@@ -247,18 +264,28 @@ def validate(scen, bindings):
                     if x.split('_')[0] != pre:
                         raise ValueError(f'{x} is not a checkpoint of {short} side {side} ({pre}…)')
                 check_art(['Checkpoints/' + x for x in args])
+                for action in ('Pause', 'MenuUp', 'Confirm'):
+                    key_codes(action, bindings)
+                if len(args) > 1:
+                    key_codes('MenuRight', bindings)
             elif verb == 'record':
                 if len(args) != 2 or not re.fullmatch(r'[\w-]+', args[0]):
                     raise ValueError('record NAME SECONDS')
-                float(args[1])
+                duration(args[1], positive=True)
             elif verb == 'tp':
                 if len(args) not in (1, 3):
                     raise ValueError('tp LEVEL [x y]')
+                if not all(math.isfinite(float(c)) for c in args[1:]):
+                    raise ValueError('invalid coordinates')
             elif verb == 'console':
+                if not args:
+                    raise ValueError('console COMMAND')
                 # these leave the level for the title screen, where the next key press opens the file
                 # select with save slot 1 highlighted: a Confirm there would load the player's own save
                 if args and args[0].lower() in ('overworld', 'mainmenu', 'titlescreen', 'returntomap'):
                     raise ValueError(f'console {args[0]} leads to the file select (save slot 1): not allowed')
+            elif verb == 'respawn' and args:
+                raise ValueError('respawn takes no arguments')
             elif verb != 'respawn':
                 raise ValueError(f'unknown step "{verb}"')
             labels = args if verb == 'checkpoints' else args[:1] if verb in ('shot', 'seek', 'record') else []
@@ -1102,6 +1129,12 @@ def main():
     if full and (names or any(x is not None for x in (scen_file, skin, sil, gen))):
         sys.exit('--full runs everything with the skins of the scenario files: leave out names and other options')
     setup, scenarios = load_all() if full else load_scenarios(scen_file)
+    if not scenarios or any(not isinstance(s.get('name'), str) for s in scenarios):
+        print('expected at least one named scenario')
+        return 1
+    if len({s['name'].casefold() for s in scenarios}) != len(scenarios):
+        print('scenario names must be unique')
+        return 1
     if gen is not None:
         setup['general_skins'] = [g for g in gen.split(',') if g]
     if skin:

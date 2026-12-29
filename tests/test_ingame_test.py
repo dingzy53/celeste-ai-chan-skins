@@ -14,6 +14,13 @@ HAVE_MAPS = os.path.isdir(os.path.join(T.RES, 'Content', 'Maps'))
 
 
 class CommandLine(unittest.TestCase):
+    def test_duplicate_scenarios_cannot_hide_an_invalid_step(self):
+        scen = dict(area='Celeste/1-ForsakenCity', name='same', steps=['wait 1'])
+        with patch.object(sys, 'argv', ['test', '--dry-run']), \
+                patch.object(T, 'load_scenarios', return_value=({}, [dict(scen, steps=['unknown']), scen])), \
+                patch.object(T, 'installed_versions', return_value={}), patch.object(T, 'read_bindings', return_value={}):
+            self.assertEqual(T.main(), 1)
+
     def test_malformed_options_stop_before_a_run_or_restore(self):
         for args in (['--install', '--dry-run'], ['--player-skin', '--dry-run'], ['--scenarios'],
                      ['--restore', 'old', '--dry-run'], ['--install', 'unknown'],
@@ -54,6 +61,21 @@ class Validate(unittest.TestCase):
                        dict(steps=['seek x Checkpoints 1']), dict(steps=['shot x', 'shot x'])):
             with self.subTest(change=change):
                 self.assertTrue(T.validate({**s, **change}, BINDINGS))
+
+    def test_invalid_steps_fail_in_validation(self):
+        for step in ('', 'wait NaN', 'wait -1', 'wait 100 extra', 'breathe inf', 'press Talk -2',
+                     'press Talk 0.1 extra', 'record test -3', 'seek img Portraits/selfie 0',
+                     'tp end_2 x y', 'console', 'respawn extra'):
+            with self.subTest(step=step):
+                sc = dict(name='x', area='Celeste/2-OldSite', steps=[step])
+                self.assertTrue(T.validate(sc, BINDINGS))
+                self.assertIsInstance(T.expected_art(sc), list)
+
+    def test_implicit_bindings_are_checked_before_play(self):
+        for step in ('breathe 30', 'checkpoints 2 2_3'):
+            with self.subTest(step=step):
+                sc = dict(name='x', area='Celeste/2-OldSite', steps=[step])
+                self.assertTrue(T.validate(sc, {}))
 
     def test_no_console_to_file_select(self):
         # `console overworld` reaches the file select, where a key press could load the player's slot 1
