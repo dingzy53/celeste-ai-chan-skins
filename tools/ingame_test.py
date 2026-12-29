@@ -765,6 +765,37 @@ def zip_plan():
     return new, old
 
 
+def install_zips(new, old):
+    # Stage on the same volume. Roll back the whole set if a rename fails, a
+    # loose duplicate is still enabled, or a new archive is blacklisted.
+    stage = tempfile.mkdtemp(dir=MODS, prefix='.install-')
+    saved, placed = [], []
+    try:
+        for f in new.values():
+            shutil.copy2(os.path.join(ROOT, 'dist', f), stage)
+        for f in old:
+            os.replace(os.path.join(MODS, f), os.path.join(stage, 'old-' + f))
+            saved.append(f)
+        for f in new.values():
+            os.replace(os.path.join(stage, f), os.path.join(MODS, f))
+            placed.append(f)
+        active = installed_versions()
+        for name, f in new.items():
+            if [p for p, _ in active.get(name, [])] != [f]:
+                raise RuntimeError(f'check for duplicate or blacklisted copies of {name}')
+    except BaseException:
+        # Keep the backup directory if recovery itself is interrupted.
+        for f in placed:
+            os.remove(os.path.join(MODS, f))
+        for f in saved:
+            os.replace(os.path.join(stage, 'old-' + f), os.path.join(MODS, f))
+        shutil.rmtree(stage)
+        raise
+    shutil.rmtree(stage)
+    for f in placed:
+        log(f'installed {f}')
+
+
 def install(mode):
     """Install the build. Returns True when dev folders (tools/dev_sync.sh) were taken out for a zip run,
     so the caller puts them back afterwards."""
@@ -777,14 +808,7 @@ def install(mode):
             log('dev folders found: tools/dev_sync.sh off for this run (put back afterwards)')
             subprocess.run([os.path.join(ROOT, 'tools', 'dev_sync.sh'), 'off'], check=True)
             dev_was_on = True
-        for f in old:
-            os.remove(os.path.join(MODS, f))
-        for f in new.values():
-            shutil.copy2(os.path.join(ROOT, 'dist', f), MODS)
-            log(f'installed {f}')
-        dup = {k: v for k, v in installed_versions().items() if len(v) > 1}
-        if dup:
-            raise RuntimeError(f'more than one copy installed: {dup}')
+        install_zips(new, old)
     elif mode == 'sync':
         subprocess.run([os.path.join(ROOT, 'tools', 'dev_sync.sh')], check=True)
     return dev_was_on

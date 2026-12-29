@@ -67,3 +67,26 @@ class Install(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             T.install('zip')
         self.assertEqual(other.read_text(), 'mine')
+
+    def test_missing_build_leaves_originals_installed(self):
+        old = archive(self.mods / 'old.zip', manifest(T.OUR_MODS[0], '1.0.0'))
+        (self.dist / (T.OUR_MODS[-1] + '-1.2.3.zip')).unlink()
+        with self.assertRaises(OSError):
+            T.install('zip')
+        self.assertEqual(list(self.mods.iterdir()), [old])
+
+    def test_blacklisted_new_zip_rolls_back_the_whole_update(self):
+        old = archive(self.mods / 'old.zip', manifest(T.OUR_MODS[-1], '1.0.0'))
+        bl = self.mods / 'blacklist.txt'
+        bl.write_text(T.OUR_MODS[-1] + '-1.2.3.zip\n')
+        with self.assertRaises(RuntimeError):
+            T.install('zip')
+        self.assertEqual(set(self.mods.iterdir()), {old, bl})
+        self.assertEqual(T.installed_versions(), {T.OUR_MODS[-1]: [('old.zip', '1.0.0')]})
+
+    def test_successful_update_replaces_previous_and_renamed_copies(self):
+        archive(self.mods / 'old.zip', manifest(T.OUR_MODS[0], '1.0.0'))
+        archive(self.mods / (T.OUR_MODS[0] + '-1.2.3.zip'), manifest(T.OUR_MODS[0]))
+        T.install('zip')
+        self.assertEqual(set(self.mods.iterdir()), {self.mods / f.name for f in self.dist.iterdir()})
+        self.assertEqual(set(T.installed_versions()), set(T.OUR_MODS))
