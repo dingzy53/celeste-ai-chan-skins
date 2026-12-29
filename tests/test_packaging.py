@@ -155,3 +155,29 @@ esac""")
         nested.mkdir(parents=True)
         res = self.script('backup_local.sh')
         self.assertEqual(res.returncode, 0, res.stderr)
+
+
+class Release(Scripts):
+    def test_package_name_cannot_write_outside_dist(self):
+        outside = self.root / 'Skin-1.2.3.zip'
+        outside.write_text('mine')
+        (self.root / 'mod/everest.yaml').write_text('- Name: ../Skin\n  Version: 1.2.3\n')
+        res = self.script('build_release.sh')
+        self.assertEqual(outside.read_bytes(), b'mine')
+        self.assertNotEqual(res.returncode, 0)
+
+    def test_package_does_not_follow_external_links(self):
+        other = self.base / 'local'
+        other.write_text('private')
+        (self.root / 'mod/Dialog').symlink_to(other)
+        res = self.script('build_release.sh')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertFalse(list((self.root / 'dist').glob('*.zip')))
+
+    def test_dist_link_cannot_replace_an_unrelated_zip(self):
+        (self.root / 'dist').symlink_to(self.base)
+        old = self.base / 'Skin-1.2.3.zip'
+        old.write_text('mine')
+        res = self.script('build_release.sh')
+        self.assertEqual(old.read_bytes(), b'mine')
+        self.assertNotEqual(res.returncode, 0)
