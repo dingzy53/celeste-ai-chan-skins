@@ -247,3 +247,19 @@ class DevSync(Scripts):
         res = self.script('dev_sync.sh')
         self.assertTrue((other / 'notes').exists())
         self.assertNotEqual(res.returncode, 0)
+
+    def test_uninstall_never_writes_to_a_preexisting_temp_path(self):
+        outside = self.game / 'notes'
+        outside.write_text('mine')
+        (self.mods / 'blacklist.txt.tmp').symlink_to(outside)
+        (self.mods / 'blacklist.txt').write_text('Other.zip\n')
+        res = self.script('dev_sync.sh', 'off')
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(outside.read_text(), 'mine')
+        self.assertFalse((self.mods / 'blacklist.txt').is_symlink())
+
+    def test_refuse_linked_blacklist_or_state(self):
+        path = self.mods / 'blacklist.txt'
+        path.symlink_to(self.game / 'user-file')
+        res = self.script('dev_sync.sh', 'off')
+        self.assertNotEqual(res.returncode, 0)

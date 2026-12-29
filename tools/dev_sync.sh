@@ -21,6 +21,11 @@ fail() { echo "$1" >&2; exit 1; }
 names() { sed -n 's/^- Name: //p' "$1/everest.yaml" | tr -d '\r'; }
 
 # Check every destination before the first rsync --delete or rm.
+for f in "$BL" "$STATE"; do
+  if [ -L "$f" ] || { [ -e "$f" ] && [ ! -f "$f" ]; }; then
+    fail "expected an ordinary file: $f"
+  fi
+done
 for d in mod mod_names mod_story; do
   [ -f "$d/everest.yaml" ] || fail "missing $d/everest.yaml"
   N=$(names "$d")
@@ -47,12 +52,15 @@ if [ "$1" = "off" ]; then
     rm -rf "$MODS/$(names "$d")_dev"
   done
   if [ -f "$BL" ]; then
+    tmp=$(mktemp "$BL.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
     awk -v m="$MARK" -v st="$STATE" '
       BEGIN { while ((getline l < st) > 0) added[l] = 1 }
       $0 == m { skip = 1; next }
       skip { skip = 0; next }
       ($0 in added) { next }
-      { print }' "$BL" > "$BL.tmp" && mv "$BL.tmp" "$BL"
+      { print }' "$BL" > "$tmp"
+    mv "$tmp" "$BL"
   fi
   rm -f "$STATE"
   echo "dev folders removed; zips enabled again"
