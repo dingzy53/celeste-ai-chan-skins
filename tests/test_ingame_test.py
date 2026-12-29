@@ -47,6 +47,14 @@ class Validate(unittest.TestCase):
         errs = T.validate(s, BINDINGS)
         self.assertEqual(len(errs), 4, errs)
 
+    def test_scenario_paths_are_single_names(self):
+        s = dict(name='x', area='Celeste/2-OldSite', level='end_2', steps=[])
+        for change in (dict(name='../outside'), dict(name=''), dict(player_skin='x/../../outside'),
+                       dict(steps=['checkpoints 2_a/../../bad']), dict(steps=['shot x Portraits/../../other']),
+                       dict(steps=['seek x Checkpoints 1']), dict(steps=['shot x', 'shot x'])):
+            with self.subTest(change=change):
+                self.assertTrue(T.validate({**s, **change}, BINDINGS))
+
     def test_no_console_to_file_select(self):
         # `console overworld` reaches the file select, where a key press could load the player's slot 1
         s = {'name': 'x', 'area': 'Celeste/2-OldSite', 'level': 'end_2',
@@ -428,6 +436,16 @@ class Scenarios(unittest.TestCase):
         with patch('find_art.check', return_value=('match', None)):
             self.scenario(['shot test Portraits/selfie'], update=True)
         self.assertEqual(golden.read_text(), 'new')
+
+    def test_linked_golden_folder_cannot_redirect_writes(self):
+        target = Path(self.run_dir, 'other')
+        target.mkdir()
+        Path(T.GOLDEN).mkdir()
+        Path(T.GOLDEN, 'example').symlink_to(target)
+        self.shot.side_effect = lambda pid, p, crop: Path(p).write_text('new')
+        with self.assertRaises(ValueError):
+            self.scenario(['shot test'], update=True)
+        self.assertFalse((target / 'test.png').exists())
 
 
 class Compare(unittest.TestCase):

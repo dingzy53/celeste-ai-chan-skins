@@ -187,7 +187,7 @@ def key_codes(spec, bindings):
 def check_art(arts):
     import find_art
     for x in arts:
-        if x.split('/')[0] not in find_art.KINDS:
+        if not re.fullmatch(r'[\w-]+/[\w-]+', x) or x.split('/')[0] not in find_art.KINDS:
             raise ValueError(f'cannot look for {x}: only pictures of {", ".join(find_art.KINDS)}')
         if os.path.isdir(find_art.VANILLA) and not os.path.exists(find_art.source(x)):
             raise ValueError(f'no picture {x}')
@@ -196,6 +196,11 @@ def check_art(arts):
 def validate(scen, bindings):
     """Problems with one scenario: unknown area, missing room, bad steps, unbound keys."""
     errs = []
+    if not re.fullmatch(r'[\w-]+', scen.get('name', '')):
+        errs.append('scenario name must be letters, digits, _ or -')
+    if 'player_skin' in scen and re.search(r'[/\\\r\n]', scen['player_skin']):
+        errs.append('player skin cannot contain a path or line break')
+    outputs = set()
     sid = scen.get('area', '')
     side = scen.get('side', 'A')
     short = sid.split('/', 1)[-1]
@@ -256,6 +261,12 @@ def validate(scen, bindings):
                     raise ValueError(f'console {args[0]} leads to the file select (save slot 1): not allowed')
             elif verb != 'respawn':
                 raise ValueError(f'unknown step "{verb}"')
+            labels = args if verb == 'checkpoints' else args[:1] if verb in ('shot', 'seek', 'record') else []
+            for label in labels:
+                filename = label.casefold() + ('.mp4' if verb == 'record' else '.png')
+                if filename in outputs:
+                    raise ValueError(f'repeated output name: {filename}')
+                outputs.add(filename)
         except (ValueError, IndexError) as e:
             errs.append(f'step "{st}": {e}')
     return errs
@@ -955,6 +966,8 @@ def run_scenario(sc, pid, port, bindings, run, update_golden, own=True):
         raise
     if update_golden and not res['problems'] and res['shots']:
         target = os.path.join(GOLDEN, name)
+        if os.path.islink(GOLDEN) or os.path.islink(target):
+            raise ValueError('refusing to update a linked golden folder')
         os.makedirs(target, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=target) as stage:
             for label, p, _ in res['shots']:
