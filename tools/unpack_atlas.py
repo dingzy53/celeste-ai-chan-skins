@@ -12,6 +12,17 @@ import struct, sys, os
 from PIL import Image
 
 
+def atlas_path(root, name):
+    """Use slash or backslash separators, but never traverse a link or leave the atlas."""
+    parts = name.replace('\\', '/').split('/')
+    if any(p in ('', '.', '..') or ':' in p for p in parts):
+        raise ValueError(f'invalid atlas path: {name}')
+    path = os.path.join(os.path.realpath(root), *parts)
+    if os.path.realpath(path) != path:
+        raise ValueError(f'linked atlas path: {name}')
+    return path
+
+
 class R:
     def __init__(self, b):
         self.b, self.p = b, 0
@@ -59,7 +70,7 @@ def read_data(path):
 
 def loose_frames(adir, name):
     """{path: (w, h, fx, fy, fw, fh)} from a loose atlas's .meta (paths use '/')."""
-    with open(os.path.join(adir, name + '.meta'), 'rb') as fh:
+    with open(atlas_path(adir, name + '.meta'), 'rb') as fh:
         r = R(fh.read())
     r.i32(); r.s(); r.i32()
     out = {}
@@ -79,9 +90,9 @@ def loose(root, outdir, prefixes, frames=None):
             path = os.path.relpath(os.path.join(d, f), root).replace(os.sep, '/')
             if not f.endswith('.data') or (prefixes and not any(path.startswith(pp) for pp in prefixes)):
                 continue
-            dst = os.path.join(outdir, path[:-5] + '.png')
+            dst = atlas_path(outdir, path[:-5] + '.png')
             os.makedirs(os.path.dirname(dst), exist_ok=True)
-            img = read_data(os.path.join(d, f))
+            img = read_data(atlas_path(root, path))
             fr = frames.get(path[:-5]) if frames is not None else None
             if fr:
                 w, h, fx, fy, fw, fh = fr
@@ -100,10 +111,11 @@ def main():
     args = sys.argv[1:]
     pad = '--pad' in args
     adir, name, outdir, *prefixes = [a for a in args if a != '--pad']
-    if os.path.isdir(os.path.join(adir, name)):  # loose images (Portraits, chapter art)
-        return loose(os.path.join(adir, name), outdir, prefixes,
+    folder = atlas_path(adir, name)
+    if os.path.isdir(folder):  # loose images (Portraits, chapter art)
+        return loose(folder, outdir, prefixes,
                      loose_frames(adir, name) if pad else None)
-    with open(os.path.join(adir, name + '.meta'), 'rb') as fh:
+    with open(atlas_path(adir, name + '.meta'), 'rb') as fh:
         r = R(fh.read())
     r.i32(); r.s(); r.i32()
     count = r.i16()
@@ -117,10 +129,10 @@ def main():
             if prefixes and not any(path.startswith(pp) for pp in prefixes):
                 continue
             if sheet is None:
-                sheet = read_data(os.path.join(adir, dname + '.data'))
+                sheet = read_data(atlas_path(adir, dname + '.data'))
             img = Image.new('RGBA', (fw, fh))
             img.paste(sheet.crop((x, y, x + w, y + h)), (-fx, -fy))
-            dst = os.path.join(outdir, path + '.png')
+            dst = atlas_path(outdir, path + '.png')
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             img.save(dst)
             n_out += 1
