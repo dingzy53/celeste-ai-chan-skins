@@ -209,3 +209,41 @@ class Release(Scripts):
         for name in res.stdout.splitlines():
             with zipfile.ZipFile(self.root / name) as z:
                 self.assertEqual(z.namelist(), ['everest.yaml'])
+
+
+class DevSync(Scripts):
+    def setUp(self):
+        super().setUp()
+        self.game = self.base / 'game'
+        self.env['CELESTE'] = str(self.game)
+        self.mods = self.game / 'Mods'
+        self.mods.mkdir(parents=True)
+
+    def test_dev_off_cannot_remove_an_unrelated_folder(self):
+        foreign = self.mods / 'Skin_dev'
+        foreign.mkdir()
+        (foreign / 'notes').write_text('mine')
+        res = self.script('dev_sync.sh', 'off')
+        self.assertNotEqual(res.returncode, 0)
+        self.assertTrue((foreign / 'notes').is_file())
+
+    def test_check_all_manifests_before_removing_dev_directories(self):
+        outside = self.game / 'Other_dev'
+        outside.mkdir()
+        (self.root / 'mod_story/everest.yaml').write_text('- Name: ../Other\n')
+        good = self.mods / 'Skin_dev'
+        shutil.copytree(self.root / 'mod', good)
+        res = self.script('dev_sync.sh', 'off')
+        self.assertTrue(outside.exists())
+        self.assertTrue(good.exists())
+        self.assertNotEqual(res.returncode, 0)
+
+    @unittest.skipUnless(shutil.which('rsync'), 'needs rsync')
+    def test_sync_does_not_follow_a_dev_link(self):
+        other = self.game / 'other'
+        other.mkdir()
+        (other / 'notes').write_text('mine')
+        (self.mods / 'Skin_dev').symlink_to(other)
+        res = self.script('dev_sync.sh')
+        self.assertTrue((other / 'notes').exists())
+        self.assertNotEqual(res.returncode, 0)

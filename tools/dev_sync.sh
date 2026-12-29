@@ -17,7 +17,21 @@ MARK="# added by celeste-deepseek-chan-skin tools/dev_sync.sh"   # older version
 STATE="$MODS/.celeste-deepseek-chan-skin-dev"   # the blacklist lines this script added (Olympus rewrites the blacklist)
 [ -d "$MODS" ] || { echo "no Mods folder at $MODS"; exit 1; }
 
-names() { sed -n 's/^- Name: //p' "$1/everest.yaml" | head -1; }
+fail() { echo "$1" >&2; exit 1; }
+names() { sed -n 's/^- Name: //p' "$1/everest.yaml" | tr -d '\r'; }
+
+# Check every destination before the first rsync --delete or rm.
+for d in mod mod_names mod_story; do
+  [ -f "$d/everest.yaml" ] || fail "missing $d/everest.yaml"
+  N=$(names "$d")
+  case "$N" in ''|*[!A-Za-z0-9_]*) fail "invalid Name in $d/everest.yaml";; esac
+  dir="$MODS/${N}_dev"
+  [ ! -L "$dir" ] || fail "refusing to follow a linked dev folder: $dir"
+  if [ -e "$dir" ]; then
+    [ -f "$dir/everest.yaml" ] && [ ! -L "$dir/everest.yaml" ] && [ ! -e "$dir/.git" ] &&
+      [ "$(names "$dir")" = "$N" ] || fail "unexpected dev folder: $dir"
+  fi
+done
 # installed zips of mod $1, whatever they are called (Olympus: <Name>.zip, by hand: <Name>-<version>.zip)
 zips_of() {
   for z in "$MODS"/*.zip; do
@@ -30,7 +44,7 @@ zips_of() {
 
 if [ "$1" = "off" ]; then
   for d in mod mod_names mod_story; do
-    [ -f "$d/everest.yaml" ] && rm -rf "$MODS/$(names $d)_dev"
+    rm -rf "$MODS/$(names "$d")_dev"
   done
   if [ -f "$BL" ]; then
     awk -v m="$MARK" -v st="$STATE" '
@@ -46,8 +60,7 @@ if [ "$1" = "off" ]; then
 fi
 
 for d in mod mod_names mod_story; do
-  [ -f "$d/everest.yaml" ] || continue
-  N=$(names $d)
+  N=$(names "$d")
   rsync -a --delete --exclude .DS_Store "$d/" "$MODS/${N}_dev/"
   zips_of "$N" | while IFS= read -r b; do
     if ! grep -qxF "$b" "$BL" 2>/dev/null; then
