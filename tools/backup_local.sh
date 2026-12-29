@@ -31,11 +31,18 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir "$STAGE/tree" "$STAGE/objects"
 
 # Copy the folder (APFS clones: instant, no extra disk), without this repo's .git
-find . -mindepth 1 -maxdepth 1 ! -name .git -exec sh -c '
-  cp -cR "$1" "$2/" 2>/dev/null || cp -R "$1" "$2/"' _ {} "$STAGE/tree" \;
+find . -mindepth 1 -maxdepth 1 ! -name .git -exec sh -ec '
+  dest=$1; shift
+  for f do
+    cp -cR "$f" "$dest/" 2>/dev/null || cp -R "$f" "$dest/"
+  done' _ "$STAGE/tree" {} +
 # git will not store a directory named .git: keep nested ones as `dot-git`
-find "$STAGE/tree" -name .git > "$STAGE/nested"
-while IFS= read -r g; do mv "$g" "$(dirname "$g")/dot-git"; done < "$STAGE/nested"
+find "$STAGE/tree" -depth -name .git -exec sh -ec '
+  for g do
+    dest="${g%/*}/dot-git"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then echo "dot-git already exists" >&2; exit 1; fi
+    mv "$g" "$dest"
+  done' _ {} +
 
 export GIT_DIR="$REPO/.git" GIT_INDEX_FILE="$STAGE/index"
 export GIT_OBJECT_DIRECTORY="$STAGE/objects" GIT_ALTERNATE_OBJECT_DIRECTORIES="$REPO/.git/objects"

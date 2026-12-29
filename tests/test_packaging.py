@@ -142,3 +142,16 @@ esac""")
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertIn('push --force ' + self.env['PUSH'] + ' ', self.pushes.read_text())
         self.assertNotIn('github.com', self.pushes.read_text())
+
+    def test_failed_copy_cannot_replace_a_snapshot(self):
+        self.stub('cp', 'exit 1')
+        res = self.script('backup_local.sh')
+        self.assertNotEqual(res.returncode, 0)
+        if self.pushes.exists():
+            self.assertNotIn('--force', self.pushes.read_text())
+
+    def test_preserve_nested_repositories_with_newlines_in_the_path(self):
+        nested = self.root / 'src' / 'new\nline' / '.git'
+        nested.mkdir(parents=True)
+        res = self.script('backup_local.sh')
+        self.assertEqual(res.returncode, 0, res.stderr)
