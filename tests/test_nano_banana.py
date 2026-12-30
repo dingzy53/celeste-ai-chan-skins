@@ -37,3 +37,53 @@ class Build(Fixture):
         p = subprocess.run(['sh', 'bin/build.sh'], env=self.env, cwd=self.root, capture_output=True, timeout=5)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertTrue(os.access(self.bin / 'cuaa', os.X_OK))
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node.js not installed')
+class Runner(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.node = shutil.which('node')
+        self.env['PATH'] = str(self.bin)
+        source = (NANO / 'runner.mjs').read_text()
+        self.assertIn('from "node:child_process"', source)
+        self.runner = self.root / 'runner.mjs'
+        self.runner.write_text(source.replace('from "node:child_process"', 'from "./fake.mjs"'))
+        (self.root / 'fake.mjs').write_text('''
+import fs from "node:fs";
+export function spawnSync(cmd, args) {
+  const action = cmd.endsWith("/cuaa") ? args[0] : cmd;
+  fs.appendFileSync("calls", action + "\\n");
+  return { stdout: action === "winbounds" ? "none" : "", status: 0 };
+}
+''')
+        (self.bin / 'cuaa').touch()
+        self.job = self.base / 'job'
+        self.sheet = self.job / '01_idle'
+        self.sheet.mkdir(parents=True)
+        (self.sheet / 'prompt.txt').write_text('image 1')
+        self.image = self.sheet / '1_ref.png'
+        self.image.write_bytes(b'fixture')
+        self.state = self.root / 'jobs' / 'job' / 'state.json'
+        self.state.parent.mkdir(parents=True)
+        self.calls = self.base / 'calls'
+
+    def invoke(self, command, *args):
+        return subprocess.run([self.node, self.runner, command, self.job, *args],
+                              cwd=self.base, env=self.env, text=True, capture_output=True, timeout=5)
+
+    def test_helper_found_under_spaces_and_unicode(self):
+        location = self.base / '临时 test #2'
+        self.root.rename(location)
+        self.runner = location / 'runner.mjs'
+        p = self.invoke('run')
+        self.assertIn('window not found', p.stdout)
+        self.assertEqual(self.calls.read_text(), 'winbounds\n')
+
+    def test_check_and_status_work_without_native_helper(self):
+        (self.bin / 'cuaa').unlink()
+        for cmd in ('check', 'status'):
+            with self.subTest(cmd=cmd):
+                p = self.invoke(cmd)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertFalse(self.calls.exists())

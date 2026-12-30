@@ -29,8 +29,9 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { fileURLToPath } from "node:url";
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CUAA = path.join(HERE, "bin", "cuaa");
 const ACCOUNTS = {
   pro: { url: "https://gemini.google.com/u/1/app", plan: /^Pro$/ },
@@ -575,7 +576,7 @@ function parseArgs(argv) {
 async function main() {
   const [[cmd, jobdir], opts] = parseArgs(process.argv.slice(2));
   if (!cmd || !jobdir) { console.log("usage: node runner.mjs check|status|run <jobdir> [--account auto|pro|plus] [--only ids] [--max N] [--require-idle SEC] [--redo]"); return 30; }
-  if (!fs.existsSync(CUAA)) { console.log(JSON.stringify({ exit: 30, message: "helper missing: run bin/build.sh" })); return 30; }
+  if (cmd === "run" && !fs.existsSync(CUAA)) { console.log(JSON.stringify({ exit: 30, message: "helper missing: run bin/build.sh" })); return 30; }
   const job = loadJob(jobdir);
   if (cmd === "check") {
     let bad = 0;
