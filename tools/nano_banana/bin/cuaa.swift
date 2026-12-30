@@ -4,7 +4,12 @@ import Foundation
 import ImageIO
 import Vision
 
+func requireChrome() {
+  guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.google.Chrome" else { exit(20) }
+}
+
 func postKey(_ key: CGKeyCode, _ flags: CGEventFlags) {
+  requireChrome()
   let src = CGEventSource(stateID: .hidSystemState)
   let down = CGEvent(keyboardEventSource: src, virtualKey: key, keyDown: true)
   down?.flags = flags
@@ -77,16 +82,19 @@ let a = CommandLine.arguments
 let cmd = a.count > 1 ? a[1] : ""
 switch cmd {
 case "click":
+  requireChrome()
   let x = Double(a[2])!, y = Double(a[3])!
   let p = CGPoint(x: x, y: y)
   let src = CGEventSource(stateID: .hidSystemState)
   CGEvent(mouseEventSource: src, mouseType: .mouseMoved, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
   usleep(60000)
+  requireChrome()
   CGEvent(mouseEventSource: src, mouseType: .leftMouseDown, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
   usleep(90000)
   CGEvent(mouseEventSource: src, mouseType: .leftMouseUp, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap)
   print("clicked")
 case "clip":
+  requireChrome()
   let ok = setPNG(a[2])
   usleep(200000)
   print(ok ? "clipped" : "clipfail")
@@ -96,6 +104,7 @@ case "pastekey":
   pasteNow()
   print("pasted")
 case "pastetext":
+  requireChrome()
   setText(a[2])
   usleep(250000)
   pasteNow()
@@ -115,17 +124,8 @@ case "activate":
     print("activated")
   } else { print("noapp") }
 case "frontapp":
-  let opts = CGWindowListOption(arrayLiteral: .optionOnScreenOnly, .excludeDesktopElements)
-  if let infos = CGWindowListCopyWindowInfo(opts, kCGNullWindowID) as? [[String: Any]] {
-    for i in infos {
-      let layer = i[kCGWindowLayer as String] as? Int ?? 0
-      if layer != 0 { continue }
-      let owner = i[kCGWindowOwnerName as String] as? String ?? ""
-      if owner.isEmpty { continue }
-      print(owner)
-      break
-    }
-  }
+  let front = NSWorkspace.shared.frontmostApplication
+  print(front?.bundleIdentifier == "com.google.Chrome" ? "Google Chrome" : (front?.bundleIdentifier ?? "none"))
 case "winbounds":
   let owner = a.count > 2 ? a[2] : "Google Chrome"
   let opts = CGWindowListOption(arrayLiteral: .optionOnScreenOnly, .excludeDesktopElements)
@@ -133,9 +133,11 @@ case "winbounds":
     var best: CGRect? = nil
     for i in infos {
       guard (i[kCGWindowOwnerName as String] as? String) == owner else { continue }
+      guard (i[kCGWindowLayer as String] as? Int) == 0 else { continue }
       guard let bl = i[kCGWindowBounds as String] as? [String: Any] else { continue }
       let r = CGRect(x: bl["X"] as? Double ?? 0, y: bl["Y"] as? Double ?? 0, width: bl["Width"] as? Double ?? 0, height: bl["Height"] as? Double ?? 0)
-      if r.width > 1000 && r.height > 500 { if best == nil || r.width * r.height > best!.width * best!.height { best = r } }
+      if r.width > 1000 && r.height > 500 { best = r }
+      break  // use the front window, even when a larger one sits behind it
     }
     if let b = best { print("\(Int(b.origin.x)) \(Int(b.origin.y)) \(Int(b.width)) \(Int(b.height))") } else { print("none") }
   } else { print("none") }

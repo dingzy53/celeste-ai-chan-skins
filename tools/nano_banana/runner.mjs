@@ -64,9 +64,14 @@ const now = () => new Date();
 const stamp = () => now().toTimeString().slice(0, 8);
 function sh(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20, ...opts });
+  if (cmd === CUAA && r.status === 20) throw new Stop(20, "Chrome lost focus");
+  if (r.error || r.status !== 0) throw new Error(path.basename(cmd) + " failed");
   return (r.stdout || "").trim();
 }
-const cuaa = (...args) => sh(CUAA, args.map(String));
+function cuaa(action, ...args) {
+  if (["key", "click", "clip", "pastekey", "pastetext"].includes(action)) requireChrome();
+  return sh(CUAA, [action, ...args.map(String)]);
+}
 const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 function readJSON(p, dflt) {
   const info = fs.lstatSync(p, { throwIfNoEntry: false });
@@ -184,7 +189,14 @@ function bounds() {
   const out = cuaa("winbounds", "Google Chrome");
   if (!out || out === "none") return null;
   const [x, y, w, h] = out.split(/\s+/).map(Number);
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return null;
   return { x, y, w, h };
+}
+function requireChrome() {
+  if (cuaa("frontapp") !== "Google Chrome") throw new Stop(20, "Chrome lost focus");
+  const current = bounds();
+  if (!current || !B || ["x", "y", "w", "h"].some((k) => current[k] !== B[k]))
+    throw new Stop(20, "Chrome window moved or changed");
 }
 const k = () => B.w / 1652;                // frame px -> points
 function clickF(fx, fy) { cuaa("click", Math.round(B.x + fx * k()), Math.round(B.y + fy * k())); }
@@ -193,8 +205,9 @@ const ESC = 53, RETURN = 36, L = 37, A = 0, DELETE = 51;
 
 let shotN = 0;
 function shot(tag) {
+  requireChrome();
   const p = path.join(EVID, `${String(++shotN).padStart(4, "0")}_${tag}.png`);
-  spawnSync("screencapture", ["-x", "-o", "-R" + [B.x, B.y, B.w, B.h].join(","), p]);
+  sh("screencapture", ["-x", "-o", "-R" + [B.x, B.y, B.w, B.h].join(","), p]);
   return p;
 }
 // OCR a screenshot; returns tokens in the 1652 frame.
@@ -568,7 +581,8 @@ async function cmdRun(job, opts) {
       rec.status = "in_progress"; rec.attempts = (rec.attempts || 0) + 1; rec.account = acct; saveState(job, st);
       log(`sheet ${sheet.id} on ${acct} (attempt ${rec.attempts})`);
       try {
-        B = bounds() || B;
+        B = bounds();
+        if (!B) throw new Stop(20, "Chrome window disappeared");
         const out = await runSheet(job, sheet, acct);
         Object.assign(rec, { status: "generated", file: out, at: now().toISOString(), error: undefined, textFails: undefined });
         saveState(job, st);
@@ -576,6 +590,10 @@ async function cmdRun(job, opts) {
         produced++; uiFails = 0; overloads = 0;
         break;
       } catch (e) {
+        if (e instanceof Stop) {
+          rec.error = e.message;
+          return finish(e.code, e.message);
+        }
         if (!(e instanceof SheetFail)) { rec.status = "pending"; rec.error = String(e.stack || e); saveState(job, st); throw e; }
         leaveEditor();
         rec.error = `${e.kind}: ${e.message}`;

@@ -54,7 +54,8 @@ import fs from "node:fs";
 export function spawnSync(cmd, args) {
   const action = cmd.endsWith("/cuaa") ? args[0] : cmd;
   fs.appendFileSync("calls", action + "\\n");
-  return { stdout: action === "winbounds" ? "none" : "", status: 0 };
+  const answers = {winbounds: process.env.REVIEW_BOUNDS || "none", frontapp: process.env.REVIEW_FRONT || ""};
+  return { stdout: answers[action] || "", status: 0 };
 }
 ''')
         (self.bin / 'cuaa').touch()
@@ -256,3 +257,27 @@ if (!peer && !owned) throw Error("did not recover a stale lock");
                     self.sheet.rename(self.base / 'omitted')
                 self.assertNotEqual(self.invoke(cmd, *args).returncode, 0)
         self.assertFalse(self.calls.exists())
+
+    def test_lost_focus_blocks_global_inputs_and_screenshots(self):
+        self.env['REVIEW_FRONT'] = 'Editor'
+        p = self.probe('''
+B = {x: 0, y: 0, w: 1440, h: 875};
+EVID = HERE;
+for (const call of [() => key(36), () => clickF(50, 50), () => cuaa("clip", "fixture"),
+                    () => cuaa("pastekey"), () => cuaa("pastetext", "fixture"), () => shot("test")]) {
+  try { call(); } catch { continue; }
+  throw Error("unguarded input or capture");
+}
+''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(set(self.calls.read_text().splitlines()), {'frontapp'})
+
+    def test_moved_chrome_window_blocks_old_coordinates(self):
+        self.env.update(REVIEW_FRONT='Google Chrome', REVIEW_BOUNDS='55 0 1440 875')
+        p = self.probe('''
+B = {x: 0, y: 0, w: 1440, h: 875};
+try { clickF(50, 50); } catch { process.exit(0); }
+throw Error("clicked using old window bounds");
+''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn('click', self.calls.read_text())
