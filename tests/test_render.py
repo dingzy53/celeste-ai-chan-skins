@@ -46,3 +46,14 @@ class Sprites(unittest.TestCase):
         with self.assertRaises(ValueError):
             render.render_sprite('test', render.Side(None, self.atlas), self.side(), self.out, 1, None, False, [])
         self.assertEqual(list(keep.iterdir()), [])
+
+    def test_copy_cycle_is_a_data_error(self):
+        bank = {'a': ET.Element('a', copy='b'), 'b': ET.Element('b', copy='a')}
+        with self.assertRaisesRegex(ValueError, 'cycle'):
+            data.resolve('a', bank)
+
+    def test_copy_with_a_vanilla_parent_keeps_the_new_path(self):
+        source = ET.Element('base', path='base/')
+        ET.SubElement(source, 'Loop', id='run', path='run')
+        result = data.resolve('skin', {'skin': ET.Element('skin', copy='base', path='new/')}, {'base': source})
+        self.assertEqual(result.anims['run'].key, 'new/run')

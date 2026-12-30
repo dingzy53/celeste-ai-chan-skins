@@ -182,13 +182,24 @@ def resolve(sid, bank, fallback=None, src=''):
 
 def _add_chain(sd, el, bank, fallback, path, src):
     """The copied source is added under the copying sprite's path, so its hair metadata moves too."""
-    copy = el.get('copy')
-    if copy:
-        nb = bank if copy in bank else fallback if fallback and copy in fallback else None
-        if nb is None:
+    chain, seen = [], set()
+    while True:
+        if el in seen:
+            raise ValueError(f'{sd.id}: copy cycle at {el.tag}')
+        seen.add(el)
+        chain.append((el, path, src))
+        copy = el.get('copy')
+        if not copy:
+            break
+        if copy not in bank:
+            bank = fallback
+        if not bank or copy not in bank:
             raise KeyError(f'{el.tag}: copy target "{copy}" not found')
-        _add_chain(sd, nb[copy], nb, fallback, el.get('path') if path is None else path, 'copy:' + copy)
-    sd.add(el, path, src)
+        if path is None:
+            path = el.get('path')
+        el, src = bank[copy], 'copy:' + copy
+    for entry in reversed(chain):
+        sd.add(*entry)
 
 
 # ---------------------------------------------------------------- yaml subset
