@@ -1,8 +1,8 @@
-"""Turn vanilla Badeline's in-game frames into Harness-chan (black whale maid) frames.
+"""Turn vanilla Badeline's in-game frames into Proxy-chan or Harness-chan frames.
 
 usage: build_badeline_sprites.py <vanilla characters dir> <vanilla Sprites.xml> <mod root> [built dir] [--badeline=hc|px]
 
---badeline picks who she becomes: hc = Harness-chan (black and red, the default), px = Proxy-chan
+--badeline picks who she becomes. Use hc for Harness-chan (black and red) or px for Proxy-chan, the default
 (DeepSeek-chan disguised as Claude-chan: orange hair, black dress, a black bow tie with a sunflower
 brooch and a sunflower on the headdress, but DeepSeek-chan's blue eyes, fins, inner locks and tail;
 see PROXY below).
@@ -15,11 +15,12 @@ boost, frontedge). Those are recoloured with REDRAW below; the rest keep the van
 Badeline's frames are Madeline's poses in her own palette (measured pixel by pixel on the
 frames both share: her 47365d is Madeline's shirt 5b6ee1, 23152e her trousers 873724, ...).
 So the DeepSeek-chan recipe from build_skin.py carries over 1:1: the same maid apron, maid
-headdress, whale tail and shoes, only in black and red. Frame sizes, counts and the hair
+headdress, whale tail and shoes in the chosen palette. Frame sizes, counts and the hair
 metadata stay vanilla, so every animation and the game-drawn hair line up exactly.
 
 The game draws Badeline's hair (purple). skinConfig/HairConfig.yaml in her texture folder
-makes it black; the bangs are DeepSeek-chan's (whale fins + ahoge).
+makes it orange with blue tips for Proxy-chan or black with grey tips for Harness-chan.
+The bangs are DeepSeek-chan's (whale fins + ahoge).
 
 Writes mod/Graphics/Atlases/Gameplay/DeepSeekChan/badeline/ and the `badeline` block of
 mod/Graphics/DeepSeekChan/xml/Sprites.xml (vanilla block, only path= changed). That file sits
