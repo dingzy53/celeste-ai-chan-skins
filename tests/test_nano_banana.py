@@ -118,3 +118,14 @@ export function spawnSync(cmd, args) {
                 self.assertFalse(self.calls.exists())
                 self.assertEqual(p.read_text(), data)
                 self.assertNotIn('{invalid', result.stderr + result.stdout)
+
+    def test_runner_does_not_follow_predictable_temporary_links(self):
+        keep = self.base / 'untouched'
+        keep.write_text('mine')
+        for p in (self.state, self.root / 'run.lock'):
+            Path(str(p) + '.tmp').symlink_to(keep)
+        result = self.invoke('run', '--require-idle', '900')
+        self.assertEqual(result.returncode, 13, result.stdout)
+        self.assertEqual(keep.read_text(), 'mine')
+        self.assertEqual(json.loads(self.state.read_text())['sheets']['01_idle']['status'], 'pending')
+        self.assertEqual(self.state.stat().st_mode & 0o077, 0)

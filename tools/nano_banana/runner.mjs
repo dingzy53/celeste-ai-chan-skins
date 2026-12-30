@@ -78,7 +78,14 @@ function readJSON(p, dflt) {
   if (!record(result)) throw new Error("expected an object in " + p);
   return result;
 }
-function writeJSON(p, v) { fs.writeFileSync(p + ".tmp", JSON.stringify(v, null, 2) + "\n"); fs.renameSync(p + ".tmp", p); }
+function writeJSON(p, v) {
+  const dir = fs.mkdtempSync(p + ".tmp-");
+  try {
+    const tmp = path.join(dir, "data");
+    fs.writeFileSync(tmp, JSON.stringify(v, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+    fs.renameSync(tmp, p);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
 
 let LOGFILE = null, EVID = null;
 function log(m) {
