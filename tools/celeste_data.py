@@ -19,6 +19,13 @@ PORTRAITS = 'Graphics/Atlases/Portraits'
 
 # ---------------------------------------------------------------- atlas
 
+def image_files(folder, extensions=('.png',)):
+    """Skip hidden Finder metadata, directories and links when collecting image inputs."""
+    with os.scandir(folder) as files:
+        return sorted(f.name for f in files if not f.name.startswith('.') and
+                      f.name.lower().endswith(extensions) and f.is_file(follow_symlinks=False))
+
+
 class Atlas:
     """png files under roots, keyed by lowercase atlas path without extension. Earlier roots win."""
 

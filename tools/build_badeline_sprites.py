@@ -31,6 +31,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_skin as bs
+from celeste_data import image_files
 
 
 def rgb(c):
@@ -297,9 +298,7 @@ def main():
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     n = 0
-    for f in sorted(os.listdir(os.path.join(van, 'badeline'))):
-        if not f.endswith('.png'):
-            continue
+    for f in image_files(os.path.join(van, 'badeline')):
         a, i = bs.split_name(f)
         im = Image.open(os.path.join(van, 'badeline', f)).convert('RGBA')
         src = built and next((p for p in (os.path.join(built, 'badeline', f), os.path.join(built, 'player', f))

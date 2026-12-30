@@ -191,17 +191,19 @@ def split_name(fname):
 
 def convert_dir(src, dst, meta, fallback=None):
     names = {}
-    for root, _, files in os.walk(src):
+    for root, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if not d.startswith('.')]
         for f in files:
-            if f.endswith('.png'):
+            if f.endswith('.png') and not f.startswith('.'):
                 rel = os.path.relpath(os.path.join(root, f), src)
                 names[rel] = os.path.join(root, f)
     if fallback:  # anims vanilla keeps only in player/: copy them so the skin never shows Madeline
         have = {split_name(os.path.basename(r))[0] for r in names}
-        for root, _, files in os.walk(fallback):
+        for root, dirs, files in os.walk(fallback):
+            dirs[:] = [d for d in dirs if not d.startswith('.')]
             for f in files:
                 rel = os.path.relpath(os.path.join(root, f), fallback)
-                if f.endswith('.png') and rel not in names and split_name(f)[0] not in have:
+                if f.endswith('.png') and not f.startswith('.') and rel not in names and split_name(f)[0] not in have:
                     names[rel] = os.path.join(root, f)
     n = 0
     for rel, path in sorted(names.items()):

@@ -133,3 +133,59 @@ class Pixels(Builder):
                 im.putdata([skin + (255,), b.rgb(0x1c1f45) + (255,), skin + (alpha,)])
                 result = b.recolor_redraw(im).getpixel((1, 0))
                 self.assertEqual(result[:3] == b.EYE, bool(alpha))
+
+
+class FrameInputs(Builder):
+    def setUp(self):
+        super().setUp()
+        from PIL import Image
+        d = self.src / 'theoCrystal'
+        d.mkdir()
+        (d / '.DS_Store').write_bytes(b'metadata')
+        (d / '._copy.png').write_bytes(b'metadata')
+        (d / '00.png').mkdir()
+        Image.new('RGB', (2, 1), (1, 2, 3)).save(d / 'pedestal.png')
+
+    def test_crystal_frames_skip_finder_metadata_and_directories(self):
+        import build_theo_sprites
+        build_theo_sprites.crystal(self.src, self.mod)
+        self.assertEqual([p.name for p in (self.mod / 'theoCrystal').iterdir()], ['pedestal.png'])
+
+    def test_checkpoint_palette_samples_only_visible_png_files(self):
+        import build_checkpoints as b
+        with patch.object(b, 'GP', self.src), patch.object(b, 'CAST', ['theoCrystal']):
+            self.assertIn((1, 2, 3), b.cast_palette())
+
+    def test_player_conversion_skips_resource_forks_in_both_sources(self):
+        import build_skin
+        empty = self.base / 'empty'
+        empty.mkdir()
+        for src, fallback in [(self.src, None), (empty, self.src)]:
+            with self.subTest(src=src):
+                self.assertEqual(build_skin.convert_dir(src, self.mod, {}, fallback), 1)
+
+
+class MonsterSheets(Builder):
+    def setUp(self):
+        super().setUp()
+        from PIL import Image
+        self.ref = self.base / 'ref'
+        self.ref.mkdir()
+        (self.src / 'prompt.txt').write_text('test')
+        for p in ['phone00.png', 'phone01.png']:
+            Image.new('RGB', (112, 80), (1, 2, 3)).save(self.src / p)
+        for i in range(1, 4):
+            (self.ref / f'{i}_ref.png').write_bytes(b'fixture')
+
+    def generate(self, groups):
+        import make_payphone_monster_kit as b
+        with patch.multiple(b, KIT=str(self.src), REF=str(self.ref), GROUPS=groups):
+            self.run_tool(b, self.src, 'lock', self.mod)
+
+    def test_attach_only_reference_images(self):
+        (self.ref / '.DS_Store').write_bytes(b'metadata')
+        (self.ref / 'extra_notes.txt').write_text('personal notes')
+        self.generate([('idle', [0], 'test')])
+        sheet, = self.mod.iterdir()
+        self.assertEqual(sorted(p.name for p in sheet.iterdir()),
+                         ['1_guide.png', '2_mascot_ref.png', '3_mascot_ref.png', '4_mascot_ref.png', 'prompt.txt'])

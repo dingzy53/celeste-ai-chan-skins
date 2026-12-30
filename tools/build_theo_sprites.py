@@ -18,6 +18,9 @@ import json, os, sys
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from celeste_data import image_files  # noqa: E402
+
 N = 32
 K = 20
 
@@ -216,7 +219,7 @@ def crystal(van, out_dir):
     src, dst = os.path.join(van, 'theoCrystal'), os.path.join(out_dir, 'theoCrystal')
     os.makedirs(dst, exist_ok=True)
     rgb = lambda h: [int(h[i:i + 2], 16) for i in (0, 2, 4)]
-    for f in sorted(os.listdir(src)):
+    for f in image_files(src):
         a = np.array(Image.open(os.path.join(src, f)).convert('RGBA'))
         todo = {} if f == 'pedestal.png' else CRYSTAL  # no Theo in the pedestal; copy it as is
         inside = f == 'idle00.png' or f < 'shatter09.png'  # Theo still inside the crystal

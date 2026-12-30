@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
-from celeste_data import font as load_font  # noqa: E402
+from celeste_data import font as load_font, image_files  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAN = os.path.join(ROOT, 'vanilla', 'story', 'Checkpoints')
@@ -62,7 +62,7 @@ def load(name):
 def main():
     job = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Downloads/nano-banana-checkpoints')
     font = load_font(22)
-    names = sorted(f[:-4] for f in os.listdir(VAN) if f.endswith('.png') and f[:-4] not in ('mask', 'polaroid'))
+    names = [f[:-4] for f in image_files(VAN) if f[:-4] not in ('mask', 'polaroid')]
     text = open(os.path.join(ROOT, 'docs', 'checkpoint_kit', 'prompt.txt'), encoding='utf-8').read()
     cast = cast_sheet(font)
     with kit_output(job) as stage:
