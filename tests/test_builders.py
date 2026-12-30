@@ -120,3 +120,16 @@ class Kits(Builder):
             (sub / '1_new.png').write_bytes(b'new')
         self.assertEqual((self.mod / 'job.json').read_text(), '{}')
         self.assertEqual(sorted(p.name for p in self.sheet.iterdir()), ['1_new.png', 'prompt.txt'])
+
+
+class Pixels(Builder):
+    def test_only_recolor_eyes_between_two_visible_skin_pixels(self):
+        from PIL import Image
+        import build_badeline_sprites as b
+        skin = b.rgb(b.REDRAW_SKIN[0])
+        for alpha in (0, 255):
+            with self.subTest(alpha=alpha):
+                im = Image.new('RGBA', (3, 1))
+                im.putdata([skin + (255,), b.rgb(0x1c1f45) + (255,), skin + (alpha,)])
+                result = b.recolor_redraw(im).getpixel((1, 0))
+                self.assertEqual(result[:3] == b.EYE, bool(alpha))

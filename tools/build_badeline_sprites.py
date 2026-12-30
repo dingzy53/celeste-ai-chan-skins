@@ -145,7 +145,7 @@ def recolor_redraw(im):
                 continue
             if (r, g, b) == rgb(0x1c1f45) and sum(
                     0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][:3] in skin
-                    and px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2:
+                    and px[x + dx, y + dy][3] > 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2:
                 eyes.append((x, y))
     for y in range(h):
         for x in range(w):
