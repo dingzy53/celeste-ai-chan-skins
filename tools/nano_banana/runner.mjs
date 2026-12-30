@@ -563,11 +563,22 @@ function parseArgs(argv) {
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--account") o.account = argv[++i];
-    else if (a === "--only") o.only = argv[++i];
-    else if (a === "--max") o.max = Number(argv[++i]);
-    else if (a === "--require-idle") o.requireIdle = Number(argv[++i]);
-    else if (a === "--redo") o.redo = true;
+    if (a === "--redo") o.redo = true;
+    else if (["--account", "--only", "--max", "--require-idle"].includes(a)) {
+      const v = argv[++i]?.trim();
+      if (!v || v.startsWith("--")) throw new Error("missing value for " + a);
+      if (a === "--account") {
+        if (v !== "auto" && !Object.hasOwn(ACCOUNTS, v)) throw new Error("unknown account");
+        o.account = v;
+      } else if (a === "--only") {
+        if (v.split(",").some((id) => !id.trim())) throw new Error("empty sheet id");
+        o.only = v;
+      } else {
+        if (!/^\d+$/.test(v) || !Number.isSafeInteger(Number(v)) || (a === "--max" && !Number(v)))
+          throw new Error("invalid value for " + a);
+        o[a === "--max" ? "max" : "requireIdle"] = Number(v);
+      }
+    } else if (a.startsWith("-") || pos.length === 2) throw new Error("unexpected argument " + a);
     else pos.push(a);
   }
   return [pos, o];

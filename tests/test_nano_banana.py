@@ -87,3 +87,19 @@ export function spawnSync(cmd, args) {
                 p = self.invoke(cmd)
                 self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertFalse(self.calls.exists())
+
+    def test_bad_run_options_never_expand_to_a_full_run(self):
+        for args in [('--only',), ('--only', '--redo'), ('--only', '  '), ('--max', 'bad'),
+                     ('--max', '0'), ('--account', 'unknown'), ('--require-idle', '-2'),
+                     ('--require-idle',), ('--requre-idle', '60'), ('second-job',)]:
+            with self.subTest(args=args):
+                self.calls.unlink(missing_ok=True)
+                p = self.invoke('run', *args)
+                self.assertEqual(p.returncode, 30, p.stdout)
+                self.assertFalse(self.calls.exists())
+                self.assertFalse(self.state.exists())
+
+    def test_valid_options_still_select_the_sheet(self):
+        p = self.invoke('run', '--account', 'plus', '--only', '01', '--max', '2', '--require-idle', '15')
+        self.assertEqual(p.returncode, 13, p.stdout)
+        self.assertEqual(self.calls.read_text(), 'idle\n')
