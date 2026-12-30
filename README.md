@@ -260,16 +260,28 @@ built zips (`tools/check_mod.py --no-vanilla` plus the unit tests). The checks t
 files need your game and run locally. Pushing a tag `v<version>` runs `.github/workflows/release.yml`, which builds the
 three zips and puts them on the release page with the CHANGELOG notes.
 
-See [docs/TESTING.md](docs/TESTING.md). The README pictures are made with:
+See [docs/TESTING.md](docs/TESTING.md). To regenerate the README pictures, substitute the
+timestamped run folders below. Check the dialogue frames for the right speaker before using them.
 
 ```sh
 .venv/bin/python -I tools/ingame_test.py readme_run readme_boss readme_ghost readme_proxy ch2_campfire no_backpack ch5_crystal
-.venv/bin/python -I tools/make_readme_media.py run=build/test/<run>/readme_run/run.mp4 boss=… ghost=… proxy-dialogue=… campfire=… crystal=… no-backpack=…
+RUN='build/test/<run>'
+.venv/bin/python -I tools/make_readme_media.py \
+  run="$RUN/readme_run/run.mp4" boss="$RUN/readme_boss/boss.mp4" ghost="$RUN/readme_ghost/ghost.mp4" \
+  proxy-dialogue="$RUN/readme_proxy/proxy.png" crystal="$RUN/ch5_crystal/crystal.png" \
+  campfire-claude="$RUN/ch2_campfire/dialogue_1.png" campfire-ds="$RUN/ch2_campfire/dialogue_2.png" \
+  no-backpack="$RUN/no_backpack/idle.png"
 .venv/bin/python -I tools/make_readme_media.py --galleries
 # the v1.6 stills, from a run of each of the other two scenario files
 .venv/bin/python -I tools/ingame_test.py --all --install zip --scenarios tests/scenarios_cast.toml
 .venv/bin/python -I tools/ingame_test.py --all --install zip --scenarios tests/scenarios_story.toml
-.venv/bin/python -I tools/make_readme_media.py gpt-granny=build/test/<cast run>/granny_intro/dialogue_4.png gemini-oshiro=…/oshiro_lobby/dialogue_8.png qwen-phone=…/phone_dream/call_9.png mom-phone=…/phone_mom/call_5.png payphone-monster=…/phone_monster/m_27.png complete-gondola=build/test/<story run>/complete_4/s9.png farewell-photo=…/farewell_ending/e50.png
+CAST='build/test/<cast run>'
+STORY='build/test/<story run>'
+.venv/bin/python -I tools/make_readme_media.py \
+  gpt-granny="$CAST/granny_intro/dialogue_4.png" gemini-oshiro="$CAST/oshiro_lobby/dialogue_8.png" \
+  qwen-phone="$CAST/phone_dream/call_9.png" mom-phone="$CAST/phone_mom/call_5.png" \
+  payphone-monster="$CAST/phone_monster/m_27.png" complete-gondola="$STORY/complete_4/s9.png" \
+  farewell-photo="$STORY/farewell_ending/e50.png"
 ```
 
 ## Repository layout
