@@ -127,19 +127,13 @@ Paths used below (Steam's default library):
 tools/build_release.sh
 ```
 
-This writes `dist/DeepSeekChanMaidSkin-<version>.zip` and `dist/ClaudeChanNames-<version>.zip`. Copy the zip you changed into the Mods folder and **remove the older version's zip**, so Everest loads only one copy:
-
-```sh
-MODS="$HOME/Library/Application Support/Steam/steamapps/common/Celeste/Celeste.app/Contents/Resources/Mods"
-rm -f "$MODS"/DeepSeekChanMaidSkin-*.zip
-cp dist/DeepSeekChanMaidSkin-*.zip "$MODS/"
-```
+The command prints three filenames in `dist/` for DeepSeekChanMaidSkin, ClaudeChanNames and DeepSeekChanStoryArt. Older builds can still be there. With Celeste closed, choose the exact file just printed for the mod you changed. Move its previous installed zip to a backup folder outside `Mods/`, then copy the new file into `Mods/`. Keep only one active copy of each mod.
 
 The first time, turn the skins on in game: **Mod Options → Skin Mod Helper → Player Skins → DeepSeek-chan (Maid)**, and **General Skins → Claude-chan**. Skin Mod Helper remembers this in the saves folder.
 
 ## 2. Turn on debug mode (temporarily)
 
-Debug mode starts Everest's DebugRC server, which can teleport the player to any room. With the game **closed**, edit `modsettings-Everest.celeste` in the saves folder:
+Debug mode starts Everest's DebugRC server, which can teleport the player to any room. With the game **closed**, note the original setting in `modsettings-Everest.celeste` in the saves folder. If debug mode is off, enable it for the test.
 
 ```sh
 SAVES="$HOME/Library/Application Support/Celeste/Saves"
@@ -203,7 +197,7 @@ Talking and confirming use your own key bindings from the game's Controls menu.
 
 ## 5. Put things back
 
-Quit the game first (normally, or `pkill -f "Resources/Celeste$"`), then turn debug mode off again:
+Quit Celeste from the game menu and wait for it to close. Only if you enabled debug mode for this test, turn it off again with
 
 ```sh
 sed -i '' 's/^DebugModeInEverest: true/DebugModeInEverest: false/' "$SAVES/modsettings-Everest.celeste"
