@@ -215,3 +215,17 @@ if (!peer && !owned) throw Error("did not recover a stale lock");
         self.assertEqual(p.returncode, 2)
         self.assertIn('999999', p.stdout)
         self.assertLess(len(p.stdout), 1000)
+
+    def test_linked_sheet_or_attachment_cannot_be_sent(self):
+        for item in (self.image, self.sheet / 'prompt.txt', self.sheet):
+            with self.subTest(name=item.name):
+                self.calls.unlink(missing_ok=True)
+                self.state.unlink(missing_ok=True)
+                original = self.base / 'original'
+                item.rename(original)
+                item.symlink_to(original, target_is_directory=original.is_dir())
+                p = self.invoke('run')
+                item.unlink()
+                original.rename(item)
+                self.assertIn(p.returncode, (2, 30))
+                self.assertFalse(self.calls.exists())

@@ -111,8 +111,14 @@ function loadJob(jobdir) {
   const sheets = [];
   for (const name of fs.readdirSync(jobdir).sort()) {
     const dir = path.join(jobdir, name);
-    if (name.startsWith("_") || name.startsWith(".") || !fs.statSync(dir).isDirectory()) continue;
-    if (!fs.existsSync(path.join(dir, "prompt.txt"))) continue;
+    if (name.startsWith("_") || name.startsWith(".")) continue;
+    const entry = fs.lstatSync(dir);
+    if (entry.isSymbolicLink()) throw new Error("linked job input: " + name);
+    if (!entry.isDirectory()) continue;
+    const promptFile = path.join(dir, "prompt.txt");
+    const info = fs.lstatSync(promptFile, { throwIfNoEntry: false });
+    if (!info) continue;
+    if (!info.isFile()) throw new Error("expected a regular prompt file in " + name);
     const imgs = fs.readdirSync(dir)
       .map((f) => ({ f, m: f.match(/^(\d+)_.*\.(png|jpe?g|webp)$/i) }))
       .filter((x) => x.m)
@@ -120,7 +126,8 @@ function loadJob(jobdir) {
       .sort((p, q) => p.n - q.n);
     const issues = [];
     let top = 0;
-    for (const { n } of imgs) {
+    for (const { n, file } of imgs) {
+      if (!fs.lstatSync(file).isFile()) throw new Error("expected a regular image file in " + name);
       if (!Number.isSafeInteger(n) || n < 1) issues.push("invalid image number");
       else if (n === top) issues.push("duplicate image " + n);
       else {
@@ -128,7 +135,7 @@ function loadJob(jobdir) {
         top = n;
       }
     }
-    const prompt = fs.readFileSync(path.join(dir, "prompt.txt"), "utf8").trim();
+    const prompt = fs.readFileSync(promptFile, "utf8").trim();
     if (!prompt) issues.push("empty prompt.txt");
     if (!imgs.length) issues.push("no numbered images");
     sheets.push({ id: name, dir, files: imgs.map((x) => x.file), issues, top, prompt });
@@ -355,6 +362,8 @@ async function stageAndSend(sheet, page) {
   clickF(ph.cx, ph.cy); await sleep(600);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nbr-"));
   for (const f of sheet.files) {
+    if (!fs.lstatSync(sheet.dir).isDirectory() || !fs.lstatSync(f).isFile())
+      throw new Error("sheet input changed before upload: " + sheet.id);
     let src = f;
     if (!/\.png$/i.test(f)) { src = path.join(tmp, path.basename(f) + ".png"); sh("sips", ["-s", "format", "png", f, "--out", src]); }
     if (cuaa("clip", src) !== "clipped") throw new SheetFail("ui", "clipboard refused " + path.basename(f));
