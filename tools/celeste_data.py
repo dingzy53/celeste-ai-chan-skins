@@ -19,6 +19,13 @@ PORTRAITS = 'Graphics/Atlases/Portraits'
 
 # ---------------------------------------------------------------- atlas
 
+def image_files(folder, extensions=('.png',)):
+    """Skip hidden Finder metadata, directories and links when collecting image inputs."""
+    with os.scandir(folder) as files:
+        return sorted(f.name for f in files if not f.name.startswith('.') and
+                      f.name.lower().endswith(extensions) and f.is_file(follow_symlinks=False))
+
+
 class Atlas:
     """png files under roots, keyed by lowercase atlas path without extension. Earlier roots win."""
 
@@ -27,9 +34,9 @@ class Atlas:
         self.files = {}
         self.origin = {}
         for r in reversed(self.roots):
-            for dp, _, fn in os.walk(r, followlinks=True):
+            for dp, _, fn in os.walk(r):
                 for f in fn:
-                    if f.lower().endswith('.png'):
+                    if f.lower().endswith('.png') and not os.path.islink(os.path.join(dp, f)):
                         full = os.path.join(dp, f)
                         key = os.path.relpath(full, r)[:-4].replace(os.sep, '/').lower()
                         self.files[key] = full
@@ -175,13 +182,24 @@ def resolve(sid, bank, fallback=None, src=''):
 
 def _add_chain(sd, el, bank, fallback, path, src):
     """The copied source is added under the copying sprite's path, so its hair metadata moves too."""
-    copy = el.get('copy')
-    if copy:
-        nb = bank if copy in bank else fallback if fallback and copy in fallback else None
-        if nb is None:
+    chain, seen = [], set()
+    while True:
+        if el in seen:
+            raise ValueError(f'{sd.id}: copy cycle at {el.tag}')
+        seen.add(el)
+        chain.append((el, path, src))
+        copy = el.get('copy')
+        if not copy:
+            break
+        if copy not in bank:
+            bank = fallback
+        if not bank or copy not in bank:
             raise KeyError(f'{el.tag}: copy target "{copy}" not found')
-        _add_chain(sd, nb[copy], nb, fallback, el.get('path') if path is None else path, 'copy:' + copy)
-    sd.add(el, path, src)
+        if path is None:
+            path = el.get('path')
+        el, src = bank[copy], 'copy:' + copy
+    for entry in reversed(chain):
+        sd.add(*entry)
 
 
 # ---------------------------------------------------------------- yaml subset
@@ -192,7 +210,9 @@ def _scalar(v):
         return {}
     if v in ('[]',):
         return []
-    if len(v) >= 2 and v[0] == v[-1] and v[0] in '"\'':
+    if v and v[0] in '"\'':
+        if len(v) < 2 or v[-1] != v[0]:
+            raise ValueError('unterminated quoted value')
         return v[1:-1]
     if v in ('true', 'True'):
         return True
@@ -236,7 +256,8 @@ def read_yaml(path):
             return None
         if lines[pos][1].startswith('- ') or lines[pos][1] == '-':
             out = []
-            while pos < len(lines) and lines[pos][0] == indent and lines[pos][1].startswith('-'):
+            while (pos < len(lines) and lines[pos][0] == indent
+                   and (lines[pos][1].startswith('- ') or lines[pos][1] == '-')):
                 rest = lines[pos][1][1:].strip()
                 if not rest:
                     pos += 1
@@ -255,8 +276,12 @@ def read_yaml(path):
         nonlocal pos
         out = {}
         while pos < len(lines) and lines[pos][0] == indent and not lines[pos][1].startswith('- '):
-            k, _, v = lines[pos][1].partition(':')
+            k, sep, v = lines[pos][1].partition(':')
+            if not sep or not k.strip():
+                raise ValueError(f'{path}: expected a mapping entry')
             k = _scalar(k)
+            if k in out:
+                raise ValueError(f'{path}: duplicate key {k}')
             pos += 1
             if v.strip():
                 out[k] = _scalar(v)
@@ -267,7 +292,10 @@ def read_yaml(path):
                 out[k] = None
         return out
 
-    return block(lines[0][0]) if lines else None
+    result = block(lines[0][0]) if lines else None
+    if pos != len(lines):
+        raise ValueError(f'{path}: unexpected indentation or trailing data')
+    return result
 
 
 # ---------------------------------------------------------------- dialog

@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
 import snap_sheets as snap  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -61,20 +62,19 @@ def main():
     frames = snap.quantise(raw, 16, keep=[(255, 255, 255)])
     for i in range(7, 13):
         frames['refillTwo/idle%02d' % i] = frames['refillTwo/idle01']
-    for folder in ('refill', 'refillTwo'):
-        d = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
-        shutil.rmtree(d, ignore_errors=True)
-        os.makedirs(d)
-        for f in os.listdir(os.path.join(VAN, folder)):
-            if f.startswith('flash'):
-                shutil.copy(os.path.join(VAN, folder, f), os.path.join(d, f))
-    for key, fr in frames.items():
-        folder, name = key.split('/')
-        Image.fromarray(fr).save(os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder, name + '.png'))
-    for folder in ('refill', 'refillTwo'):
-        d = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
-        Image.fromarray(outline(np.asarray(Image.open(os.path.join(d, 'idle00.png')).convert('RGBA')))).save(
-            os.path.join(d, 'outline.png'))
+    root = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT)
+    with frame_output(root, ('refill', 'refillTwo')) as stage:
+        for folder in ('refill', 'refillTwo'):
+            d = os.path.join(stage, folder)
+            os.makedirs(d)
+            for f in os.listdir(os.path.join(VAN, folder)):
+                if f.startswith('flash') and f.endswith('.png'):
+                    shutil.copy(os.path.join(VAN, folder, f), os.path.join(d, f))
+            for key, fr in frames.items():
+                sub, name = key.split('/')
+                if sub == folder:
+                    Image.fromarray(fr).save(os.path.join(d, name + '.png'))
+            Image.fromarray(outline(frames[folder + '/idle00'])).save(os.path.join(d, 'outline.png'))
     xd = os.path.join(mod, 'Graphics', OUT, 'xml')
     os.makedirs(xd, exist_ok=True)
     open(os.path.join(xd, 'Sprites.xml'), 'w').write(XML)
@@ -84,7 +84,7 @@ def main():
         rows = []
         for folder in ('refill', 'refillTwo'):
             d = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT, folder)
-            rows.append([Image.open(os.path.join(d, f)).convert('RGBA') for f in sorted(os.listdir(d))])
+            rows.append([Image.open(os.path.join(d, f)).convert('RGBA') for f in sorted(os.listdir(d)) if f.endswith('.png')])
         s = Image.new('RGBA', (max(len(r) for r in rows) * 18 * Z, len(rows) * 18 * Z), (60, 70, 90, 255))
         for y, r in enumerate(rows):
             for x, im in enumerate(r):

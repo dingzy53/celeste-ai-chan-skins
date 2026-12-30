@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
 import snap_sheets as snap  # noqa: E402
 from make_payphone_kit import MAD  # noqa: E402
 
@@ -52,7 +53,6 @@ def main():
         i = args.index('--preview'); preview = args[i + 1]; del args[i:i + 2]
     van, mod, *res_dirs = args
     plan = json.load(open(os.path.join(KIT, 'plan.json')))
-    W, H = plan['size']
     find = lambda s: next((p for d in res_dirs for p in [os.path.join(d, s + '.png')] if os.path.exists(p)), None)
     missing = [s['sheet'] for s in plan['sheets'] if not find(s['sheet'])]
     if missing:
@@ -70,11 +70,14 @@ def main():
             raw[name] = snap.frame(a, c, x1 - x0, y1 - y0)
             box_of[name] = sh['box']
     frames = snap.quantise(raw, 20, keep=[hexrgb(h) for h in KEEP])
-    mad = np.array([hexrgb(h) for h in MAD])
     dst = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', OUT)
-    os.makedirs(dst, exist_ok=True)
-    shutil.rmtree(GIRL, ignore_errors=True)
-    os.makedirs(GIRL)
+    with frame_output(dst) as stage, frame_output(GIRL) as girl:
+        generate(stage, girl, van, mod, plan, frames, box_of, preview)
+
+
+def generate(dst, girl, van, mod, plan, frames, box_of, preview):
+    W, H = plan['size']
+    mad = np.array([hexrgb(h) for h in MAD])
     for f in sorted(os.listdir(van)):
         if f.startswith('phone') and f.endswith('.png'):
             Image.open(os.path.join(van, f)).save(os.path.join(dst, f))   # frames without her stay vanilla
@@ -95,7 +98,7 @@ def main():
         new = placed[..., 3] > 0
         out[new] = placed[new]
         Image.fromarray(out).save(os.path.join(dst, name + '.png'))
-        Image.fromarray(placed).save(os.path.join(GIRL, name + '.png'))
+        Image.fromarray(placed).save(os.path.join(girl, name + '.png'))
     for name, first in plan['repeats'].items():
         # same girl over a different background: paste her pixels from the first frame's result
         v = np.array(Image.open(os.path.join(van, name + '.png')).convert('RGBA'))
@@ -105,7 +108,7 @@ def main():
         out = v.copy()
         out[changed] = nf[changed]
         Image.fromarray(out).save(os.path.join(dst, name + '.png'))
-        shutil.copy(os.path.join(GIRL, first + '.png'), os.path.join(GIRL, name + '.png'))
+        shutil.copy(os.path.join(girl, first + '.png'), os.path.join(girl, name + '.png'))
     src = open(os.path.join(ROOT, 'vanilla', 'Sprites.xml'), encoding='utf-8-sig').read()
     block = re.search(r'^\s*<payphone path="[^"]*"[^>]*>.*?</payphone>', src, re.M | re.S).group(0).strip()
     block = block.replace('path="cutscenes/payphone/"', f'path="{OUT}/"', 1)

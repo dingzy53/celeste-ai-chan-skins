@@ -5,7 +5,7 @@ personifications. The three leads:
 
 - **Madeline → DeepSeek-chan (DeepSeek娘 / 深海少女)**, the maid whale-chan: long navy hair with lighter tips, white maid
   headdress, ahoge, head fins, navy maid dress with a white apron and back bow, white stockings and a little whale tail.
-- **Theo → Claude-chan (Claude娘)**: long orange hair, a sunflower, a brown dress with Claude-orange accents and her phone.
+- **Theo → Claude-chan (Claude娘)**: long orange hair, a sunflower, a long white dress and her phone.
 - **Badeline → Proxy-chan (中转酱)**: DeepSeek-chan disguised as Claude-chan. She has the orange hair and the sunflower,
   but her blue eyes, head fins and whale tail give her away.
 
@@ -105,7 +105,7 @@ Each character has every emotion the game uses (8 of each shown here), with blin
 | General skins `RiceBowlBerries`, `IronBasinRefill` | strawberries → rice bowls (all kinds and the seeds); dash crystals → iron basins | 1.6.0 |
 | Chapter 2 payphone | DeepSeek-chan at the payphone, and the dream monster as an orange mascot | 1.6.0 |
 | Separate mod `ClaudeChanNames` (optional) | Theo is called "Claude" in all 10 game languages; all other text and pronouns stay vanilla | 1.0.0 |
-| Separate mod `DeepSeekChanStoryArt` (optional) | chapter-end illustrations, the Chapter 4-7 selfies, Farewell's ending frames and 77 of 78 checkpoint pictures, with the cast. **No menu switch:** it applies to every save and every skin while installed | 1.0.0 |
+| Separate mod `DeepSeekChanStoryArt` (optional) | chapter-end illustrations, selfies in Chapters 2, 4 and 6, Farewell's ending frames and 77 of 78 checkpoint pictures, with the cast. **No menu switch:** it applies to every save and every skin while installed | 1.0.0 |
 
 See [CHANGELOG.md](CHANGELOG.md) for every release.
 
@@ -212,6 +212,10 @@ data**. The art is redrawn, the timing is not:
 
 `mod/`, `mod_names/` and `mod_story/` ship prebuilt; everything below only matters if you change a tool or a sheet.
 
+Use Python 3.11 or newer (the scenarios use `tomllib`) and `zip`. The local offline checks also read the
+game's keyboard bindings from `settings.celeste`. For the checks you can run without Celeste and the
+extra macOS requirements for playing scenarios, see [Testing](docs/TESTING.md).
+
 ```sh
 python3 -m venv .venv && .venv/bin/pip install pillow numpy
 # 1. copy the vanilla files the tools read into vanilla/ (from your own Celeste install; not in this repo)
@@ -251,25 +255,37 @@ hair colours and lengths live in `mod/Graphics/Atlases/Gameplay/DeepSeekChan/*/s
 | Layer | Command | Time | What it checks |
 |---|---|---|---|
 | Offline checks | `tools/test_offline.sh` | ~40 s | paths, frames, canvas sizes, animation ids, hair metadata, dialog keys, Everest packaging (everest.yaml versions and dependencies, no stray files), the release zips; unit tests; a dry run of the in-game scenarios, and that everything the mods ship has one |
-| Offline renders | `tools/render_anims.py` | ~1 min | every animation and portrait next to vanilla, in `build/render/` |
-| In game | `tools/test_full.sh` (one scenario: `tools/ingame_test.py NAME`) | ~30 min | every skin, sprite, portrait and story picture in the real game (`tests/scenarios*.toml`): it starts the game with a save folder of its own, loads rooms, presses keys, takes screenshots, and checks the checkpoint pictures and selfies on them |
+| Offline renders | `.venv/bin/python -I tools/render_anims.py` | ~1 min | every animation and portrait next to vanilla, in `build/render/` |
+| In game | `tools/test_full.sh` (one scenario with `.venv/bin/python -I tools/ingame_test.py NAME`) | ~30 min | every skin, sprite, portrait and story picture in the real game (`tests/scenarios*.toml`). It starts the game with a save folder of its own, loads rooms, presses keys, takes screenshots, and checks the checkpoint pictures and selfies on them |
 
-On GitHub, `.github/workflows/test.yml` checks every push and pull request without the game: the three
+On GitHub, `.github/workflows/test.yml` checks branch pushes and pull requests without the game. It checks the three
 `everest.yaml` files, the Skin Mod Helper config, dialog files and hair configs, what each package may hold, and the
-built zips (`tools/check_mod.py --no-vanilla` plus the unit tests). The checks that compare frames with Celeste's own
+built zips (`.venv/bin/python -I tools/check_mod.py --no-vanilla` plus the unit tests). The checks that compare frames with Celeste's own
 files need your game and run locally. Pushing a tag `v<version>` runs `.github/workflows/release.yml`, which builds the
 three zips and puts them on the release page with the CHANGELOG notes.
 
-See [docs/TESTING.md](docs/TESTING.md). The README pictures are made with:
+See [docs/TESTING.md](docs/TESTING.md). To regenerate the README pictures, substitute the
+timestamped run folders below. Check the dialogue frames for the right speaker before using them.
 
 ```sh
 .venv/bin/python -I tools/ingame_test.py readme_run readme_boss readme_ghost readme_proxy ch2_campfire no_backpack ch5_crystal
-.venv/bin/python -I tools/make_readme_media.py run=build/test/<run>/readme_run/run.mp4 boss=… ghost=… proxy-dialogue=… campfire=… crystal=… no-backpack=…
+RUN='build/test/<run>'
+.venv/bin/python -I tools/make_readme_media.py \
+  run="$RUN/readme_run/run.mp4" boss="$RUN/readme_boss/boss.mp4" ghost="$RUN/readme_ghost/ghost.mp4" \
+  proxy-dialogue="$RUN/readme_proxy/proxy.png" crystal="$RUN/ch5_crystal/crystal.png" \
+  campfire-claude="$RUN/ch2_campfire/dialogue_1.png" campfire-ds="$RUN/ch2_campfire/dialogue_2.png" \
+  no-backpack="$RUN/no_backpack/idle.png"
 .venv/bin/python -I tools/make_readme_media.py --galleries
 # the v1.6 stills, from a run of each of the other two scenario files
 .venv/bin/python -I tools/ingame_test.py --all --install zip --scenarios tests/scenarios_cast.toml
 .venv/bin/python -I tools/ingame_test.py --all --install zip --scenarios tests/scenarios_story.toml
-.venv/bin/python -I tools/make_readme_media.py gpt-granny=build/test/<cast run>/granny_intro/dialogue_4.png gemini-oshiro=…/oshiro_lobby/dialogue_8.png qwen-phone=…/phone_dream/call_9.png mom-phone=…/phone_mom/call_5.png payphone-monster=…/phone_monster/m_27.png complete-gondola=build/test/<story run>/complete_4/s9.png farewell-photo=…/farewell_ending/e50.png
+CAST='build/test/<cast run>'
+STORY='build/test/<story run>'
+.venv/bin/python -I tools/make_readme_media.py \
+  gpt-granny="$CAST/granny_intro/dialogue_4.png" gemini-oshiro="$CAST/oshiro_lobby/dialogue_8.png" \
+  qwen-phone="$CAST/phone_dream/call_9.png" mom-phone="$CAST/phone_mom/call_5.png" \
+  payphone-monster="$CAST/phone_monster/m_27.png" complete-gondola="$STORY/complete_4/s9.png" \
+  farewell-photo="$STORY/farewell_ending/e50.png"
 ```
 
 ## Repository layout
@@ -292,7 +308,7 @@ mod_story/                        ← the optional DeepSeekChanStoryArt mod (ove
 tools/                            ← build scripts and helpers (table below)
 tests/                            ← unit tests and in-game scenarios (scenarios*.toml)
 docs/                             ← README media (readme/), image prompts and plans (*_kit/, *-prompts.md), TESTING.md
-.github/workflows/                ← test.yml (checks every push), release.yml (zips on the release page)
+.github/workflows/                ← test.yml (branch pushes and pull requests), release.yml (zips on the release page)
 ```
 
 ### Tools

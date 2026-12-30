@@ -58,15 +58,9 @@ python tools/build_theo_sprites.py vanilla/characters docs/sprite_kit/anim mod
 
 ## 3. Account, model, quota
 
-- Chrome window **1474** (1440×875; screenshots come back **1652×1004**, click coordinates are
-  screenshot pixels 1:1).
-- **Tab 1 = Pro account**, **Tab 2 = Plus account**. Keep them; never navigate either tab away.
-- Model: **Hydrogen High** for both accounts — model chip → 日常帮助 (4 Hydrogen) → 思考等级 → 高.
-  Chip must read `Hydrogen 高`. (4 Neon is not available on Plus; the user's rule is Hydrogen High.)
-- Quota policy: start on **Pro (tab 1)**; when Gemini says images are unavailable / limit resets, switch
-  to **tab 2 (Plus)**; when both are out, read the reset time, wait, resume on Pro.
-- As of 2026-12-03 19:52 the **Pro** account answered *"I can create more images as soon as your limit
-  resets"* — check before starting, don't assume.
+Choose a signed-in Chrome window and verify the account before starting.
+Get its current window ID for the focus steps below. Keep account details,
+quota reset times and the local state file outside the repository.
 
 ---
 
@@ -79,7 +73,7 @@ Use this prologue in **every** program that touches the browser:
 
 ```ts
 const APP = "<appHandle from getApp('com.google.Chrome')>";
-const W = 1474;
+const W = currentWindowId;
 await tools.cua({ method: "activate", params: { appHandle: APP } });
 await new Promise(r => setTimeout(r, 1800));
 await tools.cua({ method: "click", params: { appHandle: APP, windowId: W, x: 500, y: 500 } }); // may be eaten
@@ -97,7 +91,7 @@ await new Promise(r => setTimeout(r, 400));
 
 ## 5. Per-sheet procedure
 
-Preconditions: right tab/account, model = Hydrogen 高, composer empty.
+Check that the intended account is active before attaching any files.
 
 1. **New chat** — click 发起新对话 in the left sidebar (≈ `(170, 230)` in the 1652×1004 screenshot).
 2. **Image mode** — click `+` at the left edge of the composer (landing ≈ `(650, 565)`, in-chat ≈
@@ -190,10 +184,10 @@ Then open it with the `read_image` tool and check:
 
 ```json
 {
-  "sheet_01": { "status": "done", "account": "pro", "file": "clean_01.jpg", "attempts": 1, "at": "2026-12-04T12:30:00+08:00" },
-  "sheet_12": { "status": "pending", "account": null },
-  "sheet_05": { "status": "quota_wait", "account": "pro", "note": "reset 2026-12-04 18:00" },
-  "sheet_03": { "status": "pending", "account": null }
+  "sheet_01": {"status": "pending", "account": null},
+  "sheet_12": {"status": "pending", "account": null},
+  "sheet_05": {"status": "pending", "account": null},
+  "sheet_03": {"status": "pending", "account": null}
 }
 ```
 
@@ -220,7 +214,7 @@ verbatim (missing cell, palette failure, etc.) — it usually means a crop/grid 
 
 ```ts
 const APP = "<appHandle>";
-const W = 1474;
+const W = currentWindowId;
 await tools.cua({ method: "activate", params: { appHandle: APP } });
 await new Promise(r => setTimeout(r, 1800));
 await tools.cua({ method: "click", params: { appHandle: APP, windowId: W, x: 500, y: 500 } });
@@ -272,7 +266,7 @@ const promptText = (await tools.read({
 ## 12. First run checklist
 
 1. Read this manual + `nano-banana-claude-cleanup/README.txt`.
-2. Check quota on tab 1 (Pro) and tab 2 (Plus); pick the one with images left.
+2. Check the account and its quota before starting.
 3. Sheet 01: new chat → 制作图片 → attach `1_clean_01.png`, `2_claude_concept.jpg`,
    `3_theo_pose_sheet_01.png` → paste `sheet_01/prompt.txt` → send → wait → download one →
    `clean_NN.jpg` → `read_image` verify → copy into the repo results dir → update state.

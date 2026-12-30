@@ -1,8 +1,8 @@
-"""Turn vanilla Badeline's in-game frames into Harness-chan (black whale maid) frames.
+"""Turn vanilla Badeline's in-game frames into Proxy-chan or Harness-chan frames.
 
 usage: build_badeline_sprites.py <vanilla characters dir> <vanilla Sprites.xml> <mod root> [built dir] [--badeline=hc|px]
 
---badeline picks who she becomes: hc = Harness-chan (black and red, the default), px = Proxy-chan
+--badeline picks who she becomes. Use hc for Harness-chan (black and red) or px for Proxy-chan, the default
 (DeepSeek-chan disguised as Claude-chan: orange hair, black dress, a black bow tie with a sunflower
 brooch and a sunflower on the headdress, but DeepSeek-chan's blue eyes, fins, inner locks and tail;
 see PROXY below).
@@ -15,11 +15,12 @@ boost, frontedge). Those are recoloured with REDRAW below; the rest keep the van
 Badeline's frames are Madeline's poses in her own palette (measured pixel by pixel on the
 frames both share: her 47365d is Madeline's shirt 5b6ee1, 23152e her trousers 873724, ...).
 So the DeepSeek-chan recipe from build_skin.py carries over 1:1: the same maid apron, maid
-headdress, whale tail and shoes, only in black and red. Frame sizes, counts and the hair
+headdress, whale tail and shoes in the chosen palette. Frame sizes, counts and the hair
 metadata stay vanilla, so every animation and the game-drawn hair line up exactly.
 
 The game draws Badeline's hair (purple). skinConfig/HairConfig.yaml in her texture folder
-makes it black; the bangs are DeepSeek-chan's (whale fins + ahoge).
+makes it orange with blue tips for Proxy-chan or black with grey tips for Harness-chan.
+The bangs are DeepSeek-chan's (whale fins + ahoge).
 
 Writes mod/Graphics/Atlases/Gameplay/DeepSeekChan/badeline/ and the `badeline` block of
 mod/Graphics/DeepSeekChan/xml/Sprites.xml (vanilla block, only path= changed). That file sits
@@ -30,7 +31,9 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
 import build_skin as bs
+from celeste_data import image_files
 
 
 def rgb(c):
@@ -145,7 +148,7 @@ def recolor_redraw(im):
                 continue
             if (r, g, b) == rgb(0x1c1f45) and sum(
                     0 <= x + dx < w and 0 <= y + dy < h and px[x + dx, y + dy][:3] in skin
-                    and px[x + dx, y + dy][3] for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2:
+                    and px[x + dx, y + dy][3] > 0 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2:
                 eyes.append((x, y))
     for y in range(h):
         for x in range(w):
@@ -291,15 +294,16 @@ def main():
     use({'hc': HARNESS, 'px': PROXY}[who])
     van, sprites_xml, mod = args[:3]
     built = args[3] if len(args) > 3 else None
-    redrawn = 0
     meta = hair_meta(sprites_xml, 'badeline')
     out = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', 'DeepSeekChan', 'badeline')
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(out)
+    with frame_output(out) as stage:
+        generate(stage, van, sprites_xml, mod, built, meta)
+
+
+def generate(out, van, sprites_xml, mod, built, meta):
+    redrawn = 0
     n = 0
-    for f in sorted(os.listdir(os.path.join(van, 'badeline'))):
-        if not f.endswith('.png'):
-            continue
+    for f in image_files(os.path.join(van, 'badeline')):
         a, i = bs.split_name(f)
         im = Image.open(os.path.join(van, 'badeline', f)).convert('RGBA')
         src = built and next((p for p in (os.path.join(built, 'badeline', f), os.path.join(built, 'player', f))
@@ -321,6 +325,8 @@ def main():
                     bs.add_headdress(im, hm[i])
         im.save(os.path.join(out, f))
         n += 1
+    if not n:
+        raise ValueError('no Badeline frames')
     # bangs + hair texture: DeepSeek-chan's (same face, same fins), tinted by HairConfig
     src = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', 'DeepSeekChan', 'player')
     for f in ('bangs00.png', 'bangs01.png', 'bangs02.png', 'hair00.png'):

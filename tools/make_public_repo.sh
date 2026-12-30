@@ -20,7 +20,9 @@ SYNC=
 if [ "$1" = "--sync" ]; then
   SYNC=$2
   [ -d "$SYNC/.git" ] || { echo "usage: $0 --sync CLONE (absolute path)"; exit 2; }
-  [ -z "$(git -C "$SYNC" status --porcelain)" ] || { echo "$SYNC has uncommitted changes"; exit 2; }
+  SYNC=$(cd "$SYNC" && pwd -P)
+  changes=$(git -C "$SYNC" status --porcelain)
+  [ -z "$changes" ] || { echo "$SYNC has uncommitted changes"; exit 2; }
   TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
   set -- "$TMP/copy"
 fi
@@ -28,24 +30,7 @@ DEST=$1; ARCHIVE=$2
 [ -n "$DEST" ] || { echo "usage: $0 DEST [ARCHIVE] | --sync CLONE"; exit 2; }
 [ ! -e "$DEST" ] || { echo "$DEST exists"; exit 2; }
 
-left_out() {   # reads paths on stdin, prints the ones that stay private
-  grep -E '^archive/|^docs/.*_kit/.*\.(png|gif|jpg|jpeg|webp)$|^docs/[^/]+\.(png|gif)$|^TODO\.md$|^docs/(PUBLISHING|RELEASE_REQUIREMENTS|IMAGE_INVENTORY)\.md$'
-}
-
-LIST=$(mktemp); OUT=$(mktemp)
-git ls-files > "$LIST"
-left_out < "$LIST" > "$OUT" || true
-mkdir -p "$DEST"
-grep -v -x -F -f "$OUT" "$LIST" | while IFS= read -r f; do
-  mkdir -p "$DEST/$(dirname "$f")"; cp -p "$f" "$DEST/$f"
-done
-if [ -n "$ARCHIVE" ]; then
-  while IFS= read -r f; do
-    mkdir -p "$ARCHIVE/$(dirname "$f")"; cp -p "$f" "$ARCHIVE/$f"
-  done < "$OUT"
-  echo "archive: $(wc -l < "$OUT" | tr -d ' ') files -> $ARCHIVE"
-fi
-rm -f "$LIST" "$OUT"
+python3 -I tools/public_files.py "$DEST" "$ARCHIVE"
 
 # links in the public markdown must still resolve
 SRC=$(pwd)
@@ -59,7 +44,7 @@ for md in $(find . -name '*.md' -not -path './.git/*'); do
   done
 done
 if [ -n "$SYNC" ]; then
-  rsync -rlpc --delete --exclude .git --exclude .DS_Store "$DEST/" "$SYNC/"
+  python3 -I "$SRC/tools/public_files.py" --sync "$SYNC" "$SRC"
   echo "synced $SYNC: $(git -C "$SYNC" status --porcelain | wc -l | tr -d ' ') changes to commit"
   exit $bad
 fi

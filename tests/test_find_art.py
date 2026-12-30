@@ -37,6 +37,18 @@ def problems(arts, vanilla):
 
 
 class FindArt(unittest.TestCase):
+    def test_spectrum_cache_does_not_retain_every_previous_chapter(self):
+        from unittest.mock import patch
+        import numpy as np
+        self.addCleanup(F.spectrum.cache_clear)
+        data = (np.zeros((4, 4, 3), np.float32), np.ones((4, 4), np.float32))
+        angles = F.KINDS['Checkpoints'][1]
+        with patch.object(F, 'tilted', return_value=data), patch.multiple(F, W=8, H=8):
+            for chapter in range(3):
+                for tilt in angles:
+                    F.spectrum(f'fixture{chapter}', tilt)
+        self.assertLessEqual(F.spectrum.cache_info().currsize, 2 * len(angles))
+
     def test_every_picture_is_found(self):
         self.assertEqual({a: p for a, p in problems(ALL, False).items() if p}, {})
 

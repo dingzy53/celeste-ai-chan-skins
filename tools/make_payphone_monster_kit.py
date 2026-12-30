@@ -17,8 +17,9 @@ import hashlib, json, os, shutil, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
-from celeste_data import font as load_font  # noqa: E402
+from celeste_data import font as load_font, image_files  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KIT = os.path.join(ROOT, 'docs', 'payphone_monster_kit')
@@ -42,8 +43,16 @@ def main():
     src, mode = sys.argv[1:3]
     job = sys.argv[3] if len(sys.argv) > 3 else os.path.expanduser(f'~/Downloads/nano-banana-payphone-monster-{mode}')
     font = load_font(22)
-    shutil.rmtree(job, ignore_errors=True)
-    head = open(os.path.join(KIT, 'prompt.txt'), encoding='utf-8').read().strip()
+    with kit_output(job) as stage:
+        generate(stage, job, src, mode, font)
+
+
+def generate(stage, job, src, mode, font):
+    with open(os.path.join(KIT, 'prompt.txt'), encoding='utf-8') as f:
+        head = f.read().strip()
+    refs = image_files(REF, ('.jpg', '.jpeg', '.png', '.webp'))
+    if len(refs) != 3:
+        raise ValueError(f'expected three mascot images in {REF}')
     seen, repeats, plan = {}, {}, []
     for label, frames, what in GROUPS:
         new = []
@@ -55,6 +64,8 @@ def main():
                 continue
             seen[k] = name
             new.append(name)
+        if not new:
+            continue
         parts = -(-len(new) // MAXN)
         n = -(-len(new) // parts)
         for s in range(0, len(new), n):
@@ -65,14 +76,14 @@ def main():
     for k, sh in enumerate(plan, 1):
         if (mode == 'lock') != (k == 1):
             continue
-        d = os.path.join(job, sh['sheet'])
+        d = os.path.join(stage, sh['sheet'])
         os.makedirs(d)
         ims = [Image.open(os.path.join(src, f + '.png')).convert('RGBA') for f in sh['frames']]
         sheet([(f, cell(im)) for f, im in zip(sh['frames'], ims)],
               f'Payphone cutscene (Celeste), "{sh["label"]}": 112x80 px frames at 8x, in animation order.',
               font).save(os.path.join(d, '1_guide.png'))
-        for i, ref in enumerate(sorted(os.listdir(REF)), 2):
-            shutil.copy(os.path.join(REF, ref), os.path.join(d, f'{i}_mascot_{ref.split("_", 1)[1]}'))
+        for i, ref in enumerate(refs, 2):
+            shutil.copy(os.path.join(REF, ref), os.path.join(d, f'{i}_mascot_{ref.split("_", 1)[-1]}'))
         text = head
         if mode == 'rest':
             if not os.path.exists(LOCK):
@@ -81,9 +92,10 @@ def main():
             text += ('\n\nImage 5 is our approved idle sheet: the monster must look EXACTLY like that in every '
                      'cell where it is fully formed (same colours, hair, glasses, belly, outline and pixel size).')
         text += f'\n\nThis sheet: {sh["label"]}, {len(sh["frames"])} frames. What happens: {sh["what"]}.\n'
-        open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8').write(text)
-    json.dump({'size': [112, 80], 'sheets': plan, 'repeats': repeats},
-              open(os.path.join(KIT, 'plan.json'), 'w'), indent=1)
+        with open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8') as f:
+            f.write(text)
+    with open(os.path.join(KIT, 'plan.json'), 'w') as f:
+        json.dump({'size': [112, 80], 'sheets': plan, 'repeats': repeats}, f, indent=1)
     print(len(plan), 'sheets,', sum(len(s['frames']) for s in plan), 'frames,', len(repeats), 'repeats ->', job)
 
 

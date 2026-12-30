@@ -53,17 +53,19 @@ jobs:
 
       - name: Build mod zips
         run: |
-          sh tools/build_release.sh | tee zips.txt
-          for z in $(cat zips.txt); do
-            unzip -l "$z" | awk '{print $4}' | grep -qx 'everest.yaml' \
+          sh tools/build_release.sh > zips.txt
+          cat zips.txt
+          [ "$(wc -l < zips.txt)" -eq 3 ] || { echo "::error::Expected three mod zips"; exit 1; }
+          while IFS= read -r z; do
+            unzip -p "$z" everest.yaml > /dev/null \
               || { echo "::error::$z has no everest.yaml at its root"; exit 1; }
-          done
+          done < zips.txt
 
       - name: Release notes from CHANGELOG
         run: |
           VER=${TAG#v}; VER=${VER%%-*}
           awk -v v="$VER" '
-            /^## / { if (on) exit; if (index($0, "DeepSeekChanMaidSkin " v)) { on = 1; next } }
+            /^## / { if (on) exit; if ($2 == "DeepSeekChanMaidSkin" && $3 == v) { on = 1; next } }
             on' CHANGELOG.md > notes.md
           cat >> notes.md <<'EOF'
 

@@ -16,6 +16,7 @@ import hashlib, json, os, shutil, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
@@ -45,10 +46,14 @@ def main():
     job = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser('~/Downloads/nano-banana-rice')
     font = load_font(22)
     head = open(PROMPT, encoding='utf-8').read().strip()
+    with kit_output(job) as stage:
+        generate(stage, job, van, font, head)
+
+
+def generate(stage, job, van, font, head):
     plan, seen = [], {}
-    shutil.rmtree(job, ignore_errors=True)
     for n, (slug, label, frames, what) in enumerate(SHEETS, 1):
-        d = os.path.join(job, f'{n:02d}_{slug}')
+        d = os.path.join(stage, f'{n:02d}_{slug}')
         os.makedirs(d)
         ims = [Image.open(os.path.join(van, f + '.png')).convert('RGBA') for f in frames]
         w, h = ims[0].size

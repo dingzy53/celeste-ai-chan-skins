@@ -68,7 +68,9 @@ def xml(vanilla_xml):
 def main():
     vanilla, res, mod = sys.argv[1:4]
     preview = sys.argv[4] if len(sys.argv) > 4 else None
-    plan = json.load(open(PLAN))
+    sprites = xml(os.path.join(vanilla, 'Sprites.xml'))
+    with open(PLAN) as f:
+        plan = json.load(f)
     raw = {}
     for sh in plan['sheets']:
         a = np.array(Image.open(os.path.join(res, sh['sheet'] + '.png')).convert('RGB'))
@@ -91,7 +93,8 @@ def main():
             written.setdefault(folder, []).append(n)
     xd = os.path.join(mod, 'Graphics', OUT, 'xml')
     os.makedirs(xd, exist_ok=True)
-    open(os.path.join(xd, 'Sprites.xml'), 'w').write(xml(os.path.join(vanilla, 'Sprites.xml')))
+    with open(os.path.join(xd, 'Sprites.xml'), 'w', encoding='utf-8') as f:
+        f.write(sprites)
     print({k: len(v) for k, v in written.items()})
     if preview:
         Zp = 6

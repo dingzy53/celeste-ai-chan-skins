@@ -10,11 +10,19 @@ Test in three layers, cheapest first. Most changes never need the game.
 
 **Before a release run `tools/test_full.sh`**: it builds the zips, runs layer 1, then every scenario of every `tests/scenarios*.toml` on the zips. Keep your hands off keyboard and mouse while the game is in front.
 
-First time only: `tools/fetch_vanilla.sh` copies the vanilla xml, dialog and frames the tools compare against into `vanilla/` (it reads the game files and never starts the game). `tools/test_offline.sh` runs it when `vanilla/` is missing.
+`tools/fetch_vanilla.sh` copies the vanilla xml, dialog and frames the tools compare against into `vanilla/` without starting the game. `tools/test_offline.sh` runs it when needed. The scenario dry run also needs `settings.celeste` with keyboard bindings from the game's Controls menu.
 
 ## 1. Offline checks
 
-On GitHub the `Test` workflow (`.github/workflows/test.yml`) runs the part that needs no game files on every push: `tools/check_mod.py --no-vanilla` (config, hair, dialog, package, dist) and the unit tests, which skip the cases that need `vanilla/`.
+On branch pushes and pull requests the `Test` workflow (`.github/workflows/test.yml`) runs the checks that need no game files. To repeat them with `zip`, `unzip`, `rsync` and the Python 3.11+ venv from the README, run
+
+```sh
+sh tools/build_release.sh
+.venv/bin/python -I tools/check_mod.py --no-vanilla --quiet
+.venv/bin/python -I -m unittest discover -s tests -v
+```
+
+Tests that need the game or `vanilla/` skip themselves when those files are missing. Install Node.js to include the browser runner tests, which use a fake browser.
 
 `tools/check_mod.py` turns the mod's packaging and sprite rules into checks (`--json` for agents, `--quiet` hides INFO lines). It exits 1 on any ERROR. `tests/test_check_mod.py` breaks a copy of `mod/` in several ways to prove the checker notices each one.
 
@@ -41,18 +49,20 @@ Hair is drawn at rest, facing right (no physics), and the dialogue layout is app
 .venv/bin/python -I tools/ingame_test.py --full --install zip  # every scenario file (what tools/test_full.sh runs)
 ```
 
-With the game **closed**, a run:
+**Close the game before starting a run.** By default, the runner
 
-1. makes a save folder of its own, `build/test/<run>/save/` (Everest's `EVEREST_SAVEPATH`), with a copy of your settings, **no save slots** and a small debug save (`[setup]` `completed` / `collected`, for golden and ghost strawberries). Your own saves are neither loaded nor written; they are backed up into `build/test/<run>/backup/` all the same;
+1. backs up your slots and the settings it may change under `build/test/<run>/backup/`. It points Everest's `EVEREST_SAVEPATH` at `build/test/<run>/save/`. The `Saves/` directory there has a copy of your settings, **no player slots** and a small debug save (`[setup]` `completed` / `collected`, for golden and ghost strawberries). Cleanup reports changes to your own slots and leaves those files in place.
 2. turns on debug mode and selects the skins from `[setup]` in that copy;
 3. starts Celeste and waits for DebugRC, then loads each room with the console `load` command. It moves the player with `/tp`, presses the keys and screenshots the game window;
 4. checks that the picture a step names is really on the screen (`tools/find_art.py`: our version, not Celeste's, not another one), compares each screenshot with `tests/golden/<scenario>/<shot>.png` if one exists and writes a red-marked `.diff.png`;
 5. quits the game with the console `exit` command (a signal makes macOS show a "quit unexpectedly" dialog) and checks every real save slot by hash. It scans `log.txt` for errors and writes `build/test/<run>/report.md` and `summary.png` (all shots on one image).
 
-- `--install zip` rebuilds the three zips and replaces every installed copy (blacklisted ones too). If `_dev` folders from `tools/dev_sync.sh` are installed, it takes them out for the run (a loose folder would load instead of the zip) and syncs them back afterwards. `--install sync` uses the dev folder below. The default tests whatever is installed, and it warns when that version differs from the repo.
-- `--update-golden` saves this run's shots as the new reference images. Check them first; they are committed so later runs can compare. Timing in real time is not exact, so leave each scenario a `tolerance` (default 3 % of pixels) or a `crop`.
+**`--no-launch` uses your real save folder.** The runner changes your live mod settings and waits for you to start Celeste yourself. After you quit, cleanup restores changed or missing backed-up files and removes settings it created. This can undo progress. New slots stay in place. Back up your saves separately first and finish cleanup before playing again. Keep the run folder intact and use only your own run for recovery.
+
+- `--install zip` (also used by `tools/test_full.sh`) rebuilds and installs all three zips, including optional mods. It replaces recognised older zip copies, even disabled ones. These changes persist. It refuses unrelated files at the target paths and rolls back if it finds duplicate active copies or a blocked new zip. It temporarily removes managed `_dev` folders and syncs them from the current source after the run. `--install sync` uses the dev folders below. The default tests whatever is installed and warns if the main skin version differs from the repo.
+- `--update-golden` saves shots from passing scenarios as the new reference images. Check them before committing. Timing in real time is not exact, so leave each scenario a `tolerance` (default 3 % of pixels) or a `crop`.
 - `--general-skins A,B` turns on these general skins instead of `[setup]`'s (`''` = none); `--scenarios FILE` reads another scenario file (for throwaway probes).
-- `--keep-open` leaves the game running. Afterwards run `tools/ingame_test.py --restore build/test/<run>`.
+- `--keep-open` leaves the game running. Quit Celeste, then run `.venv/bin/python -I tools/ingame_test.py --restore 'build/test/<run>'` with the run folder printed by the tool. Use the same command if cleanup was interrupted.
 - The terminal needs Accessibility (key events) and Screen Recording (window capture) permission.
 
 **v1.6 cast:** `tests/scenarios_cast.toml` (`--scenarios tests/scenarios_cast.toml --install sync`) turns on the new general skins and visits:
@@ -81,7 +91,7 @@ With the game **closed**, a run:
 
 ### Coverage
 
-`tools/ingame_test.py --dry-run --full` (part of `tools/test_offline.sh`) lists everything the mods ship: each skin, sprite id and portrait id, the names, and each picture of the story mod. It fails when one of them has no scenario. Checkpoints and selfies count only when a step names that very picture; the rest is claimed with `covers = ["sprite:GPTChan/granny", "art:Farewell/*"]` in the scenario that shows it. So a new character or picture needs a scenario before the tests pass. The one thing the game never shows is listed in `NOT_IN_GAME` with the reason.
+`.venv/bin/python -I tools/ingame_test.py --dry-run --full` (part of `tools/test_offline.sh`) counts the skins, sprite and portrait ids, names and story pictures. It lists missing coverage and fails when one of them has no scenario. Checkpoints and selfies count only when a step names that very picture. The rest is claimed with `covers = ["sprite:GPTChan/granny", "art:Farewell/*"]` in the scenario that shows it. So a new character or picture needs a scenario before the tests pass. The one thing the game never shows is listed in `NOT_IN_GAME` with the reason.
 
 What a run checks by itself: that each scene loads, the checkpoint pictures and the selfies, and errors in the log. Sprites, portraits and complete screens still need a look at `summary.png`.
 
@@ -99,7 +109,8 @@ How to check a change in the actual game by hand: install the build, jump straig
 
 - Celeste from Steam, with [Everest](https://everestapi.github.io/) installed (for example via Olympus).
 - [Skin Mod Helper Plus](https://gamebanana.com/mods/473796) in the Mods folder.
-- The Python venv from the README (`pillow`, `numpy`). `tools/play.py` also needs `pyobjc-framework-Quartz`.
+- The Python venv from the README (`pillow`, `numpy`). For real in-game scenarios and `tools/play.py`, run `.venv/bin/pip install pyobjc-framework-Cocoa pyobjc-framework-Quartz` on macOS.
+- Install FFmpeg for scenarios that record video and for generating README clips. The dev folder sync also needs `rsync` and `unzip`.
 
 Paths used below (Steam's default library):
 
@@ -116,19 +127,13 @@ Paths used below (Steam's default library):
 tools/build_release.sh
 ```
 
-This writes `dist/DeepSeekChanMaidSkin-<version>.zip` and `dist/ClaudeChanNames-<version>.zip`. Copy the zip you changed into the Mods folder and **remove the older version's zip**, so Everest loads only one copy:
-
-```sh
-MODS="$HOME/Library/Application Support/Steam/steamapps/common/Celeste/Celeste.app/Contents/Resources/Mods"
-rm -f "$MODS"/DeepSeekChanMaidSkin-*.zip
-cp dist/DeepSeekChanMaidSkin-*.zip "$MODS/"
-```
+The command prints three filenames in `dist/` for DeepSeekChanMaidSkin, ClaudeChanNames and DeepSeekChanStoryArt. Older builds can still be there. With Celeste closed, choose the exact file just printed for the mod you changed. Move its previous installed zip to a backup folder outside `Mods/`, then copy the new file into `Mods/`. Keep only one active copy of each mod.
 
 The first time, turn the skins on in game: **Mod Options → Skin Mod Helper → Player Skins → DeepSeek-chan (Maid)**, and **General Skins → Claude-chan**. Skin Mod Helper remembers this in the saves folder.
 
 ## 2. Turn on debug mode (temporarily)
 
-Debug mode starts Everest's DebugRC server, which can teleport the player to any room. With the game **closed**, edit `modsettings-Everest.celeste` in the saves folder:
+Debug mode starts Everest's DebugRC server, which can teleport the player to any room. With the game **closed**, note the original setting in `modsettings-Everest.celeste` in the saves folder. If debug mode is off, enable it for the test.
 
 ```sh
 SAVES="$HOME/Library/Application Support/Celeste/Saves"
@@ -136,7 +141,7 @@ sed -i '' 's/^DebugModeInEverest: false/DebugModeInEverest: true/' "$SAVES/modse
 grep -E "DebugModeInEverest|DebugRCPort" "$SAVES/modsettings-Everest.celeste"   # port is 32270 by default
 ```
 
-Then start the game from Steam (or `open` the `Celeste.app`) and wait until the server answers. `tools/ingame_test.py` starts it itself: it writes `<Celeste>/steam_appid.txt` (504230) for the run and deletes it afterwards, so the game starts without Steam's "Play anyway" dialog when Steam is offline (a firewall blocking Steam, for example). The Steam client must still be running (offline is fine): without it Celeste exits a second after the splash, so the script refuses to launch.
+Then start the game from Steam (or `open` the `Celeste.app`) and wait until the server answers. The automated launcher requires the Steam client to be running (offline is fine). It creates `<Celeste>/steam_appid.txt` (504230) only if missing to avoid Steam's "Play anyway" dialog. It removes its temporary file only if it still matches the one it created.
 
 ```sh
 until curl -s -m 2 http://localhost:32270/ >/dev/null; do sleep 2; done
@@ -181,7 +186,7 @@ Talking and confirming use your own key bindings from the game's Controls menu.
 ## 4. Look at it
 
 - **Screenshot:** `screencapture -x shot.png` (or `-R x,y,w,h` for the game window only). The first time, macOS asks to allow Screen Recording for your terminal.
-- **Scripted input:** `tools/play.py <game pid> <out prefix> key:q wait:1 shot` brings the game to the front, presses keys, waits and takes screenshots. Get the pid with `pgrep -f "Resources/Celeste$"`. Edit the key table at the top of the script to match your bindings. It needs Accessibility permission for your terminal (System Settings → Privacy & Security → Accessibility).
+- **Scripted input.** Set `PID` to the game's process id (check `pgrep -f "Resources/Celeste$"`). Run `.venv/bin/python -I tools/play.py "$PID" shot key:q wait:1 shot` to bring the game to the front, press Q, wait and take a screenshot. Edit the key table at the top of the script to match your bindings. It needs Accessibility permission for your terminal (System Settings → Privacy & Security → Accessibility).
 - **Errors:** check the Everest log for this mod's messages:
 
   ```sh
@@ -192,7 +197,7 @@ Talking and confirming use your own key bindings from the game's Controls menu.
 
 ## 5. Put things back
 
-Quit the game first (normally, or `pkill -f "Resources/Celeste$"`), then turn debug mode off again:
+Quit Celeste from the game menu and wait for it to close. Only if you enabled debug mode for this test, turn it off again with
 
 ```sh
 sed -i '' 's/^DebugModeInEverest: true/DebugModeInEverest: false/' "$SAVES/modsettings-Everest.celeste"

@@ -9,10 +9,11 @@ Per sheet: 1_layer.png (the vanilla layer cropped to its content + a margin, on 
 3_.. the masters of the characters drawn in it, prompt.txt. The crop boxes go to
 docs/story_kit/plan.json for tools/build_story_art.py.
 """
-import json, os, shutil, sys
+import json, os, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from story_data import LAYERS, KEYS, OUT_KEY, RIM, design_ref  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,8 +42,13 @@ def rim(job):
     atlas, src, out = RIM
     spec = json.load(open(os.path.join(ROOT, 'docs', 'story_kit', 'plan.json')))['tf_06']
     box = tuple(spec['box'])
+    with kit_output(job) as stage:
+        write_rim(stage, atlas, src, out, box)
+    print('rim job ->', job)
+
+
+def write_rim(job, atlas, src, out, box):
     d = os.path.join(job, 'tf_05b5')
-    shutil.rmtree(job, ignore_errors=True)
     os.makedirs(d)
     v = lambda n: Image.open(os.path.join(ROOT, 'vanilla', 'story', atlas, n + '.png')).convert('RGBA')
     on(v(src), box, 'green').save(os.path.join(d, '1_vanilla_06.png'))
@@ -51,7 +57,6 @@ def rim(job):
     on(ours, box, 'green').save(os.path.join(d, '3_our_06.png'))
     text = open(os.path.join(ROOT, 'docs', 'story_kit', 'prompt.txt'), encoding='utf-8').read()
     open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8').write(text.split('=== RIM\n', 1)[1])
-    print('rim job ->', job)
 
 
 def main():
@@ -59,10 +64,14 @@ def main():
         return rim(sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser('~/Downloads/nano-banana-story-rim'))
     job = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/Downloads/nano-banana-story')
     tmpl = open(os.path.join(ROOT, 'docs', 'story_kit', 'prompt.txt'), encoding='utf-8').read().split('\n=== RIM')[0]
-    shutil.rmtree(job, ignore_errors=True)
+    with kit_output(job) as stage:
+        generate(stage, job, tmpl)
+
+
+def generate(stage, job, tmpl):
     plan = {}
     for n, (sid, (atlas, layer, key, who, what)) in enumerate(LAYERS.items(), 1):
-        d = os.path.join(job, f'{n:02d}_{sid}')
+        d = os.path.join(stage, f'{n:02d}_{sid}')
         os.makedirs(d)
         im = Image.open(os.path.join(ROOT, 'vanilla', 'story', atlas, layer + '.png')).convert('RGBA')
         x0, y0, x1, y1 = im.getbbox()

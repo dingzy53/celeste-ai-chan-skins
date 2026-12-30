@@ -69,6 +69,7 @@ Per sheet (~2–3 min): address bar → `gemini.google.com/u/1/app` (Pro) or `/u
 the page → `+` → 制作图片/Create image (found by its text) → checks the model chip reads
 `Hydrogen 高`/`Hydrogen High`, sets it only if not → pastes images in order and the prompt → Return →
 waits for the image → opens it → download → `jobs/<job>/results/<id>.png` → Escape out of the editor.
+The original stays in Downloads. If several matching files arrive together, the runner stops for review.
 
 Accounts are identified by URL and the plan label under the user name (`Pro` / `Plus`), never by tab
 position. Never open plain `gemini.google.com/app` (it switches to the `/u/0` account).
@@ -78,13 +79,17 @@ position. Never open plain `gemini.google.com/app` (it switches to the `/u/0` ac
 | code | meaning | your action |
 |---|---|---|
 | 0 | nothing left (or `--max` reached, or sheets set to `retry` after a text-only reply: run again) | report; if anything is left, run again |
-| 2 | only blocked/failed sheets left | report which (`./nb status`) and stop |
+| 2 | only blocked, failed or interrupted sheets left | report which (`./nb status`) and stop |
 | 10 | both accounts limited | report `next_reset`; stop (the automation task resumes later) |
 | 11 | another run is active | stop; do not start a second one |
 | 12 | Gemini image service down 3× | stop; retry next scheduled run |
 | 13 | the user is using the Mac (`--require-idle`) | stop silently |
 | 20 | lost the page twice | stop; tell the user, give the `evidence/` folder; do not improvise clicks |
 | 30 | Chrome window / node / helper missing | tell the user exactly what is missing |
+
+If a crash leaves a sheet `in_progress`, check for a result before trying it again.
+With the runner stopped, set that sheet's status in `state.json` to `generated` if it succeeded
+or `pending` if it needs another attempt.
 
 Per-sheet handling inside the runner: limit banner or greyed 制作图片 → that account is marked
 limited until the reset time on the banner (at least 30 min) and the other account is used;

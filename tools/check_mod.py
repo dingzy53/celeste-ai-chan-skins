@@ -4,7 +4,7 @@ usage: check_mod.py [--json] [--quiet] [--no-vanilla] [--mod DIR] [--names DIR] 
 Needs vanilla/ (tools/fetch_vanilla.sh). Exit code 1 when there is any ERROR.
 --no-vanilla: only config, hair, dialog, package and dist (CI, where the game files are not available).
 
-Checks (the rules in TODO.md, made automatic):
+Checks (see docs/TESTING.md for how to run them):
   config    everest.yaml / SkinModHelperConfig.yaml parse; Mod names, Character_IDs and xml paths exist;
             OtherSprite xmls use <Sprites> as root and hold no <player…> ids; menu names in English.txt
   sprites   every sprite and portrait: copy targets resolve; same anim ids as vanilla; every anim's frames
@@ -13,11 +13,12 @@ Checks (the rules in TODO.md, made automatic):
   textbox   each textbox= exists with vanilla's size; _ask / _mini variants where vanilla has them
   dialog    dialog files parse without duplicate keys; ClaudeChanNames keys exist in vanilla
   package   every mod folder: everest.yaml (semver, unique names, dependency versions met by the sibling
-            mods), only the files a mod needs (R-CELESTE.157), no hidden or misplaced files
-  dist      dist/ zips are not older than their folders (stale release); everest.yaml at the zip root
+            mods), only the files a mod needs, no hidden or misplaced files
+  dist      compare built zip entries with the source files, warn if stale, check everest.yaml at the zip root
   unused    pngs in the mod that no sprite references (typos in path= show up here)
 """
-import os, sys, json, re, zipfile, zlib
+import os, sys, json, re, stat, zipfile, zlib
+import xml.etree.ElementTree as ET
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +28,7 @@ from celeste_data import (ROOT, MOD, VANILLA, GAMEPLAY, PORTRAITS, Atlas, load_b
 MOD_NAMES = os.path.join(ROOT, 'mod_names')
 MOD_STORY = os.path.join(ROOT, 'mod_story')
 SEMVER = re.compile(r'^\d+\.\d+\.\d+$')
-# what a texture/dialog mod may ship (docs/RELEASE_REQUIREMENTS.md): the rest stays in the repository
+# What a texture/dialog mod may ship. The rest stays in the repository.
 PACKAGE_TOP = {'everest.yaml', 'SkinModHelperConfig.yaml', 'Graphics', 'Dialog'}
 PACKAGE_EXT = {'.png', '.xml', '.yaml', '.txt'}
 PLAYER_IDS = {'player', 'player_no_backpack', 'player_badeline', 'player_playback'}
@@ -54,6 +55,12 @@ def size(p):
 
 # ---------------------------------------------------------------- config
 
+def sprite_path(base, value):
+    if not isinstance(value, str) or os.path.isabs(value) or '\\' in value or ':' in value or '..' in value.split('/'):
+        raise ValueError(f'expected a relative sprite path under {rel(base)}, got {value!r}')
+    return os.path.join(base, value)
+
+
 def check_config():
     ev = read_yaml(os.path.join(MOD, 'everest.yaml'))
     name = ev[0]['Name']
@@ -61,8 +68,12 @@ def check_config():
     for need in ('Everest', 'SkinModHelperPlus'):
         if need not in deps:
             say('ERROR', 'config', f'everest.yaml: missing dependency {need}')
-    smh = read_yaml(os.path.join(MOD, 'SkinModHelperConfig.yaml')) or []
-    _, main_bank = load_bank(os.path.join(MOD, 'Graphics/Sprites.xml'))
+    smh = read_yaml(os.path.join(MOD, 'SkinModHelperConfig.yaml'))
+    if not isinstance(smh, list) or not smh or not all(isinstance(s, dict) for s in smh):
+        raise ValueError('SkinModHelperConfig.yaml must contain a nonempty list of skins')
+    main_root, main_bank = load_bank(os.path.join(MOD, 'Graphics/Sprites.xml'))
+    if main_root.tag != 'Sprites':
+        say('ERROR', 'config', 'Graphics/Sprites.xml needs a <Sprites> root')
     eng_path = find_dialog(os.path.join(MOD, 'Dialog'), 'English.txt')
     eng = read_dialog(eng_path)[0] if eng_path else {}
     xml_dirs = set()
@@ -75,7 +86,7 @@ def check_config():
             say('ERROR', 'config', f'{sn}: Character_ID {cid} has no entry in Graphics/Sprites.xml')
         for k in ('OtherSprite_Path', 'OtherSprite_ExPath'):
             if s.get(k):
-                d = os.path.join(MOD, 'Graphics', s[k])
+                d = sprite_path(os.path.join(MOD, 'Graphics'), s[k])
                 if not os.path.isdir(d):
                     say('ERROR', 'config', f'{sn}: {k} {s[k]} -> {rel(d)} does not exist')
                 else:
@@ -209,7 +220,11 @@ def check_hairconfig(path):
         say('ERROR', 'hair', f'{rel(path)}: does not parse ({e})')
         return None
     seen = set()
+    if not isinstance(y, dict):
+        raise ValueError(f'{rel(path)}: expected a hair configuration mapping')
     for h in y.get('HairAttrWithDashes') or []:
+        if not isinstance(h, dict) or not all(isinstance(s, dict) for s in h.get('SegmentAttrs') or []):
+            raise ValueError(f'{rel(path)}: invalid hair attributes')
         d = h.get('Dashes')
         if d in seen:
             say('ERROR', 'hair', f'{rel(path)}: Dashes {d} listed twice')
@@ -340,14 +355,17 @@ def check_backpack_variants():
 
 
 def mod_dirs():
-    return [d for d in (MOD, MOD_NAMES, MOD_STORY) if os.path.exists(os.path.join(d, 'everest.yaml'))]
+    return MOD, MOD_NAMES, MOD_STORY
 
 
 def check_package():
-    """Everest's packaging rules for each mod folder (docs/RELEASE_REQUIREMENTS.md §1)."""
+    """Check the files and dependencies of each mod folder."""
     mods = {}
     for d in mod_dirs():
         where = rel(os.path.join(d, 'everest.yaml'))
+        if os.path.islink(d) or os.path.islink(os.path.join(d, 'everest.yaml')) or not os.path.isfile(os.path.join(d, 'everest.yaml')):
+            say('ERROR', 'package', f'{where}: expected a regular manifest in a local mod directory')
+            continue
         try:
             ev = read_yaml(os.path.join(d, 'everest.yaml'))
         except Exception as e:  # noqa: BLE001 - any parse error is the finding
@@ -367,6 +385,10 @@ def check_package():
         if name in mods:
             say('ERROR', 'package', f'{where}: Name "{name}" also used by {rel(mods[name][0])}')
         deps = e.get('Dependencies') or []
+        if not isinstance(deps, list) or not all(isinstance(x, dict) and isinstance(x.get('Name'), str)
+                                                 and x['Name'] for x in deps):
+            say('ERROR', 'package', f'{where}: Dependencies must list named mods')
+            continue
         if not any(x.get('Name') == 'Everest' for x in deps):
             say('ERROR', 'package', f'{where}: no Everest dependency')
         for x in deps:
@@ -382,9 +404,13 @@ def check_package():
                     f'{", ".join(sorted(PACKAGE_TOP))})')
         odd = []
         for dp, dn, fn in os.walk(d):
-            odd += [os.path.join(dp, x) for x in dn if x.startswith('.')]
+            odd += [os.path.join(dp, x) for x in dn if x.startswith('.') or os.path.islink(os.path.join(dp, x))]
             dn[:] = [x for x in dn if not x.startswith('.')]
             for f in fn:
+                p = os.path.join(dp, f)
+                if os.path.islink(p) or not os.path.isfile(p):
+                    odd.append(p)
+                    continue
                 if f == '.DS_Store':
                     continue
                 if f.startswith('.') or os.path.splitext(f)[1].lower() not in PACKAGE_EXT:
@@ -395,13 +421,32 @@ def check_package():
     # dependencies between the mods of this repository: same MAJOR, installed >= required (Everest's rule)
     for name, (d, _, deps) in mods.items():
         for x in deps:
-            if x.get('Name') not in mods:
+            if (x['Name'] not in mods or not SEMVER.fullmatch(mods[x['Name']][1])
+                    or not SEMVER.fullmatch(str(x.get('Version') or ''))):
                 continue
             have = [int(n) for n in mods[x['Name']][1].split('.')]
             need = [int(n) for n in str(x['Version']).split('.')]
             if have[0] != need[0] or have < need:
                 say('ERROR', 'package', f'{name} needs {x["Name"]} {x["Version"]}, the repository has '
                     f'{mods[x["Name"]][1]}: Everest will not load it')
+
+
+def archive_files(zf):
+    names, seen = {}, set()
+    for item in zf.infolist():
+        name = item.filename.removesuffix('/')
+        if ('\\' in name or ':' in name or stat.S_ISLNK(item.external_attr >> 16) or
+                any(not p or p.startswith('.') or p.lower() == '__macosx' for p in name.split('/'))):
+            raise ValueError(f'unsafe archive entry {name!r}')
+        if name.casefold() in seen:
+            raise ValueError(f'duplicate archive entry {name!r}')
+        seen.add(name.casefold())
+        if not item.is_dir():
+            names[name] = item
+    bad = zf.testzip()
+    if bad is not None:
+        raise ValueError(f'bad checksum or header for {bad!r}')
+    return names
 
 
 def check_dist():
@@ -411,13 +456,14 @@ def check_dist():
         if not os.path.exists(z):
             say('INFO', 'dist', f'{rel(z)} not built yet (tools/build_release.sh)')
             continue
-        with zipfile.ZipFile(z) as zf:
-            names = {i.filename: i for i in zf.infolist() if not i.is_dir()}
+        try:
+            with zipfile.ZipFile(z) as zf:
+                names = archive_files(zf)
+        except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, zlib.error, EOFError) as e:
+            say('ERROR', 'dist', f'{rel(z)}: {e}')
+            continue
         if 'everest.yaml' not in names:
             say('ERROR', 'dist', f'{rel(z)}: everest.yaml is not at the zip root')
-        junk = [n for n in names if n.startswith('__MACOSX/') or os.path.basename(n).startswith('.')]
-        if junk:
-            say('ERROR', 'dist', f'{rel(z)}: hidden or __MACOSX entries, e.g. {", ".join(junk[:3])}')
         files = {}
         for dp, _, fn in os.walk(d):
             for f in fn:
@@ -457,28 +503,44 @@ def check_unused(used, checkers):
 def main(argv=None):
     global MOD, MOD_NAMES, MOD_STORY
     saved = MOD, MOD_NAMES, MOD_STORY
+    argv = sys.argv[1:] if argv is None else argv
     try:
-        return run(sys.argv[1:] if argv is None else argv)
+        return run(argv)
+    except (OSError, ET.ParseError, ValueError, TypeError, KeyError) as e:
+        say('ERROR', 'config', f'invalid mod input: {e}')
+        return report('--json' in argv, '--quiet' in argv)
     finally:
         MOD, MOD_NAMES, MOD_STORY = saved   # --mod / --names / --story only for this call (the tests run several)
 
 
 def run(argv):
     global MOD, MOD_NAMES, MOD_STORY
+    msgs.clear(); patlas_used.clear(); checked_hair.clear(); _size.clear()
     as_json = '--json' in argv
     quiet = '--quiet' in argv
-    if '--mod' in argv:
-        MOD = os.path.abspath(argv[argv.index('--mod') + 1])
-    if '--names' in argv:
-        MOD_NAMES = os.path.abspath(argv[argv.index('--names') + 1])
-    if '--story' in argv:
-        MOD_STORY = os.path.abspath(argv[argv.index('--story') + 1])
-    msgs.clear(); patlas_used.clear(); checked_hair.clear()
+    dirs = {}
+    args = iter(argv)
+    for arg in args:
+        if arg in ('--json', '--quiet', '--no-vanilla'):
+            continue
+        if arg not in ('--mod', '--names', '--story'):
+            raise ValueError(f'unknown option: {arg}')
+        if arg in dirs:
+            raise ValueError(f'duplicate option: {arg}')
+        path = next(args, None)
+        if not path or str(path).startswith('--'):
+            raise ValueError(f'{arg} needs a directory')
+        dirs[arg] = os.path.abspath(path)
+    MOD = dirs.get('--mod', MOD)
+    MOD_NAMES = dirs.get('--names', MOD_NAMES)
+    MOD_STORY = dirs.get('--story', MOD_STORY)
+    check_package()
+    if any(m['level'] == 'ERROR' for m in msgs):
+        return report(as_json, quiet)
     if '--no-vanilla' in argv:
         check_config()
         check_all_hairconfigs()
         check_dialog()
-        check_package()
         check_dist()
         return report(as_json, quiet, 'no vanilla: config, hair, dialog, package and dist only')
     if not os.path.exists(os.path.join(VANILLA, 'Sprites.xml')) or not os.path.exists(os.path.join(VANILLA, 'Portraits.xml')):
@@ -509,7 +571,7 @@ def run(argv):
                 vid = vname
                 break
         sd = resolve(cid, main_bank, vsprites)
-        hc_path = os.path.join(MOD, GAMEPLAY, sd.path, 'skinConfig', 'HairConfig.yaml')
+        hc_path = os.path.join(sprite_path(os.path.join(MOD, GAMEPLAY), sd.path), 'skinConfig', 'HairConfig.yaml')
         hc = check_hairconfig(hc_path) if os.path.exists(hc_path) else None
         if hc is None and sd.hair:
             say('INFO', 'hair', f'<{cid}>: no skinConfig/HairConfig.yaml (vanilla hair colours)')
@@ -532,7 +594,6 @@ def run(argv):
     check_all_hairconfigs()
     check_dialog()
     check_backpack_variants()
-    check_package()
     check_dist()
     check_unused(gc.used | pc.used | patlas_used, (gc, pc))
     return report(as_json, quiet)

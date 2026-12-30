@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from celeste_data import image_files  # noqa: E402
 import snap_sheets as snap  # noqa: E402
 from make_boss_kit import Z, COLS, LH  # noqa: E402
 
@@ -31,7 +32,7 @@ DIFF, MIN_AREA = 60, 6
 def cast_palette():
     cols = set(HAIR)
     for d in CAST:
-        for f in sorted(os.listdir(os.path.join(GP, d)))[:40]:
+        for f in image_files(os.path.join(GP, d))[:40]:
             a = np.asarray(Image.open(os.path.join(GP, d, f)).convert('RGBA'))
             cols |= {tuple(c) for c in a[a[..., 3] > 0][:, :3]}
     return cols

@@ -20,10 +20,11 @@ Each sheet folder holds its numbered attachments and prompt.txt, nothing else:
 
 Run the job with tools/nano_banana (./nb check <job>, ./nb run <job>).
 """
-import os, shutil, sys
+import os, sys
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -163,14 +164,14 @@ def main():
 def write(job, texts, sh):
     assert set(texts) == set(sh), (sorted(texts), sorted(sh))
     for out in (job, LOCAL):
-        for sid, files in sh.items():
-            d = os.path.join(out, sid)
-            shutil.rmtree(d, ignore_errors=True)
-            os.makedirs(d)
-            for name, im in files:
-                im.save(os.path.join(d, name))
-            with open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8') as f:
-                f.write(texts[sid])
+        with kit_output(out) as stage:
+            for sid, files in sh.items():
+                d = os.path.join(stage, sid)
+                os.makedirs(d)
+                for name, im in files:
+                    im.save(os.path.join(d, name))
+                with open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8') as f:
+                    f.write(texts[sid])
     print('job written to', job, 'and', LOCAL)
 
 

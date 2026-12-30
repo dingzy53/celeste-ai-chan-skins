@@ -15,6 +15,7 @@ import hashlib, json, os, shutil, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
@@ -85,7 +86,11 @@ def main():
     job = sys.argv[3] if len(sys.argv) > 3 else os.path.expanduser(f'~/Downloads/nano-banana-npc-{mode}')
     font = load_font(22)
     head = open(os.path.join(KIT, 'prompt.txt'), encoding='utf-8').read().strip()
-    shutil.rmtree(job, ignore_errors=True)
+    with kit_output(job) as stage:
+        generate(stage, job, van_root, mode, font, head)
+
+
+def generate(stage, job, van_root, mode, font, head):
     os.makedirs(KIT, exist_ok=True)
     for char, (vdir, size, master, groups) in CHARS.items():
         van = os.path.join(van_root, vdir)
@@ -101,6 +106,8 @@ def main():
                         continue
                     seen[k] = name
                     new.append(name)
+            if not new:
+                continue
             parts = -(-len(new) // MAXN)
             n = -(-len(new) // parts)
             for s in range(0, len(new), n):
@@ -121,7 +128,7 @@ def main():
             plan.append({'sheet': sid, 'label': ch['label'], 'box': box, 'frames': ch['frames']})
             if (mode == 'lock') != (k == 1):
                 continue
-            d = os.path.join(job, sid)
+            d = os.path.join(stage, sid)
             os.makedirs(d)
             grid = DARK_GRID if char in DARK else {}
             sheet([(f, cell(im.crop(box), **grid)) for f, im in zip(ch['frames'], ims)],

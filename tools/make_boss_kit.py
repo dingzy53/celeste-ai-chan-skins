@@ -24,6 +24,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -121,8 +122,11 @@ def main():
     van, out = sys.argv[1:]
     van = os.path.join(van, 'badelineBoss')
     font = load_font(22)
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(out)
+    with kit_output(out) as stage:
+        generate(stage, van, font)
+
+
+def generate(out, van, font):
     P = prompts()
     idle_ok = os.path.exists(IDLE)
 
@@ -142,6 +146,8 @@ def main():
                     new.append(name)
                 else:
                     vanilla.append(name)
+        if not new:
+            continue
         parts = -(-len(new) // MAXN)
         size = -(-len(new) // parts)
         for s in range(0, len(new), size):

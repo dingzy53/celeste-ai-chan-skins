@@ -8,6 +8,7 @@ __pycache__/
 deepseek-chan-versions.png
 portrait_kit/
 build/
+nanobanana_state.json
 
 # third-party reference frames (tools/make_aboutme_refs.py): never committed
 docs/player_sprite_kit/step2_sheets/*/4_ds_fullbody.png

@@ -24,6 +24,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
+from kit_output import kit_output  # noqa: E402
 from make_portrait_kit import guide  # noqa: E402
 import badeline_emotion_kit  # noqa: E402
 
@@ -56,9 +57,12 @@ def board():
 def main():
     atlas, out = sys.argv[1:]
     s1, s2 = os.path.join(out, 'step1_master'), os.path.join(out, 'step2_normal')
-    for d in (s1, s2):
-        shutil.rmtree(d, ignore_errors=True)
-        os.makedirs(d)
+    with kit_output(s1) as first, kit_output(s2) as second:
+        generate(atlas, first, second)
+    print('kit written to', out)
+
+
+def generate(atlas, s1, s2):
     board().save(os.path.join(s1, '1_proxy_design_board.png'))
     shutil.copy(CL_MASTER, os.path.join(s1, '2_claude_master.png'))
     shutil.copy(DS_MASTER, os.path.join(s1, '3_style_ds_master.png'))
@@ -71,7 +75,6 @@ def main():
     if os.path.exists(PX_MASTER) and os.path.exists(PX_NORMAL):
         badeline_emotion_kit.write(atlas, os.path.join(PROMPTS, 'step3_emotions.txt'), 'px', PX_MASTER, PX_NORMAL,
                                    os.path.join(PROMPTS, 'step3_emotions'))
-    print('kit written to', out)
 
 
 if __name__ == '__main__':

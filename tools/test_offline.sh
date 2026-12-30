@@ -19,4 +19,4 @@ for p in $pids; do
   echo "== ${p%%:*}: $st"; cat "$OUT/${p%%:*}"
 done
 [ $bad = 0 ] || exit 1
-if [ "$1" = "--render" ]; then echo "== render"; $PY -I tools/render_anims.py --no-gif; fi
+if [ "$1" = "--render" ]; then echo "== render"; "$PY" -I tools/render_anims.py --no-gif; fi

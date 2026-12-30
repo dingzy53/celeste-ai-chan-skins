@@ -4,6 +4,8 @@ usage: make_chatgpt_messages.py <portrait_kit dir> <out .md>
 Writes <portrait_kit>/send/NN_<id>.png (the one file to attach to message NN) and the .md.
 """
 import os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 
 STYLE = """STYLE LOCK — apply to every image in this conversation.
 Purpose: dialogue-box portraits for a 2D platformer. Every image will be shrunk to 160×160 px, so it must read clearly when small.
@@ -127,7 +129,11 @@ Every panel is the identical drawing: same head pose, hair strands, accessories 
 def main():
     kit, out = sys.argv[1:]
     send = os.path.join(kit, 'send')
-    shutil.rmtree(send, ignore_errors=True); os.makedirs(send)
+    with kit_output(send) as stage:
+        write_messages(stage, kit, out)
+
+
+def write_messages(send, kit, out):
     by_id = {s[0]: s for s in SHEETS}
     order = []
     for char in ('ds', 'cl'):
@@ -212,7 +218,11 @@ Every panel is the identical drawing: same head pose, hair strands, accessories 
 
 def gemini(kit, out, done=('ds_master', 'ds_normal')):
     send = os.path.join(kit, 'send_gemini')
-    shutil.rmtree(send, ignore_errors=True); os.makedirs(send)
+    with kit_output(send) as stage:
+        write_gemini(stage, kit, out, done)
+
+
+def write_gemini(send, kit, out, done):
     gen = os.path.join(kit, 'generated')
     for f in ('ds_master', 'ds_normal'):
         if os.path.exists(os.path.join(gen, f + '.png')):

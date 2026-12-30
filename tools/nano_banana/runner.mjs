@@ -29,8 +29,9 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { fileURLToPath } from "node:url";
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CUAA = path.join(HERE, "bin", "cuaa");
 const ACCOUNTS = {
   pro: { url: "https://gemini.google.com/u/1/app", plan: /^Pro$/ },
@@ -63,17 +64,43 @@ const now = () => new Date();
 const stamp = () => now().toTimeString().slice(0, 8);
 function sh(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20, ...opts });
+  if (cmd === CUAA && r.status === 20) throw new Stop(20, "Chrome lost focus");
+  if (r.error || r.status !== 0) throw new Error(path.basename(cmd) + " failed");
   return (r.stdout || "").trim();
 }
-const cuaa = (...args) => sh(CUAA, args.map(String));
-function readJSON(p, dflt) { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return dflt; } }
-function writeJSON(p, v) { fs.writeFileSync(p + ".tmp", JSON.stringify(v, null, 2) + "\n"); fs.renameSync(p + ".tmp", p); }
+function cuaa(action, ...args) {
+  if (["key", "click", "clip", "pastekey", "pastetext"].includes(action)) requireChrome();
+  return sh(CUAA, [action, ...args.map(String)]);
+}
+const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+function readJSON(p, dflt) {
+  const info = fs.lstatSync(p, { throwIfNoEntry: false });
+  if (!info) return dflt;
+  if (!info.isFile()) throw new Error("expected a regular file: " + p);
+  const data = fs.readFileSync(p, "utf8");
+  let result;
+  try { result = JSON.parse(data); } catch { throw new Error("invalid JSON in " + p); }
+  if (!record(result)) throw new Error("expected an object in " + p);
+  return result;
+}
+function writeJSON(p, v, exclusive = false) {
+  const dir = fs.mkdtempSync(p + ".tmp-");
+  try {
+    const tmp = path.join(dir, "data");
+    fs.writeFileSync(tmp, JSON.stringify(v, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+    if (exclusive) fs.linkSync(tmp, p);
+    else fs.renameSync(tmp, p);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
 
 let LOGFILE = null, EVID = null;
 function log(m) {
   const s = `[${stamp()}] ${m}`;
   console.log(s);
-  if (LOGFILE) fs.appendFileSync(LOGFILE, s + "\n");
+  if (LOGFILE) {
+    const { O_WRONLY, O_APPEND, O_CREAT, O_NOFOLLOW } = fs.constants;
+    fs.appendFileSync(LOGFILE, s + "\n", { flag: O_WRONLY | O_APPEND | O_CREAT | O_NOFOLLOW, mode: 0o600 });
+  }
 }
 
 // ---------------------------------------------------------------- job model
@@ -81,36 +108,55 @@ function loadJob(jobdir) {
   jobdir = path.resolve(jobdir);
   if (!fs.existsSync(jobdir)) throw new Error("job folder not found: " + jobdir);
   const cfg = readJSON(path.join(jobdir, "job.json"), {});
+  if (cfg.accounts !== undefined && (!Array.isArray(cfg.accounts) || !cfg.accounts.length ||
+      cfg.accounts.some((a) => typeof a !== "string" || !Object.hasOwn(ACCOUNTS, a))))
+    throw new Error("invalid accounts in job.json");
+  if (cfg.results_dir !== undefined && (typeof cfg.results_dir !== "string" || !cfg.results_dir.trim()))
+    throw new Error("invalid results_dir in job.json");
   // state and results live in the runner folder, so the task folder keeps only images + prompt.txt
   const home = path.join(HERE, "jobs", path.basename(jobdir));
   const resultsDir = cfg.results_dir ? path.resolve(jobdir, cfg.results_dir) : path.join(home, "results");
   const sheets = [];
   for (const name of fs.readdirSync(jobdir).sort()) {
     const dir = path.join(jobdir, name);
-    if (name.startsWith("_") || name.startsWith(".") || !fs.statSync(dir).isDirectory()) continue;
-    if (!fs.existsSync(path.join(dir, "prompt.txt"))) continue;
+    if (name.startsWith("_") || name.startsWith(".")) continue;
+    const entry = fs.lstatSync(dir);
+    if (entry.isSymbolicLink()) throw new Error("linked job input: " + name);
+    if (!entry.isDirectory()) continue;
+    const promptFile = path.join(dir, "prompt.txt");
+    const info = fs.lstatSync(promptFile, { throwIfNoEntry: false });
+    if (!info) continue;
+    if (!info.isFile()) throw new Error("expected a regular prompt file in " + name);
     const imgs = fs.readdirSync(dir)
       .map((f) => ({ f, m: f.match(/^(\d+)_.*\.(png|jpe?g|webp)$/i) }))
       .filter((x) => x.m)
       .map((x) => ({ n: Number(x.m[1]), file: path.join(dir, x.f) }))
       .sort((p, q) => p.n - q.n);
-    const missing = [];
-    const top = imgs.length ? imgs[imgs.length - 1].n : 0;
-    for (let i = 1; i <= top; i++) if (!imgs.find((x) => x.n === i)) missing.push(i);
-    const prompt = fs.readFileSync(path.join(dir, "prompt.txt"), "utf8").trim();
-    sheets.push({ id: name, dir, files: imgs.map((x) => x.file), missing, prompt });
+    const issues = [];
+    let top = 0;
+    for (const { n, file } of imgs) {
+      if (!fs.lstatSync(file).isFile()) throw new Error("expected a regular image file in " + name);
+      if (!Number.isSafeInteger(n) || n < 1) issues.push("invalid image number");
+      else if (n === top) issues.push("duplicate image " + n);
+      else {
+        if (n > top + 1) issues.push("missing image " + (top + 1) + (n > top + 2 ? "-" + (n - 1) : ""));
+        top = n;
+      }
+    }
+    const prompt = fs.readFileSync(promptFile, "utf8").trim();
+    if (!prompt) issues.push("empty prompt.txt");
+    if (!imgs.length) issues.push("no numbered images");
+    sheets.push({ id: name, dir, files: imgs.map((x) => x.file), issues, top, prompt });
   }
+  if (!sheets.length) throw new Error("no sheets with prompt.txt in job folder");
   return { jobdir, name: path.basename(jobdir), cfg, resultsDir, sheets, statePath: path.join(home, "state.json"), home };
 }
 
 function lint(sheet) {
-  const issues = [];
-  if (!sheet.prompt) issues.push("empty prompt.txt");
-  if (!sheet.files.length) issues.push("no numbered images");
-  if (sheet.missing.length) issues.push("missing image " + sheet.missing.join(","));
+  const issues = [...sheet.issues];
   const refs = [...sheet.prompt.matchAll(/image\s+(\d+)|图\s*(\d+)/gi)].map((m) => Number(m[1] || m[2]));
   const maxRef = refs.length ? Math.max(...refs) : 0;
-  const count = sheet.files.length + sheet.missing.length;
+  const count = sheet.top;
   if (maxRef > count) issues.push(`prompt mentions image ${maxRef} but only ${count} attached`);
   if (count > 0 && maxRef > 0 && maxRef < count) issues.push(`image ${count} attached but the prompt never mentions it`);
   return issues;
@@ -118,8 +164,15 @@ function lint(sheet) {
 
 function loadState(job) {
   const st = readJSON(job.statePath, { sheets: {}, accounts: {} });
-  st.sheets ??= {}; st.accounts ??= {};
-  for (const s of job.sheets) st.sheets[s.id] ??= { status: "pending", attempts: 0 };
+  if (!record(st.sheets) || (st.accounts !== undefined && !record(st.accounts)))
+    throw new Error("invalid job state: " + job.statePath);
+  st.accounts ??= {};
+  st.sheets = Object.assign(Object.create(null), st.sheets);
+  for (const s of job.sheets) {
+    if (!Object.hasOwn(st.sheets, s.id)) st.sheets[s.id] = { status: "pending", attempts: 0 };
+    if (!["pending", "retry", "in_progress", "generated", "failed"].includes(st.sheets[s.id]?.status))
+      throw new Error("invalid sheet state for " + s.id);
+  }
   return st;
 }
 function saveState(job, st) { st.updated = now().toISOString(); fs.mkdirSync(job.home, { recursive: true }); writeJSON(job.statePath, st); }
@@ -127,7 +180,7 @@ function saveState(job, st) { st.updated = now().toISOString(); fs.mkdirSync(job
 function summary(job, st) {
   const c = {};
   for (const s of job.sheets) {
-    const k = s.missing.length && st.sheets[s.id].status === "pending" ? "blocked" : st.sheets[s.id].status;
+    const k = s.issues.length && ["pending", "retry"].includes(st.sheets[s.id].status) ? "blocked" : st.sheets[s.id].status;
     (c[k] ??= []).push(s.id);
   }
   return c;
@@ -139,17 +192,25 @@ function bounds() {
   const out = cuaa("winbounds", "Google Chrome");
   if (!out || out === "none") return null;
   const [x, y, w, h] = out.split(/\s+/).map(Number);
+  if (![x, y, w, h].every(Number.isFinite) || w <= 0 || h <= 0) return null;
   return { x, y, w, h };
+}
+function requireChrome() {
+  if (cuaa("frontapp") !== "Google Chrome") throw new Stop(20, "Chrome lost focus");
+  const current = bounds();
+  if (!current || !B || ["x", "y", "w", "h"].some((k) => current[k] !== B[k]))
+    throw new Stop(20, "Chrome window moved or changed");
 }
 const k = () => B.w / 1652;                // frame px -> points
 function clickF(fx, fy) { cuaa("click", Math.round(B.x + fx * k()), Math.round(B.y + fy * k())); }
 function key(vk, mods) { mods ? cuaa("key", vk, mods) : cuaa("key", vk); }
-const ESC = 53, RETURN = 36, L = 37, A = 0, DELETE = 51;
+const ESC = 53, RETURN = 36, L = 37;
 
 let shotN = 0;
 function shot(tag) {
+  requireChrome();
   const p = path.join(EVID, `${String(++shotN).padStart(4, "0")}_${tag}.png`);
-  spawnSync("screencapture", ["-x", "-o", "-R" + [B.x, B.y, B.w, B.h].join(","), p]);
+  sh("screencapture", ["-x", "-o", "-R" + [B.x, B.y, B.w, B.h].join(","), p]);
   return p;
 }
 // OCR a screenshot; returns tokens in the 1652 frame.
@@ -242,14 +303,8 @@ async function openFresh(acct, id) {
     if (plan && !ACCOUNTS[acct].plan.test(plan.t)) throw new SheetFail("ui", `wrong account: page shows ${plan.t}, expected ${acct}`);
     const ask = find(page, RX.askPlaceholder) || find(page, RX.imagePlaceholder);
     if (ask) return { page, ask };
-    // A leftover draft in the composer hides the placeholder: click into the composer
-    // (just above the 对话/Chat chip) and clear it.
-    const chip = i >= 1 && find(page, /^(对话|Chat)$/);
-    if (chip) {
-      log(`${id} composer holds a draft; clearing it`);
-      clickF(chip.cx, chip.cy - 65); await sleep(400);
-      key(A, "cmd"); await sleep(200); key(DELETE); await sleep(300);
-    }
+    if (i === 5 && find(page, /^(对话|Chat)$/))
+      throw new Stop(20, "cannot confirm an empty composer. Check for a draft before resuming");
   }
   throw new SheetFail("ui", "new chat did not appear");
 }
@@ -317,12 +372,8 @@ async function stageAndSend(sheet, page) {
   const ph = find(page, RX.imagePlaceholder);
   clickF(ph.cx, ph.cy); await sleep(600);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nbr-"));
-  for (const f of sheet.files) {
-    let src = f;
-    if (!/\.png$/i.test(f)) { src = path.join(tmp, path.basename(f) + ".png"); sh("sips", ["-s", "format", "png", f, "--out", src]); }
-    if (cuaa("clip", src) !== "clipped") throw new SheetFail("ui", "clipboard refused " + path.basename(f));
-    cuaa("pastekey"); await sleep(3200);
-  }
+  try { await pasteImages(sheet, tmp); }
+  finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   cuaa("pastetext", sheet.prompt); await sleep(1800);
   key(RETURN); await sleep(5000);
   let after = look(`${sheet.id}_sent`);
@@ -331,8 +382,18 @@ async function stageAndSend(sheet, page) {
     key(RETURN); await sleep(5000);
     after = look(`${sheet.id}_sent2`);
   }
-  fs.rmSync(tmp, { recursive: true, force: true });
   return after;
+}
+
+async function pasteImages(sheet, tmp) {
+  for (const f of sheet.files) {
+    if (!fs.lstatSync(sheet.dir).isDirectory() || !fs.lstatSync(f).isFile())
+      throw new Error("sheet input changed before upload: " + sheet.id);
+    let src = f;
+    if (!/\.png$/i.test(f)) { src = path.join(tmp, path.basename(f) + ".png"); sh("sips", ["-s", "format", "png", f, "--out", src]); }
+    if (cuaa("clip", src) !== "clipped") throw new SheetFail("ui", "clipboard refused " + path.basename(f));
+    cuaa("pastekey"); await sleep(3200);
+  }
 }
 
 async function waitForImage(acct, sheet) {
@@ -356,25 +417,35 @@ async function waitForImage(acct, sheet) {
   throw new SheetFail("text", "no image after 7 minutes");
 }
 
-function newestDownload(since) {
+function downloads() {
   const dl = path.join(os.homedir(), "Downloads");
-  return fs.readdirSync(dl)
-    .filter((f) => /^Gemini_Generated_Image/.test(f))
-    .map((f) => ({ f: path.join(dl, f), t: fs.statSync(path.join(dl, f)).mtimeMs }))
-    .filter((x) => x.t > since && !x.f.endsWith(".crdownload"))
-    .sort((p, q) => q.t - p.t)[0]?.f;
+  return fs.readdirSync(dl, { withFileTypes: true })
+    .filter((f) => f.isFile() && /^Gemini_Generated_Image.*\.(png|jpe?g|webp)$/i.test(f.name))
+    .map((f) => path.join(dl, f.name));
+}
+
+function newDownload(before) {
+  const fresh = downloads().filter((f) => !before.has(f));
+  if (fresh.length > 1) throw new Stop(20, "multiple downloads arrived, check Downloads");
+  return fresh[0];
 }
 
 async function download(sheet, outPath) {
-  let since = 0;
+  let before;
   const grab = (f) => {
-    sh("sips", ["-s", "format", "png", f, "--out", outPath]);
-    if (!fs.existsSync(outPath)) return false;
-    fs.rmSync(f, { force: true });
-    return true;
+    const dir = fs.mkdtempSync(path.join(path.dirname(outPath), ".download-"));
+    try {
+      const tmp = path.join(dir, "result.png");
+      sh("sips", ["-s", "format", "png", f, "--out", tmp]);
+      if (!fs.lstatSync(tmp).size) throw new Error("empty download");
+      fs.linkSync(tmp, outPath);
+      return true;
+    } catch {
+      throw new Stop(20, "could not save the result. Check Downloads and the results folder");
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   };
   for (let n = 0; n < 3; n++) {
-    if (since) { const f = newestDownload(since); if (f && grab(f)) return true; } // a late file from the previous click
+    if (before) { const f = newDownload(before); if (f && grab(f)) return true; } // a late file from the previous click
 
     // Nano Banana 3 puts a caption above the image: click the image itself, found by the guide's
     // title/labels printed in it (e.g. "Badeline boss", "1. boss00"); fall back to the fixed spot
@@ -405,7 +476,7 @@ async function download(sheet, outPath) {
     }
     const oldEditor = find(page, RX.editorSave, [1300, 100, 1652, 260]);
     if (!oldEditor && !find(page, RX.editorPrompt)) { log(`${sheet.id} editor not open`); key(ESC); await sleep(8000); continue; }
-    if (!since) since = Date.now() - 1000;
+    before ??= new Set(downloads());
     if (oldEditor) clickF(...FIXED.download);
     else {
       // Dec 2026 editor: download lives in the "..." menu at the top right
@@ -418,7 +489,7 @@ async function download(sheet, outPath) {
     }
     for (let i = 0; i < 30; i++) {
       await sleep(2000);
-      const f = newestDownload(since);
+      const f = newDownload(before);
       if (f) { await sleep(1000); if (grab(f)) return true; }
     }
     log(`${sheet.id} download not in ~/Downloads after 60 s`);
@@ -452,9 +523,22 @@ async function runSheet(job, sheet, acct) {
 // ---------------------------------------------------------------- main loop
 function lock() {
   const p = path.join(HERE, "run.lock");
-  const pid = Number(readJSON(p, {}).pid);
-  if (pid && pid !== process.pid) { try { process.kill(pid, 0); return null; } catch {} }
-  writeJSON(p, { pid: process.pid, at: now().toISOString() });
+  const old = readJSON(p, null);
+  if (old) {
+    if (!Number.isSafeInteger(old.pid) || old.pid <= 0) throw new Error("invalid run.lock");
+    try { process.kill(old.pid, 0); return null; }
+    catch (e) { if (e.code !== "ESRCH") return null; }
+    // Only one runner may remove a stale lock. Recheck ownership while holding the link.
+    const guard = p + ".reap";
+    try { fs.linkSync(p, guard); }
+    catch (e) { if (["EEXIST", "ENOENT"].includes(e.code)) return null; throw e; }
+    try {
+      if (readJSON(p, {}).pid !== old.pid) return null;
+      fs.unlinkSync(p);
+    } finally { fs.unlinkSync(guard); }
+  }
+  try { writeJSON(p, { pid: process.pid, at: now().toISOString() }, true); }
+  catch (e) { if (e.code === "EEXIST") return null; throw e; }
   return p;
 }
 
@@ -470,12 +554,14 @@ async function cmdRun(job, opts) {
   const st = loadState(job);
   const order = opts.account === "auto" ? (job.cfg.accounts || ["pro", "plus"]) : [opts.account];
   const only = opts.only ? opts.only.split(",").map((s) => s.trim()) : null;
-  const todo = job.sheets.filter((s) => {
-    if (only && !only.some((o) => s.id === o || s.id.startsWith(o + "_") || s.id.split("_")[0] === o)) return false;
+  const matches = (s, o) => s.id === o || s.id.startsWith(o + "_");
+  if (only?.some((o) => !job.sheets.some((s) => matches(s, o)))) throw new Error("unknown sheet in --only");
+  const selected = job.sheets.filter((s) => !only || only.some((o) => matches(s, o)));
+  const todo = selected.filter((s) => {
     const status = st.sheets[s.id].status;
     return status === "pending" || status === "retry" || (opts.redo && status === "generated");
   });
-  const runnable = todo.filter((s) => !s.missing.length);
+  const runnable = todo.filter((s) => !s.issues.length);
   const finish = (code, msg, extra = {}) => {
     saveState(job, st);
     const c = summary(job, st);
@@ -484,7 +570,9 @@ async function cmdRun(job, opts) {
     console.log(JSON.stringify(res));
     return code;
   };
-  if (!runnable.length) return finish(todo.length ? 2 : 0, todo.length ? "only blocked sheets left (missing input images)" : "nothing left to do");
+  const stuck = () => selected.some((s) => ["failed", "in_progress"].includes(st.sheets[s.id].status) ||
+    (s.issues.length && (opts.redo || st.sheets[s.id].status !== "generated")));
+  if (!runnable.length) return stuck() ? finish(2, "blocked, failed or interrupted sheets need review") : finish(0, "nothing left to do");
   if (!nextAccount(st, order)) return finish(10, "all accounts are limited; not touching Chrome");
   if (opts.requireIdle) {
     const idle = Number(cuaa("idle"));
@@ -504,7 +592,8 @@ async function cmdRun(job, opts) {
       rec.status = "in_progress"; rec.attempts = (rec.attempts || 0) + 1; rec.account = acct; saveState(job, st);
       log(`sheet ${sheet.id} on ${acct} (attempt ${rec.attempts})`);
       try {
-        B = bounds() || B;
+        B = bounds();
+        if (!B) throw new Stop(20, "Chrome window disappeared");
         const out = await runSheet(job, sheet, acct);
         Object.assign(rec, { status: "generated", file: out, at: now().toISOString(), error: undefined, textFails: undefined });
         saveState(job, st);
@@ -512,6 +601,10 @@ async function cmdRun(job, opts) {
         produced++; uiFails = 0; overloads = 0;
         break;
       } catch (e) {
+        if (e instanceof Stop) {
+          rec.error = e.message;
+          return finish(e.code, e.message);
+        }
         if (!(e instanceof SheetFail)) { rec.status = "pending"; rec.error = String(e.stack || e); saveState(job, st); throw e; }
         leaveEditor();
         rec.error = `${e.kind}: ${e.message}`;
@@ -548,13 +641,12 @@ async function cmdRun(job, opts) {
       }
     }
   }
-  const left = job.sheets.filter((s) => ["pending", "retry"].includes(st.sheets[s.id].status) && !s.missing.length).length;
+  const left = selected.filter((s) => ["pending", "retry"].includes(st.sheets[s.id].status) && !s.issues.length).length;
   if (left && opts.max && produced >= opts.max) return finish(0, `stopped after --max ${opts.max}; ${left} left`, { produced });
   // a sheet still pending or in "retry" (a text-only reply, fewer than 3 so far) runs again next time:
   // that is not exit 2, which tells wrappers (nb-loop, nb-rolls) to give up
   if (left) return finish(0, `${produced} generated this run; ${left} to run again`, { produced });
-  const stuck = job.sheets.filter((s) => st.sheets[s.id].status === "failed" || s.missing.length).length;
-  return finish(stuck ? 2 : 0, `${produced} generated this run`, { produced });
+  return finish(stuck() ? 2 : 0, `${produced} generated this run`, { produced });
 }
 
 function parseArgs(argv) {
@@ -562,11 +654,22 @@ function parseArgs(argv) {
   const pos = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--account") o.account = argv[++i];
-    else if (a === "--only") o.only = argv[++i];
-    else if (a === "--max") o.max = Number(argv[++i]);
-    else if (a === "--require-idle") o.requireIdle = Number(argv[++i]);
-    else if (a === "--redo") o.redo = true;
+    if (a === "--redo") o.redo = true;
+    else if (["--account", "--only", "--max", "--require-idle"].includes(a)) {
+      const v = argv[++i]?.trim();
+      if (!v || v.startsWith("--")) throw new Error("missing value for " + a);
+      if (a === "--account") {
+        if (v !== "auto" && !Object.hasOwn(ACCOUNTS, v)) throw new Error("unknown account");
+        o.account = v;
+      } else if (a === "--only") {
+        if (v.split(",").some((id) => !id.trim())) throw new Error("empty sheet id");
+        o.only = v;
+      } else {
+        if (!/^\d+$/.test(v) || !Number.isSafeInteger(Number(v)) || (a === "--max" && !Number(v)))
+          throw new Error("invalid value for " + a);
+        o[a === "--max" ? "max" : "requireIdle"] = Number(v);
+      }
+    } else if (a.startsWith("-") || pos.length === 2) throw new Error("unexpected argument " + a);
     else pos.push(a);
   }
   return [pos, o];
@@ -575,7 +678,7 @@ function parseArgs(argv) {
 async function main() {
   const [[cmd, jobdir], opts] = parseArgs(process.argv.slice(2));
   if (!cmd || !jobdir) { console.log("usage: node runner.mjs check|status|run <jobdir> [--account auto|pro|plus] [--only ids] [--max N] [--require-idle SEC] [--redo]"); return 30; }
-  if (!fs.existsSync(CUAA)) { console.log(JSON.stringify({ exit: 30, message: "helper missing: run bin/build.sh" })); return 30; }
+  if (cmd === "run" && !fs.existsSync(CUAA)) { console.log(JSON.stringify({ exit: 30, message: "helper missing: run bin/build.sh" })); return 30; }
   const job = loadJob(jobdir);
   if (cmd === "check") {
     let bad = 0;
@@ -598,17 +701,36 @@ async function main() {
   if (cmd !== "run") { console.log("unknown command " + cmd); return 30; }
   const lockPath = lock();
   if (!lockPath) { console.log(JSON.stringify({ exit: 11, message: "another run is active" })); return 11; }
-  const day = now().toISOString().slice(0, 10);
-  fs.mkdirSync(path.join(HERE, "logs"), { recursive: true });
-  LOGFILE = path.join(HERE, "logs", `${job.name}-${day}.log`);
-  EVID = path.join(HERE, "evidence", `${job.name}-${now().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`);
-  fs.mkdirSync(EVID, { recursive: true });
-  for (const d of fs.readdirSync(path.join(HERE, "evidence"))) {
-    const p = path.join(HERE, "evidence", d);
-    if (Date.now() - fs.statSync(p).mtimeMs > 3 * 86400e3) fs.rmSync(p, { recursive: true, force: true });
+  try {
+    prepareLogs(job);
+    return await cmdRun(job, opts);
+  } finally {
+    if (readJSON(lockPath, {}).pid === process.pid) fs.rmSync(lockPath, { force: true });
   }
-  try { return await cmdRun(job, opts); }
-  finally { fs.rmSync(lockPath, { force: true }); }
+}
+
+function prepareLogs(job) {
+  const day = now().toISOString().slice(0, 10);
+  const evidence = path.join(HERE, "evidence");
+  for (const dir of [path.join(HERE, "logs"), evidence]) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    if (!fs.lstatSync(dir).isDirectory()) throw new Error("expected local directory: " + dir);
+  }
+  LOGFILE = path.join(HERE, "logs", `${job.name}-${day}.log`);
+  const time = now().toISOString().slice(0, 19).replace(/:/g, "-");
+  EVID = fs.mkdtempSync(path.join(evidence, job.name + "-" + time + "-"));
+  const cutoff = Date.now() - 3 * 86400e3;
+  for (const d of fs.readdirSync(evidence, { withFileTypes: true })) {
+    if (!d.isDirectory() || !/-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d(-[a-z0-9]{6})?$/i.test(d.name)) continue;
+    const p = path.join(evidence, d.name);
+    if (fs.lstatSync(p).mtimeMs >= cutoff) continue;
+    for (const file of fs.readdirSync(p, { withFileTypes: true })) {
+      if (!file.isFile() || !/^\d{4,}_.+\.png$/.test(file.name)) continue;
+      const shot = path.join(p, file.name);
+      if (fs.lstatSync(shot).mtimeMs < cutoff) fs.unlinkSync(shot);
+    }
+    if (!fs.readdirSync(p).length) fs.rmdirSync(p);
+  }
 }
 
 main().then((c) => process.exit(c ?? 0), (e) => { console.error(e); console.log(JSON.stringify({ exit: 30, message: String(e.message || e) })); process.exit(30); });

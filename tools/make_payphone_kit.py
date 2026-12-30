@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
@@ -58,7 +59,11 @@ def main():
     src, mode = sys.argv[1:3]
     job = sys.argv[3] if len(sys.argv) > 3 else os.path.expanduser(f'~/Downloads/nano-banana-payphone-{mode}')
     font = load_font(22)
-    shutil.rmtree(job, ignore_errors=True)
+    with kit_output(job) as stage:
+        generate(stage, job, src, mode, font)
+
+
+def generate(stage, job, src, mode, font):
     os.makedirs(KIT, exist_ok=True)
     seen, repeats, plan = {}, {}, []
     for label, frames, what in GROUPS:
@@ -93,7 +98,7 @@ def main():
     for k, sh in enumerate(plan, 1):
         if (mode == 'lock') != (k == 1):
             continue
-        d = os.path.join(job, sh['sheet'])
+        d = os.path.join(stage, sh['sheet'])
         os.makedirs(d)
         box = sh['box']
         ims = [Image.open(os.path.join(src, f + '.png')).convert('RGBA').crop(box) for f in sh['frames']]

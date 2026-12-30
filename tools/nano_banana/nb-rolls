@@ -5,9 +5,9 @@
 # re-rolls a sheet twice. Waits through quota resets, busy locks and outages like nb-loop.
 # Ends with ROLLS DONE, or STOP and the exit code. One line per event goes to logs/rolls-<job>.log.
 JOB="$1"; N="${2:-3}"; [ -d "$JOB" ] || { echo "usage: nb-rolls <jobdir> [N]"; exit 1; }
+[[ "$N" =~ ^[1-9][0-9]*$ ]] || { echo "N must be a positive integer" >&2; exit 1; }
 HERE="$(cd "$(dirname "$0")" && pwd)"
 NAME="$(basename "$JOB")"
-RES="$HERE/jobs/$NAME/results"
 LOG="$HERE/logs/rolls-$NAME.log"
 mkdir -p "$HERE/logs"
 note() { echo "[$(date +%H:%M)] $*" | tee -a "$LOG"; }
@@ -16,14 +16,21 @@ caffeinate -dimsu -w $$ &
 # sheet ids (the job's subfolders) that have a result but fewer than N, and are not failed
 short() {
   /usr/bin/python3 - "$JOB" "$RES" "$N" "$HERE/jobs/$NAME/state.json" <<'PY'
-import glob, json, os, sys
+import json, os, re, sys
+from pathlib import Path
 job, res, n, state = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
 st = json.load(open(state))['sheets'] if os.path.exists(state) else {}
 ids = []
-for d in sorted(glob.glob(os.path.join(job, '*/'))):
-    i = os.path.basename(d.rstrip('/'))
-    k = len(glob.glob(os.path.join(res, i + '.png')) + glob.glob(os.path.join(res, i + '_v[0-9]*.png')))
-    if 0 < k < n and st.get(i, {}).get('status') != 'failed':
+files = [p.name for p in Path(res).iterdir() if p.is_file() and not p.is_symlink()]
+for d in sorted(Path(job).iterdir()):
+    i = d.name
+    if i.startswith(('.', '_')) or not (d / 'prompt.txt').is_file() or st.get(i, {}).get('status') == 'failed':
+        continue
+    pattern = re.compile(re.escape(i) + r'(?:_v[0-9]+)?\.png')
+    k = sum(bool(pattern.fullmatch(f)) for f in files)
+    if not k:
+        sys.exit('no result for ' + i + ', check state.json')
+    if k < n:
         ids.append(i)
 print(','.join(ids))
 PY
@@ -35,7 +42,9 @@ ui=0
 while true; do
   OUT="$("$HERE/nb" run "$JOB" | tail -1)"; CODE="$(field "$OUT" exit)"
   if [ "$CODE" = 0 ] && [ "$(field "$OUT" pending)$(field "$OUT" retry)" = "" ]; then
-    ids="$(short)"
+    RES="$(field "$OUT" results_dir)"
+    [ -d "$RES" ] || { note "STOP: results folder missing"; exit 30; }
+    ids="$(short)" || { note "STOP: cannot count results"; exit 30; }
     [ -z "$ids" ] && { note "ROLLS DONE: every sheet has $N results (or failed: ./nb status)"; exit 0; }
     OUT="$("$HERE/nb" run "$JOB" --redo --only "$ids" --max 1 | tail -1)"; CODE="$(field "$OUT" exit)"
   fi

@@ -3,6 +3,9 @@
 run: .venv/bin/python -I -m unittest discover -s tests      (needs vanilla/, see tools/fetch_vanilla.sh)
 """
 import os, sys, shutil, tempfile, unittest, contextlib, io
+import json, zipfile
+from pathlib import Path
+from unittest.mock import patch
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -129,10 +132,6 @@ class BrokenMod(unittest.TestCase):
         self.assertEqual(check_mod.MOD, before)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class NoVanilla(unittest.TestCase):
     """--no-vanilla (CI has no game files) still runs the packaging checks."""
     def setUp(self):
@@ -160,3 +159,134 @@ class NoVanilla(unittest.TestCase):
         code, errs = self.errors()
         self.assertEqual(code, 1)
         self.assertTrue(any('MAJOR.MINOR.PATCH' in e for e in errs), errs)
+
+
+class LocalPackage(unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.mod = self.root / 'mod'
+        (self.mod / 'Graphics').mkdir(parents=True)
+        (self.mod / 'Dialog').mkdir()
+        (self.mod / 'Graphics' / 'Sprites.xml').write_text('<Sprites/>')
+        (self.mod / 'SkinModHelperConfig.yaml').write_text('- SkinName: Test\n  Mod: Test\n')
+        self.manifest = self.mod / 'everest.yaml'
+        self.base = ('- Name: Test\n  Version: 1.0.0\n  Dependencies:\n'
+                     '    - Name: Everest\n      Version: 1.0.0\n'
+                     '    - Name: SkinModHelperPlus\n      Version: 1.0.0\n')
+        self.manifest.write_text(self.base)
+        (self.root / 'dist').mkdir()
+        self.archive = self.root / 'dist' / 'Test-1.0.0.zip'
+
+    def errors(self, *args):
+        with patch.object(check_mod, 'ROOT', str(self.root)), contextlib.redirect_stdout(io.StringIO()) as buf:
+            code = check_mod.main(['--no-vanilla', '--json', '--mod', str(self.mod), *args])
+        data = json.loads(buf.getvalue())
+        self.assertEqual(code, int(bool(data['errors'])))
+        return [m['text'] for m in data['messages'] if m['level'] == 'ERROR']
+
+    def test_frame_size_is_rechecked_after_a_rebuild(self):
+        frame = self.mod / 'Graphics' / 'frame.png'
+        for dims in [(8, 8), (8, 12)]:
+            Image.new('RGBA', dims).save(frame)
+            self.assertEqual(self.errors(), [])
+            self.assertEqual(check_mod.size(frame), dims)
+
+    def test_invalid_directory_options_cannot_check_the_wrong_mod(self):
+        for args in [('--names',), ('--story', '--quiet'), ('--mods', 'other'), ('--mod', 'other')]:
+            with self.subTest(args=args):
+                self.assertTrue(self.errors(*args))
+
+    def test_invalid_metadata_returns_json_instead_of_crashing(self):
+        for manifest in ('Name: Test\n', '', '- Name: Test\n  Dependencies: bad\n',
+                         self.base.replace('1.0.0', 'wrong', 1) + '    - Name: Test\n      Version: 1.0.0\n',
+                         self.base + '    - Name: Test\n      Version: broken\n'):
+            with self.subTest(manifest=manifest):
+                self.manifest.write_text(manifest)
+                self.assertTrue(self.errors())
+
+    def test_missing_sibling_manifest_is_not_silently_ignored(self):
+        other = self.root / 'story'
+        other.mkdir()
+        self.assertTrue(self.errors('--story', str(other)))
+
+    def make_archive(self):
+        with zipfile.ZipFile(self.archive, 'w', zipfile.ZIP_STORED) as archive:
+            for p in self.mod.rglob('*'):
+                if p.is_file():
+                    archive.write(p, p.relative_to(self.mod))
+
+    def test_corrupt_zip_payload_is_not_trusted_by_its_declared_crc(self):
+        self.make_archive()
+        self.assertEqual(self.errors(), [])
+        data = self.archive.read_bytes().replace(b'<Sprites/>', b'<Damaged/>')
+        self.archive.write_bytes(data)
+        self.assertTrue(self.errors())
+
+    def test_invalid_zip_has_a_json_diagnostic(self):
+        self.archive.write_bytes(b'incomplete')
+        self.assertTrue(self.errors())
+
+    def test_multiple_root_manifests_are_rejected(self):
+        self.make_archive()
+        with self.assertWarns(UserWarning), zipfile.ZipFile(self.archive, 'a') as archive:
+            archive.write(self.manifest, 'everest.yaml')
+        self.assertTrue(self.errors())
+
+    def test_unsafe_or_colliding_archive_names_are_errors(self):
+        for extra in ('../outside.png', 'Graphics\\..\\..\\file', '/absolute.png',
+                      'EVEREST.yaml', 'Graphics/.cache/notes.txt'):
+            with self.subTest(extra=extra):
+                self.make_archive()
+                with zipfile.ZipFile(self.archive, 'a') as archive:
+                    archive.writestr(extra, 'unexpected')
+                self.assertTrue(self.errors())
+
+    def test_no_duplicate_keys_or_silently_discarded_yaml(self):
+        for extra in ('  Version: 2.0.0\n', '      Version: 9.9.9\n',
+                      '   DLL: ignored.dll\n', '  Broken entry\n', '  Title: "unterminated\n'):
+            with self.subTest(extra=extra):
+                self.manifest.write_text(self.base + extra)
+                self.assertTrue(self.errors())
+
+    def test_invalid_xml_and_skin_config_return_json(self):
+        for p, text in [('Graphics/Sprites.xml', '<Sprites>'), ('Graphics/Sprites.xml', '<Wrong/>'),
+                        ('SkinModHelperConfig.yaml', 'bad: entry\n'),
+                        ('SkinModHelperConfig.yaml', '')]:
+            with self.subTest(p=p, text=text):
+                path = self.mod / p
+                before = path.read_text()
+                path.write_text(text)
+                try:
+                    self.assertTrue(self.errors())
+                finally:
+                    path.write_text(before)
+
+    def test_checker_rejects_linked_files_and_external_sprite_paths(self):
+        external = self.root / 'separate'
+        external.mkdir()
+        (external / 'frame.png').touch()
+        for target in (external, external / 'frame.png'):
+            with self.subTest(target=target):
+                link = self.mod / 'Graphics' / target.name
+                link.symlink_to(target, target_is_directory=target.is_dir())
+                try:
+                    self.assertTrue(self.errors())
+                finally:
+                    link.unlink()
+        config = self.mod / 'SkinModHelperConfig.yaml'
+        config.write_text(config.read_text() + '  OtherSprite_Path: ../../separate\n')
+        self.assertTrue(self.errors())
+
+    def test_atlas_does_not_read_frames_through_directory_links(self):
+        art = self.mod / 'Graphics'
+        (art / 'frame.png').touch()
+        (art / 'loop').symlink_to(art, target_is_directory=True)
+        atlas = check_mod.Atlas(art)
+        self.assertEqual(list(atlas.files), ['frame'])
+
+
+if __name__ == '__main__':
+    unittest.main()
