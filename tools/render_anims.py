@@ -174,13 +174,22 @@ def tile(frame, canvas, scale):
     return bg.resize((canvas[0] * scale, canvas[1] * scale), Image.NEAREST)
 
 
+def preview_path(folder, name):
+    if not name or name in ('.', '..') or any(ch in name for ch in ('/', '\\', ':')):
+        raise ValueError(f'invalid preview name: {name!r}')
+    p = os.path.join(folder, name)
+    if os.path.islink(folder) or os.path.islink(p):
+        raise ValueError(f'linked preview path: {p}')
+    return p
+
+
 def render_sprite(name, van, mod, out, scale, anim_filter, gifs, pages):
     aids = sorted(set(mod.sd.anims) | (set(van.sd.anims) if van.sd else set()))
     if anim_filter:
         aids = [a for a in aids if anim_filter.lower() in a.lower()]
     if not aids:
         return
-    d = os.path.join(out, name)
+    d = preview_path(out, name)
     os.makedirs(d, exist_ok=True)
     cells, entries = [], []
     base_scale = scale
@@ -207,7 +216,7 @@ def render_sprite(name, van, mod, out, scale, anim_filter, gifs, pages):
         for row, seq in enumerate((vi, mi)):
             for k, f in enumerate(seq):
                 strip.paste(tile(f, canvas, scale), (2 + k * (w + 2), 16 + row * (h + 2)))
-        strip.convert('RGB').save(os.path.join(d, f'{aid}.png'))
+        strip.convert('RGB').save(preview_path(d, f'{aid}.png'))
         # overview cell
         cell = Image.new('RGBA', (2 * w + 6, h + 16), (20, 20, 28, 255))
         cell.paste(tile(vi[0] if vi else None, canvas, scale), (2, 14))
@@ -221,7 +230,7 @@ def render_sprite(name, van, mod, out, scale, anim_filter, gifs, pages):
                 f.paste(tile(mi[k % len(mi)] if mi else None, canvas, scale), (w + 4, 2))
                 frames.append(f.convert('RGB'))
                 durs.append(max(20, int(1000 * (md if mi else vd))))
-            frames[0].save(os.path.join(d, f'{aid}.gif'), save_all=True, append_images=frames[1:],
+            frames[0].save(preview_path(d, f'{aid}.gif'), save_all=True, append_images=frames[1:],
                            duration=durs, loop=0, disposal=1)
         entries.append(aid)
     # flow layout: cells differ in size, rows wrap at ~2200 px
@@ -235,7 +244,7 @@ def render_sprite(name, van, mod, out, scale, anim_filter, gifs, pages):
     label(sheet, f'{name}: first frame of each anim, left vanilla / right mod')
     for c, p in zip(cells, pos):
         sheet.paste(c, p)
-    sheet.convert('RGB').save(os.path.join(d, 'sheet.png'))
+    sheet.convert('RGB').save(preview_path(d, 'sheet.png'))
     pages.append((name, entries, gifs))
     print(f'{name}: {len(entries)} anims -> {os.path.relpath(d, ROOT)}/')
 
@@ -265,8 +274,9 @@ def render_dialogue(name, sd, patlas, out):
     sheet = Image.new('RGB', (rows[0].width, sum(r.height + 4 for r in rows)), (12, 12, 18))
     for k, r in enumerate(rows):
         sheet.paste(r.convert('RGB'), (0, k * (r.height + 4)))
-    os.makedirs(os.path.join(out, name), exist_ok=True)
-    sheet.save(os.path.join(out, name, 'dialogue.png'))
+    d = preview_path(out, name)
+    os.makedirs(d, exist_ok=True)
+    sheet.save(preview_path(d, 'dialogue.png'))
 
 
 def write_index(out, pages):
@@ -280,7 +290,7 @@ def write_index(out, pages):
         for a in anims:
             src = f'{name}/{a}.gif' if gifs else f'{name}/{a}.png'
             h.append(f'<figure><img src="{html.escape(src)}" loading=lazy><figcaption>{html.escape(a)}</figcaption></figure>')
-    with open(os.path.join(out, 'index.html'), 'w', encoding='utf-8') as f:
+    with open(preview_path(out, 'index.html'), 'w', encoding='utf-8') as f:
         f.write('\n'.join(h))
 
 

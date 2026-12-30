@@ -30,3 +30,19 @@ class Sprites(unittest.TestCase):
         self.assertEqual([p and Path(p).name for p, _ in frames],
                          ['run00.png', 'run04.png', 'run05.png', 'run04.png'])
         self.assertEqual(self.side(frames='-1').frames('run')[0], [(None, -1)])
+
+    def test_animation_ids_cannot_overwrite_files_outside_the_sprite(self):
+        other = self.root / 'other.png'
+        other.write_bytes(b'keep')
+        mod = self.side('../../other')
+        with self.assertRaises(ValueError):
+            render.render_sprite('test', render.Side(None, self.atlas), mod, self.out, 1, None, False, [])
+        self.assertEqual(other.read_bytes(), b'keep')
+
+    def test_preview_links_never_redirect_file_writes(self):
+        keep = self.root / 'other'
+        keep.mkdir()
+        (self.out / 'test').symlink_to(keep, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            render.render_sprite('test', render.Side(None, self.atlas), self.side(), self.out, 1, None, False, [])
+        self.assertEqual(list(keep.iterdir()), [])
