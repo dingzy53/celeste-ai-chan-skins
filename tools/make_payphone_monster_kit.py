@@ -64,6 +64,8 @@ def generate(stage, job, src, mode, font):
                 continue
             seen[k] = name
             new.append(name)
+        if not new:
+            continue
         parts = -(-len(new) // MAXN)
         n = -(-len(new) // parts)
         for s in range(0, len(new), n):

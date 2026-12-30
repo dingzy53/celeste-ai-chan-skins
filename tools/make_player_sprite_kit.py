@@ -241,6 +241,8 @@ def generate(out, van, meta, bmeta, font):
                 else:
                     seen[k] = full
                     new.append((full, path, folder))
+        if not new:
+            continue
         parts = -(-len(new) // MAXN)
         size = -(-len(new) // parts)
         for s in range(0, len(new), size):

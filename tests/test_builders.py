@@ -189,3 +189,10 @@ class MonsterSheets(Builder):
         sheet, = self.mod.iterdir()
         self.assertEqual(sorted(p.name for p in sheet.iterdir()),
                          ['1_guide.png', '2_mascot_ref.png', '3_mascot_ref.png', '4_mascot_ref.png', 'prompt.txt'])
+
+    def test_wholly_repeated_animation_needs_no_new_sheet(self):
+        import json
+        self.generate([('idle', [0], 'test'), ('repeat', [1], 'same')])
+        plan = json.loads((self.src / 'plan.json').read_text())
+        self.assertEqual(len(plan['sheets']), 1)
+        self.assertEqual(plan['repeats'], {'phone01': 'phone00'})
