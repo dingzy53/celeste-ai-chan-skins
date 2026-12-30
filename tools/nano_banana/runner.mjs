@@ -140,6 +140,7 @@ function loadJob(jobdir) {
     if (!imgs.length) issues.push("no numbered images");
     sheets.push({ id: name, dir, files: imgs.map((x) => x.file), issues, top, prompt });
   }
+  if (!sheets.length) throw new Error("no sheets with prompt.txt in job folder");
   return { jobdir, name: path.basename(jobdir), cfg, resultsDir, sheets, statePath: path.join(home, "state.json"), home };
 }
 
@@ -529,8 +530,10 @@ async function cmdRun(job, opts) {
   const st = loadState(job);
   const order = opts.account === "auto" ? (job.cfg.accounts || ["pro", "plus"]) : [opts.account];
   const only = opts.only ? opts.only.split(",").map((s) => s.trim()) : null;
-  const todo = job.sheets.filter((s) => {
-    if (only && !only.some((o) => s.id === o || s.id.startsWith(o + "_") || s.id.split("_")[0] === o)) return false;
+  const matches = (s, o) => s.id === o || s.id.startsWith(o + "_");
+  if (only?.some((o) => !job.sheets.some((s) => matches(s, o)))) throw new Error("unknown sheet in --only");
+  const selected = job.sheets.filter((s) => !only || only.some((o) => matches(s, o)));
+  const todo = selected.filter((s) => {
     const status = st.sheets[s.id].status;
     return status === "pending" || status === "retry" || (opts.redo && status === "generated");
   });
@@ -543,7 +546,9 @@ async function cmdRun(job, opts) {
     console.log(JSON.stringify(res));
     return code;
   };
-  if (!runnable.length) return finish(todo.length ? 2 : 0, todo.length ? "only blocked sheets left (check job inputs)" : "nothing left to do");
+  const stuck = () => selected.some((s) => ["failed", "in_progress"].includes(st.sheets[s.id].status) ||
+    (s.issues.length && (opts.redo || st.sheets[s.id].status !== "generated")));
+  if (!runnable.length) return stuck() ? finish(2, "blocked, failed or interrupted sheets need review") : finish(0, "nothing left to do");
   if (!nextAccount(st, order)) return finish(10, "all accounts are limited; not touching Chrome");
   if (opts.requireIdle) {
     const idle = Number(cuaa("idle"));
@@ -607,13 +612,12 @@ async function cmdRun(job, opts) {
       }
     }
   }
-  const left = job.sheets.filter((s) => ["pending", "retry"].includes(st.sheets[s.id].status) && !s.issues.length).length;
+  const left = selected.filter((s) => ["pending", "retry"].includes(st.sheets[s.id].status) && !s.issues.length).length;
   if (left && opts.max && produced >= opts.max) return finish(0, `stopped after --max ${opts.max}; ${left} left`, { produced });
   // a sheet still pending or in "retry" (a text-only reply, fewer than 3 so far) runs again next time:
   // that is not exit 2, which tells wrappers (nb-loop, nb-rolls) to give up
   if (left) return finish(0, `${produced} generated this run; ${left} to run again`, { produced });
-  const stuck = job.sheets.filter((s) => st.sheets[s.id].status === "failed" || s.issues.length).length;
-  return finish(stuck ? 2 : 0, `${produced} generated this run`, { produced });
+  return finish(stuck() ? 2 : 0, `${produced} generated this run`, { produced });
 }
 
 function parseArgs(argv) {

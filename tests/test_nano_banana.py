@@ -229,3 +229,30 @@ if (!peer && !owned) throw Error("did not recover a stale lock");
                 original.rename(item)
                 self.assertIn(p.returncode, (2, 30))
                 self.assertFalse(self.calls.exists())
+
+    def test_unfinished_or_failed_work_is_not_reported_as_done(self):
+        for status in ('failed', 'in_progress'):
+            with self.subTest(status=status):
+                self.state.write_text(json.dumps({'sheets': {'01_idle': {'status': status}}}))
+                result = self.invoke('run')
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertEqual(json.loads(result.stdout.splitlines()[-1])[status], 1)
+                self.assertFalse(self.calls.exists())
+
+    def test_only_applies_to_exit_status_too(self):
+        other = self.job / '02_other'
+        other.mkdir()
+        (other / 'prompt.txt').write_text('image 1')
+        self.state.write_text(json.dumps({'sheets': {'01_idle': {'status': 'generated'},
+                                                     '02_other': {'status': 'failed'}}}))
+        result = self.invoke('run', '--only', '01')
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertFalse(self.calls.exists())
+
+    def test_missing_job_inputs_and_unmatched_selectors_are_not_success(self):
+        for cmd, args in [('run', ['--only', '999']), ('check', []), ('run', [])]:
+            with self.subTest(cmd=cmd, args=args):
+                if not args and self.sheet.exists():
+                    self.sheet.rename(self.base / 'omitted')
+                self.assertNotEqual(self.invoke(cmd, *args).returncode, 0)
+        self.assertFalse(self.calls.exists())

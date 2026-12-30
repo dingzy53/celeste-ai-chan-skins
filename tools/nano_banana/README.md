@@ -78,13 +78,17 @@ position. Never open plain `gemini.google.com/app` (it switches to the `/u/0` ac
 | code | meaning | your action |
 |---|---|---|
 | 0 | nothing left (or `--max` reached, or sheets set to `retry` after a text-only reply: run again) | report; if anything is left, run again |
-| 2 | only blocked/failed sheets left | report which (`./nb status`) and stop |
+| 2 | only blocked, failed or interrupted sheets left | report which (`./nb status`) and stop |
 | 10 | both accounts limited | report `next_reset`; stop (the automation task resumes later) |
 | 11 | another run is active | stop; do not start a second one |
 | 12 | Gemini image service down 3× | stop; retry next scheduled run |
 | 13 | the user is using the Mac (`--require-idle`) | stop silently |
 | 20 | lost the page twice | stop; tell the user, give the `evidence/` folder; do not improvise clicks |
 | 30 | Chrome window / node / helper missing | tell the user exactly what is missing |
+
+If a crash leaves a sheet `in_progress`, check for a result before trying it again.
+With the runner stopped, set that sheet's status in `state.json` to `generated` if it succeeded
+or `pending` if it needs another attempt.
 
 Per-sheet handling inside the runner: limit banner or greyed 制作图片 → that account is marked
 limited until the reset time on the banner (at least 30 min) and the other account is used;
