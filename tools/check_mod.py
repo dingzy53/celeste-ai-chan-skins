@@ -515,7 +515,7 @@ def main(argv=None):
 
 def run(argv):
     global MOD, MOD_NAMES, MOD_STORY
-    msgs.clear(); patlas_used.clear(); checked_hair.clear()
+    msgs.clear(); patlas_used.clear(); checked_hair.clear(); _size.clear()
     as_json = '--json' in argv
     quiet = '--quiet' in argv
     dirs = {}

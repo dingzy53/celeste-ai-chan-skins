@@ -187,6 +187,13 @@ class LocalPackage(unittest.TestCase):
         self.assertEqual(code, int(bool(data['errors'])))
         return [m['text'] for m in data['messages'] if m['level'] == 'ERROR']
 
+    def test_frame_size_is_rechecked_after_a_rebuild(self):
+        frame = self.mod / 'Graphics' / 'frame.png'
+        for dims in [(8, 8), (8, 12)]:
+            Image.new('RGBA', dims).save(frame)
+            self.assertEqual(self.errors(), [])
+            self.assertEqual(check_mod.size(frame), dims)
+
     def test_invalid_directory_options_cannot_check_the_wrong_mod(self):
         for args in [('--names',), ('--story', '--quiet'), ('--mods', 'other'), ('--mod', 'other')]:
             with self.subTest(args=args):
