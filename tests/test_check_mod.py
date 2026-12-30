@@ -187,6 +187,11 @@ class LocalPackage(unittest.TestCase):
         self.assertEqual(code, int(bool(data['errors'])))
         return [m['text'] for m in data['messages'] if m['level'] == 'ERROR']
 
+    def test_invalid_directory_options_cannot_check_the_wrong_mod(self):
+        for args in [('--names',), ('--story', '--quiet'), ('--mods', 'other'), ('--mod', 'other')]:
+            with self.subTest(args=args):
+                self.assertTrue(self.errors(*args))
+
     def test_invalid_metadata_returns_json_instead_of_crashing(self):
         for manifest in ('Name: Test\n', '', '- Name: Test\n  Dependencies: bad\n',
                          self.base.replace('1.0.0', 'wrong', 1) + '    - Name: Test\n      Version: 1.0.0\n',

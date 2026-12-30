@@ -518,12 +518,22 @@ def run(argv):
     msgs.clear(); patlas_used.clear(); checked_hair.clear()
     as_json = '--json' in argv
     quiet = '--quiet' in argv
-    if '--mod' in argv:
-        MOD = os.path.abspath(argv[argv.index('--mod') + 1])
-    if '--names' in argv:
-        MOD_NAMES = os.path.abspath(argv[argv.index('--names') + 1])
-    if '--story' in argv:
-        MOD_STORY = os.path.abspath(argv[argv.index('--story') + 1])
+    dirs = {}
+    args = iter(argv)
+    for arg in args:
+        if arg in ('--json', '--quiet', '--no-vanilla'):
+            continue
+        if arg not in ('--mod', '--names', '--story'):
+            raise ValueError(f'unknown option: {arg}')
+        if arg in dirs:
+            raise ValueError(f'duplicate option: {arg}')
+        path = next(args, None)
+        if not path or str(path).startswith('--'):
+            raise ValueError(f'{arg} needs a directory')
+        dirs[arg] = os.path.abspath(path)
+    MOD = dirs.get('--mod', MOD)
+    MOD_NAMES = dirs.get('--names', MOD_NAMES)
+    MOD_STORY = dirs.get('--story', MOD_STORY)
     check_package()
     if any(m['level'] == 'ERROR' for m in msgs):
         return report(as_json, quiet)
