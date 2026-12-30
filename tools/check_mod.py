@@ -17,7 +17,7 @@ Checks (the rules in TODO.md, made automatic):
   dist      dist/ zips are not older than their folders (stale release); everest.yaml at the zip root
   unused    pngs in the mod that no sprite references (typos in path= show up here)
 """
-import os, sys, json, re, zipfile, zlib
+import os, sys, json, re, stat, zipfile, zlib
 import xml.etree.ElementTree as ET
 from PIL import Image
 
@@ -418,6 +418,24 @@ def check_package():
                     f'{mods[x["Name"]][1]}: Everest will not load it')
 
 
+def archive_files(zf):
+    names, seen = {}, set()
+    for item in zf.infolist():
+        name = item.filename.removesuffix('/')
+        if ('\\' in name or ':' in name or stat.S_ISLNK(item.external_attr >> 16) or
+                any(not p or p.startswith('.') or p.lower() == '__macosx' for p in name.split('/'))):
+            raise ValueError(f'unsafe archive entry {name!r}')
+        if name.casefold() in seen:
+            raise ValueError(f'duplicate archive entry {name!r}')
+        seen.add(name.casefold())
+        if not item.is_dir():
+            names[name] = item
+    bad = zf.testzip()
+    if bad is not None:
+        raise ValueError(f'bad checksum or header for {bad!r}')
+    return names
+
+
 def check_dist():
     for d in mod_dirs():
         ev = read_yaml(os.path.join(d, 'everest.yaml'))[0]
@@ -425,13 +443,14 @@ def check_dist():
         if not os.path.exists(z):
             say('INFO', 'dist', f'{rel(z)} not built yet (tools/build_release.sh)')
             continue
-        with zipfile.ZipFile(z) as zf:
-            names = {i.filename: i for i in zf.infolist() if not i.is_dir()}
+        try:
+            with zipfile.ZipFile(z) as zf:
+                names = archive_files(zf)
+        except (OSError, ValueError, RuntimeError, zipfile.BadZipFile, zlib.error, EOFError) as e:
+            say('ERROR', 'dist', f'{rel(z)}: {e}')
+            continue
         if 'everest.yaml' not in names:
             say('ERROR', 'dist', f'{rel(z)}: everest.yaml is not at the zip root')
-        junk = [n for n in names if n.startswith('__MACOSX/') or os.path.basename(n).startswith('.')]
-        if junk:
-            say('ERROR', 'dist', f'{rel(z)}: hidden or __MACOSX entries, e.g. {", ".join(junk[:3])}')
         files = {}
         for dp, _, fn in os.walk(d):
             for f in fn:

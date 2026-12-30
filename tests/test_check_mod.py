@@ -3,7 +3,7 @@
 run: .venv/bin/python -I -m unittest discover -s tests      (needs vanilla/, see tools/fetch_vanilla.sh)
 """
 import os, sys, shutil, tempfile, unittest, contextlib, io
-import json
+import json, zipfile
 from pathlib import Path
 from unittest.mock import patch
 from PIL import Image
@@ -199,6 +199,38 @@ class LocalPackage(unittest.TestCase):
         other = self.root / 'story'
         other.mkdir()
         self.assertTrue(self.errors('--story', str(other)))
+
+    def make_archive(self):
+        with zipfile.ZipFile(self.archive, 'w', zipfile.ZIP_STORED) as archive:
+            for p in self.mod.rglob('*'):
+                if p.is_file():
+                    archive.write(p, p.relative_to(self.mod))
+
+    def test_corrupt_zip_payload_is_not_trusted_by_its_declared_crc(self):
+        self.make_archive()
+        self.assertEqual(self.errors(), [])
+        data = self.archive.read_bytes().replace(b'<Sprites/>', b'<Damaged/>')
+        self.archive.write_bytes(data)
+        self.assertTrue(self.errors())
+
+    def test_invalid_zip_has_a_json_diagnostic(self):
+        self.archive.write_bytes(b'incomplete')
+        self.assertTrue(self.errors())
+
+    def test_multiple_root_manifests_are_rejected(self):
+        self.make_archive()
+        with self.assertWarns(UserWarning), zipfile.ZipFile(self.archive, 'a') as archive:
+            archive.write(self.manifest, 'everest.yaml')
+        self.assertTrue(self.errors())
+
+    def test_unsafe_or_colliding_archive_names_are_errors(self):
+        for extra in ('../outside.png', 'Graphics\\..\\..\\file', '/absolute.png',
+                      'EVEREST.yaml', 'Graphics/.cache/notes.txt'):
+            with self.subTest(extra=extra):
+                self.make_archive()
+                with zipfile.ZipFile(self.archive, 'a') as archive:
+                    archive.writestr(extra, 'unexpected')
+                self.assertTrue(self.errors())
 
     def test_no_duplicate_keys_or_silently_discarded_yaml(self):
         for extra in ('  Version: 2.0.0\n', '      Version: 9.9.9\n',
