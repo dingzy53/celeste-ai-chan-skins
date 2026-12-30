@@ -89,9 +89,11 @@ class Side:
         a = self.sd.anims.get(aid) if self.sd else None
         if not a:
             return [], 0.1, None
-        files = self.atlas.frames(a.key)
-        order = a.frames if a.frames is not None else list(range(len(files)))
-        return [(files[i], i) if i < len(files) else (None, i) for i in order], a.delay or 0.1, a
+        if a.frames is not None:
+            frames = [(self.atlas.at(a.key, i) if i >= 0 else None, i) for i in a.frames]
+        else:
+            frames = [(p, i) for i, p in enumerate(self.atlas.frames(a.key))]
+        return frames, a.delay or 0.1, a
 
     def layers(self, path, idx, a):
         """[(image, (x, y))] relative to the sprite's position, back to front, plus outline flag."""
