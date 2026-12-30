@@ -378,3 +378,39 @@ try { await stageAndSend(job.sheets[0], {items: [{t: "Describe your image", cx: 
         (logs / f'job-{datetime.now(timezone.utc).date()}.log').symlink_to(keep)
         self.invoke('run', '--require-idle', '3')
         self.assertEqual(keep.read_text(), 'private')
+
+
+@unittest.skipUnless(shutil.which('bash') and Path('/usr/bin/python3').exists(), 'needs bash and system Python')
+class Rolls(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.job = self.base / 'job'
+        (self.job / '01_idle').mkdir(parents=True)
+        (self.job / '01_idle' / 'prompt.txt').touch()
+        self.results = self.job / 'my results'
+        self.results.mkdir()
+        (self.results / '01_idle.png').touch()
+        (self.job / 'job.json').write_text(json.dumps({'results_dir': 'my results'}))
+        self.env['ANSWER'] = json.dumps({'exit': 0, 'generated': 1, 'results_dir': str(self.results)})
+        self.stub('caffeinate', 'exit 0')
+        self.stub('nb', 'case "$*" in *--redo*) echo \'{"exit":2}\' ;; *) echo "$ANSWER" ;; esac')
+        shutil.copy(self.bin / 'nb', self.root)
+        shutil.copy(NANO / 'nb-rolls', self.root)
+
+    def rolls(self, count):
+        return subprocess.run(['bash', 'nb-rolls', self.job, count], cwd=self.root, text=True,
+                              capture_output=True, env=self.env, timeout=5)
+
+    def test_rolls_count_custom_results_directory(self):
+        p = self.rolls('2')
+        self.assertEqual(p.returncode, 2, p.stdout)
+        (self.results / '01_idle_v2.png').touch()
+        self.assertEqual(self.rolls('2').returncode, 0)
+
+    def test_rolls_rejects_bad_counts_and_unreadable_progress(self):
+        for count in ('bad', '-1', '0'):
+            self.assertNotEqual(self.rolls(count).returncode, 0, count)
+        state = self.root / 'jobs' / 'job' / 'state.json'
+        state.parent.mkdir(parents=True)
+        state.write_text('broken')
+        self.assertNotEqual(self.rolls('2').returncode, 0)
