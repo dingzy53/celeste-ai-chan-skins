@@ -3,6 +3,9 @@
 run: .venv/bin/python -I -m unittest discover -s tests      (needs vanilla/, see tools/fetch_vanilla.sh)
 """
 import os, sys, shutil, tempfile, unittest, contextlib, io
+import json
+from pathlib import Path
+from unittest.mock import patch
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -129,10 +132,6 @@ class BrokenMod(unittest.TestCase):
         self.assertEqual(check_mod.MOD, before)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class NoVanilla(unittest.TestCase):
     """--no-vanilla (CI has no game files) still runs the packaging checks."""
     def setUp(self):
@@ -160,3 +159,60 @@ class NoVanilla(unittest.TestCase):
         code, errs = self.errors()
         self.assertEqual(code, 1)
         self.assertTrue(any('MAJOR.MINOR.PATCH' in e for e in errs), errs)
+
+
+class LocalPackage(unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.mod = self.root / 'mod'
+        (self.mod / 'Graphics').mkdir(parents=True)
+        (self.mod / 'Dialog').mkdir()
+        (self.mod / 'Graphics' / 'Sprites.xml').write_text('<Sprites/>')
+        (self.mod / 'SkinModHelperConfig.yaml').write_text('- SkinName: Test\n  Mod: Test\n')
+        self.manifest = self.mod / 'everest.yaml'
+        self.base = ('- Name: Test\n  Version: 1.0.0\n  Dependencies:\n'
+                     '    - Name: Everest\n      Version: 1.0.0\n'
+                     '    - Name: SkinModHelperPlus\n      Version: 1.0.0\n')
+        self.manifest.write_text(self.base)
+        (self.root / 'dist').mkdir()
+        self.archive = self.root / 'dist' / 'Test-1.0.0.zip'
+
+    def errors(self, *args):
+        with patch.object(check_mod, 'ROOT', str(self.root)), contextlib.redirect_stdout(io.StringIO()) as buf:
+            code = check_mod.main(['--no-vanilla', '--json', '--mod', str(self.mod), *args])
+        data = json.loads(buf.getvalue())
+        self.assertEqual(code, int(bool(data['errors'])))
+        return [m['text'] for m in data['messages'] if m['level'] == 'ERROR']
+
+    def test_invalid_metadata_returns_json_instead_of_crashing(self):
+        for manifest in ('Name: Test\n', '', '- Name: Test\n  Dependencies: bad\n',
+                         self.base.replace('1.0.0', 'wrong', 1) + '    - Name: Test\n      Version: 1.0.0\n',
+                         self.base + '    - Name: Test\n      Version: broken\n'):
+            with self.subTest(manifest=manifest):
+                self.manifest.write_text(manifest)
+                self.assertTrue(self.errors())
+
+    def test_missing_sibling_manifest_is_not_silently_ignored(self):
+        other = self.root / 'story'
+        other.mkdir()
+        self.assertTrue(self.errors('--story', str(other)))
+
+    def test_invalid_xml_and_skin_config_return_json(self):
+        for p, text in [('Graphics/Sprites.xml', '<Sprites>'), ('Graphics/Sprites.xml', '<Wrong/>'),
+                        ('SkinModHelperConfig.yaml', 'bad: entry\n'),
+                        ('SkinModHelperConfig.yaml', '')]:
+            with self.subTest(p=p, text=text):
+                path = self.mod / p
+                before = path.read_text()
+                path.write_text(text)
+                try:
+                    self.assertTrue(self.errors())
+                finally:
+                    path.write_text(before)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -18,6 +18,7 @@ Checks (the rules in TODO.md, made automatic):
   unused    pngs in the mod that no sprite references (typos in path= show up here)
 """
 import os, sys, json, re, zipfile, zlib
+import xml.etree.ElementTree as ET
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -61,8 +62,12 @@ def check_config():
     for need in ('Everest', 'SkinModHelperPlus'):
         if need not in deps:
             say('ERROR', 'config', f'everest.yaml: missing dependency {need}')
-    smh = read_yaml(os.path.join(MOD, 'SkinModHelperConfig.yaml')) or []
-    _, main_bank = load_bank(os.path.join(MOD, 'Graphics/Sprites.xml'))
+    smh = read_yaml(os.path.join(MOD, 'SkinModHelperConfig.yaml'))
+    if not isinstance(smh, list) or not smh or not all(isinstance(s, dict) for s in smh):
+        raise ValueError('SkinModHelperConfig.yaml must contain a nonempty list of skins')
+    main_root, main_bank = load_bank(os.path.join(MOD, 'Graphics/Sprites.xml'))
+    if main_root.tag != 'Sprites':
+        say('ERROR', 'config', 'Graphics/Sprites.xml needs a <Sprites> root')
     eng_path = find_dialog(os.path.join(MOD, 'Dialog'), 'English.txt')
     eng = read_dialog(eng_path)[0] if eng_path else {}
     xml_dirs = set()
@@ -209,7 +214,11 @@ def check_hairconfig(path):
         say('ERROR', 'hair', f'{rel(path)}: does not parse ({e})')
         return None
     seen = set()
+    if not isinstance(y, dict):
+        raise ValueError(f'{rel(path)}: expected a hair configuration mapping')
     for h in y.get('HairAttrWithDashes') or []:
+        if not isinstance(h, dict) or not all(isinstance(s, dict) for s in h.get('SegmentAttrs') or []):
+            raise ValueError(f'{rel(path)}: invalid hair attributes')
         d = h.get('Dashes')
         if d in seen:
             say('ERROR', 'hair', f'{rel(path)}: Dashes {d} listed twice')
@@ -340,7 +349,7 @@ def check_backpack_variants():
 
 
 def mod_dirs():
-    return [d for d in (MOD, MOD_NAMES, MOD_STORY) if os.path.exists(os.path.join(d, 'everest.yaml'))]
+    return MOD, MOD_NAMES, MOD_STORY
 
 
 def check_package():
@@ -367,6 +376,10 @@ def check_package():
         if name in mods:
             say('ERROR', 'package', f'{where}: Name "{name}" also used by {rel(mods[name][0])}')
         deps = e.get('Dependencies') or []
+        if not isinstance(deps, list) or not all(isinstance(x, dict) and isinstance(x.get('Name'), str)
+                                                 and x['Name'] for x in deps):
+            say('ERROR', 'package', f'{where}: Dependencies must list named mods')
+            continue
         if not any(x.get('Name') == 'Everest' for x in deps):
             say('ERROR', 'package', f'{where}: no Everest dependency')
         for x in deps:
@@ -395,7 +408,8 @@ def check_package():
     # dependencies between the mods of this repository: same MAJOR, installed >= required (Everest's rule)
     for name, (d, _, deps) in mods.items():
         for x in deps:
-            if x.get('Name') not in mods:
+            if (x['Name'] not in mods or not SEMVER.fullmatch(mods[x['Name']][1])
+                    or not SEMVER.fullmatch(str(x.get('Version') or ''))):
                 continue
             have = [int(n) for n in mods[x['Name']][1].split('.')]
             need = [int(n) for n in str(x['Version']).split('.')]
@@ -457,14 +471,19 @@ def check_unused(used, checkers):
 def main(argv=None):
     global MOD, MOD_NAMES, MOD_STORY
     saved = MOD, MOD_NAMES, MOD_STORY
+    argv = sys.argv[1:] if argv is None else argv
     try:
-        return run(sys.argv[1:] if argv is None else argv)
+        return run(argv)
+    except (OSError, ET.ParseError, ValueError, TypeError, KeyError) as e:
+        say('ERROR', 'config', f'invalid mod input: {e}')
+        return report('--json' in argv, '--quiet' in argv)
     finally:
         MOD, MOD_NAMES, MOD_STORY = saved   # --mod / --names / --story only for this call (the tests run several)
 
 
 def run(argv):
     global MOD, MOD_NAMES, MOD_STORY
+    msgs.clear(); patlas_used.clear(); checked_hair.clear()
     as_json = '--json' in argv
     quiet = '--quiet' in argv
     if '--mod' in argv:
@@ -473,12 +492,13 @@ def run(argv):
         MOD_NAMES = os.path.abspath(argv[argv.index('--names') + 1])
     if '--story' in argv:
         MOD_STORY = os.path.abspath(argv[argv.index('--story') + 1])
-    msgs.clear(); patlas_used.clear(); checked_hair.clear()
+    check_package()
+    if any(m['level'] == 'ERROR' for m in msgs):
+        return report(as_json, quiet)
     if '--no-vanilla' in argv:
         check_config()
         check_all_hairconfigs()
         check_dialog()
-        check_package()
         check_dist()
         return report(as_json, quiet, 'no vanilla: config, hair, dialog, package and dist only')
     if not os.path.exists(os.path.join(VANILLA, 'Sprites.xml')) or not os.path.exists(os.path.join(VANILLA, 'Portraits.xml')):
@@ -532,7 +552,6 @@ def run(argv):
     check_all_hairconfigs()
     check_dialog()
     check_backpack_variants()
-    check_package()
     check_dist()
     check_unused(gc.used | pc.used | patlas_used, (gc, pc))
     return report(as_json, quiet)
