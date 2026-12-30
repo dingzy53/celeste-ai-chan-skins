@@ -342,3 +342,39 @@ try { await stageAndSend(job.sheets[0], {items: [{t: "Describe your image", cx: 
 ''')
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertFalse(list(self.base.glob('nbr-*')))
+
+    def test_evidence_cleanup_leaves_unrelated_old_files_alone(self):
+        root = self.root / 'evidence'
+        previous = root / 'job-2000-01-01T01-01-01'
+        previous.mkdir(parents=True)
+        screenshot = previous / '0001_test.png'
+        screenshot.touch()
+        (previous / 'notes.txt').write_text('private')
+        old = root / 'saved'
+        old.mkdir()
+        (old / 'other.png').touch()
+        for p in (screenshot, previous, old):
+            os.utime(p, (1, 1))
+        self.assertEqual(self.invoke('run', '--require-idle', '5').returncode, 13)
+        self.assertFalse(screenshot.exists())
+        self.assertTrue((old / 'other.png').exists())
+        self.assertTrue((previous / 'notes.txt').exists())
+
+    def test_evidence_link_never_cleans_up_an_external_folder(self):
+        keep = self.base / 'external'
+        keep.mkdir()
+        (keep / 'notes.txt').touch()
+        os.utime(keep / 'notes.txt', (1, 1))
+        (self.root / 'evidence').symlink_to(keep, target_is_directory=True)
+        self.invoke('run', '--require-idle', '3')
+        self.assertEqual([p.name for p in keep.iterdir()], ['notes.txt'])
+
+    def test_daily_log_does_not_follow_an_existing_link(self):
+        from datetime import datetime, timezone
+        keep = self.base / 'notes'
+        keep.write_text('private')
+        logs = self.root / 'logs'
+        logs.mkdir()
+        (logs / f'job-{datetime.now(timezone.utc).date()}.log').symlink_to(keep)
+        self.invoke('run', '--require-idle', '3')
+        self.assertEqual(keep.read_text(), 'private')

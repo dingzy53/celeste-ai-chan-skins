@@ -97,7 +97,10 @@ let LOGFILE = null, EVID = null;
 function log(m) {
   const s = `[${stamp()}] ${m}`;
   console.log(s);
-  if (LOGFILE) fs.appendFileSync(LOGFILE, s + "\n");
+  if (LOGFILE) {
+    const { O_WRONLY, O_APPEND, O_CREAT, O_NOFOLLOW } = fs.constants;
+    fs.appendFileSync(LOGFILE, s + "\n", { flag: O_WRONLY | O_APPEND | O_CREAT | O_NOFOLLOW, mode: 0o600 });
+  }
 }
 
 // ---------------------------------------------------------------- job model
@@ -708,13 +711,25 @@ async function main() {
 
 function prepareLogs(job) {
   const day = now().toISOString().slice(0, 10);
-  fs.mkdirSync(path.join(HERE, "logs"), { recursive: true });
+  const evidence = path.join(HERE, "evidence");
+  for (const dir of [path.join(HERE, "logs"), evidence]) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    if (!fs.lstatSync(dir).isDirectory()) throw new Error("expected local directory: " + dir);
+  }
   LOGFILE = path.join(HERE, "logs", `${job.name}-${day}.log`);
-  EVID = path.join(HERE, "evidence", `${job.name}-${now().toISOString().replace(/[:.]/g, "-").slice(0, 19)}`);
-  fs.mkdirSync(EVID, { recursive: true });
-  for (const d of fs.readdirSync(path.join(HERE, "evidence"))) {
-    const p = path.join(HERE, "evidence", d);
-    if (Date.now() - fs.statSync(p).mtimeMs > 3 * 86400e3) fs.rmSync(p, { recursive: true, force: true });
+  const time = now().toISOString().slice(0, 19).replace(/:/g, "-");
+  EVID = fs.mkdtempSync(path.join(evidence, job.name + "-" + time + "-"));
+  const cutoff = Date.now() - 3 * 86400e3;
+  for (const d of fs.readdirSync(evidence, { withFileTypes: true })) {
+    if (!d.isDirectory() || !/-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d(-[a-z0-9]{6})?$/i.test(d.name)) continue;
+    const p = path.join(evidence, d.name);
+    if (fs.lstatSync(p).mtimeMs >= cutoff) continue;
+    for (const file of fs.readdirSync(p, { withFileTypes: true })) {
+      if (!file.isFile() || !/^\d{4,}_.+\.png$/.test(file.name)) continue;
+      const shot = path.join(p, file.name);
+      if (fs.lstatSync(shot).mtimeMs < cutoff) fs.unlinkSync(shot);
+    }
+    if (!fs.readdirSync(p).length) fs.rmdirSync(p);
   }
 }
 
