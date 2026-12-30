@@ -212,6 +212,10 @@ data**. The art is redrawn, the timing is not:
 
 `mod/`, `mod_names/` and `mod_story/` ship prebuilt; everything below only matters if you change a tool or a sheet.
 
+Use Python 3.11 or newer (the scenarios use `tomllib`) and `zip`. The local offline checks also read the
+game's keyboard bindings from `settings.celeste`. For the checks you can run without Celeste and the
+extra macOS requirements for playing scenarios, see [Testing](docs/TESTING.md).
+
 ```sh
 python3 -m venv .venv && .venv/bin/pip install pillow numpy
 # 1. copy the vanilla files the tools read into vanilla/ (from your own Celeste install; not in this repo)
@@ -251,12 +255,12 @@ hair colours and lengths live in `mod/Graphics/Atlases/Gameplay/DeepSeekChan/*/s
 | Layer | Command | Time | What it checks |
 |---|---|---|---|
 | Offline checks | `tools/test_offline.sh` | ~40 s | paths, frames, canvas sizes, animation ids, hair metadata, dialog keys, Everest packaging (everest.yaml versions and dependencies, no stray files), the release zips; unit tests; a dry run of the in-game scenarios, and that everything the mods ship has one |
-| Offline renders | `tools/render_anims.py` | ~1 min | every animation and portrait next to vanilla, in `build/render/` |
-| In game | `tools/test_full.sh` (one scenario: `tools/ingame_test.py NAME`) | ~30 min | every skin, sprite, portrait and story picture in the real game (`tests/scenarios*.toml`): it starts the game with a save folder of its own, loads rooms, presses keys, takes screenshots, and checks the checkpoint pictures and selfies on them |
+| Offline renders | `.venv/bin/python -I tools/render_anims.py` | ~1 min | every animation and portrait next to vanilla, in `build/render/` |
+| In game | `tools/test_full.sh` (one scenario with `.venv/bin/python -I tools/ingame_test.py NAME`) | ~30 min | every skin, sprite, portrait and story picture in the real game (`tests/scenarios*.toml`). It starts the game with a save folder of its own, loads rooms, presses keys, takes screenshots, and checks the checkpoint pictures and selfies on them |
 
-On GitHub, `.github/workflows/test.yml` checks every push and pull request without the game: the three
+On GitHub, `.github/workflows/test.yml` checks branch pushes and pull requests without the game. It checks the three
 `everest.yaml` files, the Skin Mod Helper config, dialog files and hair configs, what each package may hold, and the
-built zips (`tools/check_mod.py --no-vanilla` plus the unit tests). The checks that compare frames with Celeste's own
+built zips (`.venv/bin/python -I tools/check_mod.py --no-vanilla` plus the unit tests). The checks that compare frames with Celeste's own
 files need your game and run locally. Pushing a tag `v<version>` runs `.github/workflows/release.yml`, which builds the
 three zips and puts them on the release page with the CHANGELOG notes.
 
@@ -304,7 +308,7 @@ mod_story/                        ← the optional DeepSeekChanStoryArt mod (ove
 tools/                            ← build scripts and helpers (table below)
 tests/                            ← unit tests and in-game scenarios (scenarios*.toml)
 docs/                             ← README media (readme/), image prompts and plans (*_kit/, *-prompts.md), TESTING.md
-.github/workflows/                ← test.yml (checks every push), release.yml (zips on the release page)
+.github/workflows/                ← test.yml (branch pushes and pull requests), release.yml (zips on the release page)
 ```
 
 ### Tools

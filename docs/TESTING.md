@@ -10,11 +10,19 @@ Test in three layers, cheapest first. Most changes never need the game.
 
 **Before a release run `tools/test_full.sh`**: it builds the zips, runs layer 1, then every scenario of every `tests/scenarios*.toml` on the zips. Keep your hands off keyboard and mouse while the game is in front.
 
-First time only: `tools/fetch_vanilla.sh` copies the vanilla xml, dialog and frames the tools compare against into `vanilla/` (it reads the game files and never starts the game). `tools/test_offline.sh` runs it when `vanilla/` is missing.
+`tools/fetch_vanilla.sh` copies the vanilla xml, dialog and frames the tools compare against into `vanilla/` without starting the game. `tools/test_offline.sh` runs it when needed. The scenario dry run also needs `settings.celeste` with keyboard bindings from the game's Controls menu.
 
 ## 1. Offline checks
 
-On GitHub the `Test` workflow (`.github/workflows/test.yml`) runs the part that needs no game files on every push: `tools/check_mod.py --no-vanilla` (config, hair, dialog, package, dist) and the unit tests, which skip the cases that need `vanilla/`.
+On branch pushes and pull requests the `Test` workflow (`.github/workflows/test.yml`) runs the checks that need no game files. To repeat them with `zip`, `unzip`, `rsync` and the Python 3.11+ venv from the README, run
+
+```sh
+sh tools/build_release.sh
+.venv/bin/python -I tools/check_mod.py --no-vanilla --quiet
+.venv/bin/python -I -m unittest discover -s tests -v
+```
+
+Tests that need the game or `vanilla/` skip themselves when those files are missing. Install Node.js to include the browser runner tests, which use a fake browser.
 
 `tools/check_mod.py` turns the mod's packaging and sprite rules into checks (`--json` for agents, `--quiet` hides INFO lines). It exits 1 on any ERROR. `tests/test_check_mod.py` breaks a copy of `mod/` in several ways to prove the checker notices each one.
 
@@ -81,7 +89,7 @@ With the game **closed**, a run:
 
 ### Coverage
 
-`tools/ingame_test.py --dry-run --full` (part of `tools/test_offline.sh`) lists everything the mods ship: each skin, sprite id and portrait id, the names, and each picture of the story mod. It fails when one of them has no scenario. Checkpoints and selfies count only when a step names that very picture; the rest is claimed with `covers = ["sprite:GPTChan/granny", "art:Farewell/*"]` in the scenario that shows it. So a new character or picture needs a scenario before the tests pass. The one thing the game never shows is listed in `NOT_IN_GAME` with the reason.
+`.venv/bin/python -I tools/ingame_test.py --dry-run --full` (part of `tools/test_offline.sh`) counts the skins, sprite and portrait ids, names and story pictures. It lists missing coverage and fails when one of them has no scenario. Checkpoints and selfies count only when a step names that very picture. The rest is claimed with `covers = ["sprite:GPTChan/granny", "art:Farewell/*"]` in the scenario that shows it. So a new character or picture needs a scenario before the tests pass. The one thing the game never shows is listed in `NOT_IN_GAME` with the reason.
 
 What a run checks by itself: that each scene loads, the checkpoint pictures and the selfies, and errors in the log. Sprites, portraits and complete screens still need a look at `summary.png`.
 
@@ -99,7 +107,8 @@ How to check a change in the actual game by hand: install the build, jump straig
 
 - Celeste from Steam, with [Everest](https://everestapi.github.io/) installed (for example via Olympus).
 - [Skin Mod Helper Plus](https://gamebanana.com/mods/473796) in the Mods folder.
-- The Python venv from the README (`pillow`, `numpy`). `tools/play.py` also needs `pyobjc-framework-Quartz`.
+- The Python venv from the README (`pillow`, `numpy`). For real in-game scenarios and `tools/play.py`, run `.venv/bin/pip install pyobjc-framework-Cocoa pyobjc-framework-Quartz` on macOS.
+- Install FFmpeg for scenarios that record video and for generating README clips. The dev folder sync also needs `rsync` and `unzip`.
 
 Paths used below (Steam's default library):
 
@@ -181,7 +190,7 @@ Talking and confirming use your own key bindings from the game's Controls menu.
 ## 4. Look at it
 
 - **Screenshot:** `screencapture -x shot.png` (or `-R x,y,w,h` for the game window only). The first time, macOS asks to allow Screen Recording for your terminal.
-- **Scripted input:** `tools/play.py <game pid> <out prefix> key:q wait:1 shot` brings the game to the front, presses keys, waits and takes screenshots. Get the pid with `pgrep -f "Resources/Celeste$"`. Edit the key table at the top of the script to match your bindings. It needs Accessibility permission for your terminal (System Settings → Privacy & Security → Accessibility).
+- **Scripted input.** Set `PID` to the game's process id (check `pgrep -f "Resources/Celeste$"`). Run `.venv/bin/python -I tools/play.py "$PID" shot key:q wait:1 shot` to bring the game to the front, press Q, wait and take a screenshot. Edit the key table at the top of the script to match your bindings. It needs Accessibility permission for your terminal (System Settings → Privacy & Security → Accessibility).
 - **Errors:** check the Everest log for this mod's messages:
 
   ```sh
