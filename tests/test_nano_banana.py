@@ -329,3 +329,16 @@ try {
     def test_competing_result_cannot_be_overwritten(self):
         self.assertEqual(self.download(existing=True), 'failed')
         self.assertEqual((self.base / 'result.png').read_bytes(), b'keep')
+
+    def test_conversion_temps_are_removed_if_pasting_fails(self):
+        self.image = self.image.rename(self.sheet / '1_ref.jpg')
+        p = self.probe('''
+globalThis.setTimeout = (resolve) => resolve();
+clickF = () => {};
+cuaa = () => "clipfail";
+sh = (cmd, args) => fs.copyFileSync(args[3], args[5]);
+const job = loadJob("job");
+try { await stageAndSend(job.sheets[0], {items: [{t: "Describe your image", cx: 1, cy: 1}]}); } catch {}
+''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertFalse(list(self.base.glob('nbr-*')))

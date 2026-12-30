@@ -369,14 +369,8 @@ async function stageAndSend(sheet, page) {
   const ph = find(page, RX.imagePlaceholder);
   clickF(ph.cx, ph.cy); await sleep(600);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "nbr-"));
-  for (const f of sheet.files) {
-    if (!fs.lstatSync(sheet.dir).isDirectory() || !fs.lstatSync(f).isFile())
-      throw new Error("sheet input changed before upload: " + sheet.id);
-    let src = f;
-    if (!/\.png$/i.test(f)) { src = path.join(tmp, path.basename(f) + ".png"); sh("sips", ["-s", "format", "png", f, "--out", src]); }
-    if (cuaa("clip", src) !== "clipped") throw new SheetFail("ui", "clipboard refused " + path.basename(f));
-    cuaa("pastekey"); await sleep(3200);
-  }
+  try { await pasteImages(sheet, tmp); }
+  finally { fs.rmSync(tmp, { recursive: true, force: true }); }
   cuaa("pastetext", sheet.prompt); await sleep(1800);
   key(RETURN); await sleep(5000);
   let after = look(`${sheet.id}_sent`);
@@ -385,8 +379,18 @@ async function stageAndSend(sheet, page) {
     key(RETURN); await sleep(5000);
     after = look(`${sheet.id}_sent2`);
   }
-  fs.rmSync(tmp, { recursive: true, force: true });
   return after;
+}
+
+async function pasteImages(sheet, tmp) {
+  for (const f of sheet.files) {
+    if (!fs.lstatSync(sheet.dir).isDirectory() || !fs.lstatSync(f).isFile())
+      throw new Error("sheet input changed before upload: " + sheet.id);
+    let src = f;
+    if (!/\.png$/i.test(f)) { src = path.join(tmp, path.basename(f) + ".png"); sh("sips", ["-s", "format", "png", f, "--out", src]); }
+    if (cuaa("clip", src) !== "clipped") throw new SheetFail("ui", "clipboard refused " + path.basename(f));
+    cuaa("pastekey"); await sleep(3200);
+  }
 }
 
 async function waitForImage(acct, sheet) {
