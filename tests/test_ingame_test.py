@@ -211,6 +211,21 @@ class SavesSafety(unittest.TestCase):
         self.assertIn('DebugModeInEverest: false', self.r('modsettings-Everest.celeste'))   # the real one is untouched
         self.assertFalse(T.is_isolated(os.getpid(), self.run_dir))
 
+    def test_sandbox_copy_does_not_include_link_targets_from_other_mods(self):
+        target = Path(self.tmp, 'outside')
+        target.write_text('keep out of sandbox')
+        Path(self.saves, 'modsettings-Example.celeste').symlink_to(target)
+        with self.assertRaises(ValueError):
+            T.isolated_saves(self.run_dir)
+        self.assertFalse(Path(self.run_dir, 'save', 'Saves', 'modsettings-Example.celeste').exists())
+
+    def test_bindings_do_not_load_a_link_target(self):
+        p = Path(self.saves, 'settings.celeste')
+        p.rename(Path(self.tmp, 'outside'))
+        p.symlink_to(Path(self.tmp, 'outside'))
+        with self.assertRaises(ValueError):
+            T.read_bindings()
+
     def test_debug_save(self):
         import xml.etree.ElementTree as ET
         T.write_debug_save(self.saves, {'completed': ['Celeste/4-GoldenRidge'], 'collected': ['Celeste/1-ForsakenCity 3:9']})

@@ -157,6 +157,7 @@ def coverage(scenarios):
 def read_bindings():
     """{action: [XNA key names]} from settings.celeste (Jump, Dash, Talk, Confirm, Left, …)."""
     p = os.path.join(SAVES, 'settings.celeste')
+    check_save_path(p)
     out = {}
     if not os.path.exists(p):
         return out
@@ -309,6 +310,7 @@ def game_pid():
 
 def debug_port():
     p = os.path.join(SAVES, 'modsettings-Everest.celeste')
+    check_save_path(p)
     m = re.search(r'^DebugRCPort:\s*(\d+)', read(p), re.M) if os.path.exists(p) else None
     return int(m.group(1)) if m else 32270
 
@@ -601,7 +603,9 @@ def isolated_saves(run):
         pass
     for f in os.listdir(SAVES):
         if f == 'settings.celeste' or re.fullmatch(r'modsettings-.*\.celeste', f):
-            shutil.copy2(os.path.join(SAVES, f), d)
+            src = os.path.join(SAVES, f)
+            check_save_path(src)
+            shutil.copy2(src, d)
     return d
 
 
