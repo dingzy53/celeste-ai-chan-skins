@@ -1,4 +1,10 @@
 #!/bin/sh
 # Rebuild the native helper (clicks, keys, clipboard, screen text recognition).
-cd "$(dirname "$0")" && swiftc -O cuaa.swift -o cuaa 2>&1 | grep -v -i warning
-./cuaa >/dev/null && echo "built bin/cuaa"
+set -e
+cd "$(dirname "$0")"
+tmp=$(mktemp -d ./.build.XXXXXX)
+trap 'rm -rf "$tmp"' EXIT
+swiftc -O cuaa.swift -o "$tmp/cuaa"
+"$tmp/cuaa" >/dev/null
+mv "$tmp/cuaa" cuaa
+echo "built bin/cuaa"
