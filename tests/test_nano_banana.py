@@ -295,3 +295,37 @@ if (keys.includes(0) || keys.includes(51)) throw Error("deleted an existing draf
 ''')
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn('click', self.calls.read_text())
+
+    def download(self, existing=False):
+        downloads = self.base / 'Downloads'
+        downloads.mkdir()
+        (downloads / 'Gemini_Generated_Image_earlier.png').write_bytes(b'earlier')
+        if existing:
+            (self.base / 'result.png').write_bytes(b'keep')
+        p = self.probe('''
+globalThis.setTimeout = (resolve) => resolve();
+look = () => ({items: [{t: "Save", cx: 1350, cy: 130}]});
+let clicks = 0;
+clickF = () => {
+  if (++clicks === 2) fs.writeFileSync("Downloads/Gemini_Generated_Image_new.png", "fresh");
+};
+sh = (cmd, args) => {
+  if (cmd !== "sips") throw Error("unexpected command");
+  fs.copyFileSync(args[3], args[5]);
+};
+try {
+  const ok = await download({id: "test"}, path.resolve("result.png"));
+  console.log(ok ? "saved" : "failed");
+} catch (e) { console.log("failed"); }
+''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout.strip().splitlines()[-1]
+
+    def test_download_preserves_originals(self):
+        self.assertEqual(self.download(), 'saved')
+        self.assertEqual((self.base / 'result.png').read_bytes(), b'fresh')
+        self.assertEqual(len(list((self.base / 'Downloads').iterdir())), 2)
+
+    def test_competing_result_cannot_be_overwritten(self):
+        self.assertEqual(self.download(existing=True), 'failed')
+        self.assertEqual((self.base / 'result.png').read_bytes(), b'keep')

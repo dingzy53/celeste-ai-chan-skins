@@ -69,6 +69,7 @@ Per sheet (~2–3 min): address bar → `gemini.google.com/u/1/app` (Pro) or `/u
 the page → `+` → 制作图片/Create image (found by its text) → checks the model chip reads
 `Hydrogen 高`/`Hydrogen High`, sets it only if not → pastes images in order and the prompt → Return →
 waits for the image → opens it → download → `jobs/<job>/results/<id>.png` → Escape out of the editor.
+The original stays in Downloads. If several matching files arrive together, the runner stops for review.
 
 Accounts are identified by URL and the plan label under the user name (`Pro` / `Plus`), never by tab
 position. Never open plain `gemini.google.com/app` (it switches to the `/u/0` account).

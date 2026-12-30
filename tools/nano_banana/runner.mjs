@@ -410,25 +410,35 @@ async function waitForImage(acct, sheet) {
   throw new SheetFail("text", "no image after 7 minutes");
 }
 
-function newestDownload(since) {
+function downloads() {
   const dl = path.join(os.homedir(), "Downloads");
-  return fs.readdirSync(dl)
-    .filter((f) => /^Gemini_Generated_Image/.test(f))
-    .map((f) => ({ f: path.join(dl, f), t: fs.statSync(path.join(dl, f)).mtimeMs }))
-    .filter((x) => x.t > since && !x.f.endsWith(".crdownload"))
-    .sort((p, q) => q.t - p.t)[0]?.f;
+  return fs.readdirSync(dl, { withFileTypes: true })
+    .filter((f) => f.isFile() && /^Gemini_Generated_Image.*\.(png|jpe?g|webp)$/i.test(f.name))
+    .map((f) => path.join(dl, f.name));
+}
+
+function newDownload(before) {
+  const fresh = downloads().filter((f) => !before.has(f));
+  if (fresh.length > 1) throw new Stop(20, "multiple downloads arrived, check Downloads");
+  return fresh[0];
 }
 
 async function download(sheet, outPath) {
-  let since = 0;
+  let before;
   const grab = (f) => {
-    sh("sips", ["-s", "format", "png", f, "--out", outPath]);
-    if (!fs.existsSync(outPath)) return false;
-    fs.rmSync(f, { force: true });
-    return true;
+    const dir = fs.mkdtempSync(path.join(path.dirname(outPath), ".download-"));
+    try {
+      const tmp = path.join(dir, "result.png");
+      sh("sips", ["-s", "format", "png", f, "--out", tmp]);
+      if (!fs.lstatSync(tmp).size) throw new Error("empty download");
+      fs.linkSync(tmp, outPath);
+      return true;
+    } catch {
+      throw new Stop(20, "could not save the result. Check Downloads and the results folder");
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   };
   for (let n = 0; n < 3; n++) {
-    if (since) { const f = newestDownload(since); if (f && grab(f)) return true; } // a late file from the previous click
+    if (before) { const f = newDownload(before); if (f && grab(f)) return true; } // a late file from the previous click
 
     // Nano Banana 3 puts a caption above the image: click the image itself, found by the guide's
     // title/labels printed in it (e.g. "Badeline boss", "1. boss00"); fall back to the fixed spot
@@ -459,7 +469,7 @@ async function download(sheet, outPath) {
     }
     const oldEditor = find(page, RX.editorSave, [1300, 100, 1652, 260]);
     if (!oldEditor && !find(page, RX.editorPrompt)) { log(`${sheet.id} editor not open`); key(ESC); await sleep(8000); continue; }
-    if (!since) since = Date.now() - 1000;
+    before ??= new Set(downloads());
     if (oldEditor) clickF(...FIXED.download);
     else {
       // Dec 2026 editor: download lives in the "..." menu at the top right
@@ -472,7 +482,7 @@ async function download(sheet, outPath) {
     }
     for (let i = 0; i < 30; i++) {
       await sleep(2000);
-      const f = newestDownload(since);
+      const f = newDownload(before);
       if (f) { await sleep(1000); if (grab(f)) return true; }
     }
     log(`${sheet.id} download not in ~/Downloads after 60 s`);
