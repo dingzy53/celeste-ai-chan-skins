@@ -252,6 +252,29 @@ class LocalPackage(unittest.TestCase):
                 finally:
                     path.write_text(before)
 
+    def test_checker_rejects_linked_files_and_external_sprite_paths(self):
+        external = self.root / 'separate'
+        external.mkdir()
+        (external / 'frame.png').touch()
+        for target in (external, external / 'frame.png'):
+            with self.subTest(target=target):
+                link = self.mod / 'Graphics' / target.name
+                link.symlink_to(target, target_is_directory=target.is_dir())
+                try:
+                    self.assertTrue(self.errors())
+                finally:
+                    link.unlink()
+        config = self.mod / 'SkinModHelperConfig.yaml'
+        config.write_text(config.read_text() + '  OtherSprite_Path: ../../separate\n')
+        self.assertTrue(self.errors())
+
+    def test_atlas_does_not_read_frames_through_directory_links(self):
+        art = self.mod / 'Graphics'
+        (art / 'frame.png').touch()
+        (art / 'loop').symlink_to(art, target_is_directory=True)
+        atlas = check_mod.Atlas(art)
+        self.assertEqual(list(atlas.files), ['frame'])
+
 
 if __name__ == '__main__':
     unittest.main()

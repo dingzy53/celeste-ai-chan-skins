@@ -55,6 +55,12 @@ def size(p):
 
 # ---------------------------------------------------------------- config
 
+def sprite_path(base, value):
+    if not isinstance(value, str) or os.path.isabs(value) or '\\' in value or ':' in value or '..' in value.split('/'):
+        raise ValueError(f'expected a relative sprite path under {rel(base)}, got {value!r}')
+    return os.path.join(base, value)
+
+
 def check_config():
     ev = read_yaml(os.path.join(MOD, 'everest.yaml'))
     name = ev[0]['Name']
@@ -80,7 +86,7 @@ def check_config():
             say('ERROR', 'config', f'{sn}: Character_ID {cid} has no entry in Graphics/Sprites.xml')
         for k in ('OtherSprite_Path', 'OtherSprite_ExPath'):
             if s.get(k):
-                d = os.path.join(MOD, 'Graphics', s[k])
+                d = sprite_path(os.path.join(MOD, 'Graphics'), s[k])
                 if not os.path.isdir(d):
                     say('ERROR', 'config', f'{sn}: {k} {s[k]} -> {rel(d)} does not exist')
                 else:
@@ -357,6 +363,9 @@ def check_package():
     mods = {}
     for d in mod_dirs():
         where = rel(os.path.join(d, 'everest.yaml'))
+        if os.path.islink(d) or os.path.islink(os.path.join(d, 'everest.yaml')) or not os.path.isfile(os.path.join(d, 'everest.yaml')):
+            say('ERROR', 'package', f'{where}: expected a regular manifest in a local mod directory')
+            continue
         try:
             ev = read_yaml(os.path.join(d, 'everest.yaml'))
         except Exception as e:  # noqa: BLE001 - any parse error is the finding
@@ -395,9 +404,13 @@ def check_package():
                     f'{", ".join(sorted(PACKAGE_TOP))})')
         odd = []
         for dp, dn, fn in os.walk(d):
-            odd += [os.path.join(dp, x) for x in dn if x.startswith('.')]
+            odd += [os.path.join(dp, x) for x in dn if x.startswith('.') or os.path.islink(os.path.join(dp, x))]
             dn[:] = [x for x in dn if not x.startswith('.')]
             for f in fn:
+                p = os.path.join(dp, f)
+                if os.path.islink(p) or not os.path.isfile(p):
+                    odd.append(p)
+                    continue
                 if f == '.DS_Store':
                     continue
                 if f.startswith('.') or os.path.splitext(f)[1].lower() not in PACKAGE_EXT:
@@ -548,7 +561,7 @@ def run(argv):
                 vid = vname
                 break
         sd = resolve(cid, main_bank, vsprites)
-        hc_path = os.path.join(MOD, GAMEPLAY, sd.path, 'skinConfig', 'HairConfig.yaml')
+        hc_path = os.path.join(sprite_path(os.path.join(MOD, GAMEPLAY), sd.path), 'skinConfig', 'HairConfig.yaml')
         hc = check_hairconfig(hc_path) if os.path.exists(hc_path) else None
         if hc is None and sd.hair:
             say('INFO', 'hair', f'<{cid}>: no skinConfig/HairConfig.yaml (vanilla hair colours)')

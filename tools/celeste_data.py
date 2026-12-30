@@ -34,9 +34,9 @@ class Atlas:
         self.files = {}
         self.origin = {}
         for r in reversed(self.roots):
-            for dp, _, fn in os.walk(r, followlinks=True):
+            for dp, _, fn in os.walk(r):
                 for f in fn:
-                    if f.lower().endswith('.png'):
+                    if f.lower().endswith('.png') and not os.path.islink(os.path.join(dp, f)):
                         full = os.path.join(dp, f)
                         key = os.path.relpath(full, r)[:-4].replace(os.sep, '/').lower()
                         self.files[key] = full
