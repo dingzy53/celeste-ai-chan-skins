@@ -42,7 +42,7 @@ player() {
 # Claude-chan in her white dress (Theo, Chapter 5 crystal); without THEO_DESIGN it is the old brown one
 theo() { THEO_DESIGN=dress run tools/build_theo_sprites.py $V $R/theo_dress "$M"; }
 # GPT-chan and Gemini-chan in game
-npc() { run tools/build_npc_sprites.py vanilla "$M" $C/sprites/approved $J-npc-lock/results $J-npc-rest/results; }
+npc() { run tools/build_npc_sprites.py vanilla "$M" $C/sprites/approved $J-npc-lock/results $J-npc-rest/results --require-all; }
 portraits() {
   run tools/build_portraits.py portrait_kit/sheets vanilla "$M" --badeline=px
   run tools/build_textboxes.py vanilla/portraits "$M" --badeline=px

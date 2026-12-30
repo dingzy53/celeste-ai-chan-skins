@@ -316,3 +316,34 @@ class Offline(Scripts):
         p = self.script('test_offline.sh', '--render')
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn('tools/render_anims.py', (self.root / 'invoked').read_text())
+
+
+class FullRebuild(Scripts):
+    def setUp(self):
+        super().setUp()
+        for name in ('vanilla/characters/player', 'vanilla/Sprites.xml', 'vanilla/Portraits.xml',
+                     'vanilla/dialog', 'vanilla/gameplay/cutscenes/payphone', 'portrait_kit/sheets',
+                     'portrait_kit/sprites/results', 'portrait_kit/sprites/boss_results',
+                     'portrait_kit/sprites/theo_dress', 'portrait_kit/cast/sheets', 'portrait_kit/cast/sprites',
+                     'portrait_kit/rice/sheets', 'ref/mom/silhouette_shh.png',
+                     'tools/nano_banana/jobs/nano-banana-npc-rest/results',
+                     'tools/nano_banana/jobs/nano-banana-refill/results'):
+            (self.root / name).mkdir(parents=True)
+        self.env['PYTHON'] = str(self.bin / 'build')
+        (self.root / 'docs' / 'npc_sprite_kit').mkdir(parents=True)
+        for name in ('gpt', 'gemini', 'gemini_boss'):
+            p = self.root / 'docs' / 'npc_sprite_kit' / f'plan_{name}.json'
+            p.write_text('{"sheets":[{"sheet":"missing"}]}')
+
+    def test_full_rebuild_fails_if_characters_were_skipped(self):
+        import sys
+        self.env['REAL_PYTHON'] = sys.executable
+        self.stub('build', 'if [ "$2" = tools/build_npc_sprites.py ]; then exec "$REAL_PYTHON" "$@"; fi')
+        p = self.script('rebuild_all.sh')
+        self.assertNotEqual(p.returncode, 0, p.stdout)
+        self.assertIn('missing', (self.root / 'build' / 'rebuild' / 'npc.log').read_text())
+        # Running a single character job still allows partial sets.
+        p = subprocess.run([sys.executable, '-I', 'tools/build_npc_sprites.py', 'vanilla', 'mod', 'sheets'],
+                           cwd=self.root, env=self.env, text=True, capture_output=True, timeout=10)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn('skipped', p.stdout)

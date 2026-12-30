@@ -1,7 +1,8 @@
 """Build GPT-chan's (Granny) and Gemini-chan's (Oshiro, boss form) in-game sprites from the Nano Banana sheets.
 
-usage: build_npc_sprites.py <vanilla dir> <mod root> <results dir> [<results dir> ...] [--preview DIR]
+usage: build_npc_sprites.py <vanilla dir> <mod root> <results dir> [<results dir> ...] [--preview DIR] [--require-all]
     the first dir that has a sheet wins: put portrait_kit/cast/sprites/approved (picked re-rolls) first
+    --require-all fails before writing any character if sheets are missing
 
 The sheets are those of docs/npc_sprite_kit/plan_<char>.json (tools/make_npc_sprite_kit.py);
 <results>/<sheet>.png is looked up in each results dir (the lock job and the rest job). Per
@@ -40,17 +41,29 @@ def find(res_dirs, sheet):
 
 def main():
     args = sys.argv[1:]
+    require_all = '--require-all' in args
+    if require_all:
+        args.remove('--require-all')
     preview = None
     if '--preview' in args:
         i = args.index('--preview'); preview = args[i + 1]; del args[i:i + 2]
     vanilla, mod, *res_dirs = args
     gp = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay')
-    for folder, (plans, out, ids) in TARGETS.items():
-        plans = [json.load(open(os.path.join(KIT, f'plan_{c}.json'))) for c in plans]
+    ready = []
+    for folder, (chars, out, ids) in TARGETS.items():
+        plans = []
+        for c in chars:
+            with open(os.path.join(KIT, f'plan_{c}.json')) as f:
+                plans.append(json.load(f))
         missing = [s['sheet'] for p in plans for s in p['sheets'] if not find(res_dirs, s['sheet'])]
         if missing:
-            print(f'{folder}: skipped, {len(missing)} sheets missing (first: {missing[0]})')
+            reason = f'{folder}: skipped, {len(missing)} sheets missing (first: {missing[0]})'
+            if require_all:
+                raise SystemExit(reason)
+            print(reason)
             continue
+        ready.append((folder, plans, out, ids))
+    for folder, plans, out, ids in ready:
         raw, meta = {}, {}
         for p in plans:
             van = os.path.join(vanilla, 'characters', p['vanilla'])
