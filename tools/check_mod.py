@@ -4,7 +4,7 @@ usage: check_mod.py [--json] [--quiet] [--no-vanilla] [--mod DIR] [--names DIR] 
 Needs vanilla/ (tools/fetch_vanilla.sh). Exit code 1 when there is any ERROR.
 --no-vanilla: only config, hair, dialog, package and dist (CI, where the game files are not available).
 
-Checks (the rules in TODO.md, made automatic):
+Checks (see docs/TESTING.md for how to run them):
   config    everest.yaml / SkinModHelperConfig.yaml parse; Mod names, Character_IDs and xml paths exist;
             OtherSprite xmls use <Sprites> as root and hold no <player…> ids; menu names in English.txt
   sprites   every sprite and portrait: copy targets resolve; same anim ids as vanilla; every anim's frames
@@ -13,8 +13,8 @@ Checks (the rules in TODO.md, made automatic):
   textbox   each textbox= exists with vanilla's size; _ask / _mini variants where vanilla has them
   dialog    dialog files parse without duplicate keys; ClaudeChanNames keys exist in vanilla
   package   every mod folder: everest.yaml (semver, unique names, dependency versions met by the sibling
-            mods), only the files a mod needs (R-CELESTE.157), no hidden or misplaced files
-  dist      dist/ zips are not older than their folders (stale release); everest.yaml at the zip root
+            mods), only the files a mod needs, no hidden or misplaced files
+  dist      compare built zip entries with the source files, warn if stale, check everest.yaml at the zip root
   unused    pngs in the mod that no sprite references (typos in path= show up here)
 """
 import os, sys, json, re, stat, zipfile, zlib
@@ -28,7 +28,7 @@ from celeste_data import (ROOT, MOD, VANILLA, GAMEPLAY, PORTRAITS, Atlas, load_b
 MOD_NAMES = os.path.join(ROOT, 'mod_names')
 MOD_STORY = os.path.join(ROOT, 'mod_story')
 SEMVER = re.compile(r'^\d+\.\d+\.\d+$')
-# what a texture/dialog mod may ship (docs/RELEASE_REQUIREMENTS.md): the rest stays in the repository
+# What a texture/dialog mod may ship. The rest stays in the repository.
 PACKAGE_TOP = {'everest.yaml', 'SkinModHelperConfig.yaml', 'Graphics', 'Dialog'}
 PACKAGE_EXT = {'.png', '.xml', '.yaml', '.txt'}
 PLAYER_IDS = {'player', 'player_no_backpack', 'player_badeline', 'player_playback'}
@@ -359,7 +359,7 @@ def mod_dirs():
 
 
 def check_package():
-    """Everest's packaging rules for each mod folder (docs/RELEASE_REQUIREMENTS.md §1)."""
+    """Check the files and dependencies of each mod folder."""
     mods = {}
     for d in mod_dirs():
         where = rel(os.path.join(d, 'everest.yaml'))
