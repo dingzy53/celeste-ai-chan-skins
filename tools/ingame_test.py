@@ -596,6 +596,9 @@ def isolated_saves(run):
     slots: whatever a scenario does, the player's saves and settings are not there to be loaded or written."""
     d = os.path.join(run, 'save', 'Saves')
     os.makedirs(d)
+    # Keep this outside save/ so moving or pruning the sandbox cannot enable live writes.
+    with open(os.path.join(run, 'verify_only'), 'x'):
+        pass
     for f in os.listdir(SAVES):
         if f == 'settings.celeste' or re.fullmatch(r'modsettings-.*\.celeste', f):
             shutil.copy2(os.path.join(SAVES, f), d)
@@ -655,7 +658,8 @@ def apply_settings(setup, saves=None):
 def restore(run, problems=None):
     """Only --no-launch writes real saves. Isolated runs compare hashes without undoing later play."""
     d = os.path.join(run, 'backup')
-    isolated = os.path.isdir(os.path.join(run, 'save'))
+    marker = os.path.join(run, 'verify_only')
+    isolated = os.path.lexists(marker) or os.path.lexists(os.path.join(run, 'save'))
     notes = []
     if os.path.islink(d):
         raise ValueError('backup must not be a symlink')
@@ -702,6 +706,10 @@ def restore(run, problems=None):
             if os.path.exists(os.path.join(SAVES, f)):
                 os.remove(os.path.join(SAVES, f))
                 notes.append(f'removed {f}: the run created it')
+    if not os.path.lexists(marker):
+        # Cleanup may be retried later, e.g. after a failed dev sync. Never replay old progress.
+        with open(marker, 'x'):
+            pass
     now = {f for f in os.listdir(SAVES) if SLOT_RE.match(f)}
     for f in sorted(now - set(hashes)):
         notes.append(f'new save file {f} appeared during the run (left in place)')
@@ -1236,8 +1244,10 @@ def main():
         sys.exit('Celeste is running: quit it first (settings are only safe to change while it is closed)')
     run = os.path.join(ROOT, 'build', 'test', datetime.now().strftime('%Y%m%d-%H%M%S'))
     os.makedirs(run, mode=0o700)
-    backup(run)
     own = '--no-launch' not in flags   # a game the user starts has the real save folder
+    if own:
+        os.mkdir(os.path.join(run, 'save'))   # identify an isolated run even if interrupted during backup
+    backup(run)
     saves = isolated_saves(run) if own else None
     if own:
         write_debug_save(saves, setup)

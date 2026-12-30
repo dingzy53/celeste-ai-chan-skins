@@ -244,6 +244,22 @@ class SavesSafety(unittest.TestCase):
             self.assertEqual(self.r(setting), 'new settings')
         self.assertTrue(any('0.celeste' in n for n in notes))
 
+    def test_moving_the_sandbox_cannot_convert_it_to_a_live_restore(self):
+        T.backup(self.run_dir)
+        T.isolated_saves(self.run_dir)
+        os.rename(os.path.join(self.run_dir, 'save'), os.path.join(self.tmp, 'archive'))
+        self.w('0.celeste', 'new progress')
+        T.restore(self.run_dir)
+        self.assertEqual(self.r('0.celeste'), 'new progress')
+
+    def test_repeated_cleanup_does_not_reapply_an_old_backup(self):
+        T.backup(self.run_dir)
+        self.w('0.celeste', 'during test')
+        T.restore(self.run_dir)
+        self.w('0.celeste', 'new progress')
+        T.restore(self.run_dir)
+        self.assertEqual(self.r('0.celeste'), 'new progress')
+
     def test_do_not_restore_while_the_game_is_running(self):
         with patch.object(sys, 'argv', ['test', '--restore', self.run_dir]), \
                 patch.object(T, 'game_pid', return_value=100), patch.object(T, 'restore') as restore:
