@@ -281,3 +281,17 @@ throw Error("clicked using old window bounds");
 ''')
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn('click', self.calls.read_text())
+
+    def test_existing_composer_draft_is_never_selected_and_deleted(self):
+        self.env.update(REVIEW_FRONT='Google Chrome', REVIEW_BOUNDS='0 0 1440 875')
+        p = self.probe('''
+globalThis.setTimeout = (resolve) => resolve();
+B = bounds();
+look = () => ({text: "Chat", items: [{t: "Chat", cx: 500, cy: 600}]});
+const keys = [];
+key = (code) => keys.push(code);
+try { await openFresh("pro", "test"); } catch {}
+if (keys.includes(0) || keys.includes(51)) throw Error("deleted an existing draft");
+''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn('click', self.calls.read_text())

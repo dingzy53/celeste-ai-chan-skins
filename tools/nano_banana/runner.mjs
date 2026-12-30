@@ -201,7 +201,7 @@ function requireChrome() {
 const k = () => B.w / 1652;                // frame px -> points
 function clickF(fx, fy) { cuaa("click", Math.round(B.x + fx * k()), Math.round(B.y + fy * k())); }
 function key(vk, mods) { mods ? cuaa("key", vk, mods) : cuaa("key", vk); }
-const ESC = 53, RETURN = 36, L = 37, A = 0, DELETE = 51;
+const ESC = 53, RETURN = 36, L = 37;
 
 let shotN = 0;
 function shot(tag) {
@@ -300,14 +300,8 @@ async function openFresh(acct, id) {
     if (plan && !ACCOUNTS[acct].plan.test(plan.t)) throw new SheetFail("ui", `wrong account: page shows ${plan.t}, expected ${acct}`);
     const ask = find(page, RX.askPlaceholder) || find(page, RX.imagePlaceholder);
     if (ask) return { page, ask };
-    // A leftover draft in the composer hides the placeholder: click into the composer
-    // (just above the 对话/Chat chip) and clear it.
-    const chip = i >= 1 && find(page, /^(对话|Chat)$/);
-    if (chip) {
-      log(`${id} composer holds a draft; clearing it`);
-      clickF(chip.cx, chip.cy - 65); await sleep(400);
-      key(A, "cmd"); await sleep(200); key(DELETE); await sleep(300);
-    }
+    if (i === 5 && find(page, /^(对话|Chat)$/))
+      throw new Stop(20, "cannot confirm an empty composer. Check for a draft before resuming");
   }
   throw new SheetFail("ui", "new chat did not appear");
 }
