@@ -282,3 +282,31 @@ class FrameOutputs(Builder):
         with self.assertRaises(ValueError):
             self.run_tool(build_skin, self.src, self.xml, self.mod)
         self.assertEqual(old.read_bytes(), b'before')
+
+
+class XmlOutputs(Builder):
+    def previous(self, folder, name):
+        p = self.mod / 'Graphics' / folder / 'xml' / (name + '.xml')
+        p.parent.mkdir(parents=True)
+        p.write_text('<Sprites/>')
+        return p
+
+    def test_missing_source_preserves_collectibles_xml(self):
+        import build_collectibles as b
+        old = self.previous(b.OUT, 'Sprites')
+        plan = self.src / 'plan.json'
+        plan.write_text('{"sheets":[]}')
+        with patch.multiple(b, PLAN=str(plan), IDLE_FROM=None), patch.object(b.snap, 'quantise', return_value={}):
+            with self.assertRaises(FileNotFoundError):
+                self.run_tool(b, self.src, self.src, self.mod)
+        self.assertEqual(old.read_text(), '<Sprites/>')
+
+    def test_validate_both_portrait_banks_before_replacing_either(self):
+        import build_portraits as b
+        deep = self.previous('DeepSeekChan', 'Portraits')
+        theo = self.previous('ClaudeChan', 'Portraits')
+        with patch.multiple(b, CHAR={}, MIRROR={}), patch.object(b, 'xml_blocks', side_effect=['new', ValueError()]):
+            with self.assertRaises(ValueError):
+                self.run_tool(b, self.src, self.src, self.mod)
+        self.assertEqual(theo.read_text(), '<Sprites/>')
+        self.assertEqual(deep.read_text(), '<Sprites/>')

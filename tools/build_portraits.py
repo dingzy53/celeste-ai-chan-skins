@@ -310,16 +310,7 @@ def main():
             for j, t in enumerate([None, 0.12, 0.5, 0.95]):   # like vanilla: plain, enter, full, leave
                 fr[n + j] = fr[0] if t is None else shine(fr[0], t)
             built[(md, emo)] = fr
-    if any(d == 'badeline' for d, _ in built):   # no stale frames from the other candidate
-        with frame_output(os.path.join(atlas, 'DeepSeekChan', 'badeline')) as stage:
-            for (d, emo), fr in built.items():
-                if d == 'badeline':
-                    save(stage, emo, fr)
-    for (d, emo), fr in built.items():
-        if d == 'badeline':
-            continue
-        folder = 'ClaudeChan' if d.startswith('theo') else 'DeepSeekChan'
-        save(os.path.join(atlas, folder, d), emo, fr)
+    banks = {}
     vx = os.path.join(graphics, 'Portraits.xml')
     ds_ids = ['portrait_madeline', 'portrait_madeline_phone', 'portrait_madeline_mirror']
     if pick != 'none':   # in DeepSeekChan's file, so she follows the player skin (OtherSprite_Path)
@@ -332,9 +323,23 @@ def main():
         ('ClaudeChan', ['portrait_theo', 'portrait_webcam_theo', 'portrait_theo_mirror'],
          {'theo': 'ClaudeChan/theo', 'theomirror': 'ClaudeChan/theomirror'},
          {'theo': 'ClaudeChan/theo'})]:
+        banks[folder] = xml_blocks(vx, ids, pm, tb)
+
+    if any(d == 'badeline' for d, _ in built):   # no stale frames from the other candidate
+        with frame_output(os.path.join(atlas, 'DeepSeekChan', 'badeline')) as stage:
+            for (d, emo), fr in built.items():
+                if d == 'badeline':
+                    save(stage, emo, fr)
+    for (d, emo), fr in built.items():
+        if d == 'badeline':
+            continue
+        folder = 'ClaudeChan' if d.startswith('theo') else 'DeepSeekChan'
+        save(os.path.join(atlas, folder, d), emo, fr)
+    for folder, text in banks.items():
         d = os.path.join(mod, 'Graphics', folder, 'xml')
         os.makedirs(d, exist_ok=True)
-        open(os.path.join(d, 'Portraits.xml'), 'w').write(xml_blocks(vx, ids, pm, tb))
+        with open(os.path.join(d, 'Portraits.xml'), 'w', encoding='utf-8') as f:
+            f.write(text)
     if preview:
         os.makedirs(preview, exist_ok=True)
         for d in ['madeline', 'madelineph', 'madelinemirror', 'theo', 'theomirror', 'badeline']:
