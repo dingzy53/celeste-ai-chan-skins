@@ -288,3 +288,31 @@ class DevSync(Scripts):
         res = self.script('dev_sync.sh')
         self.assertEqual(res.returncode, 0, res.stderr)
         self.assertFalse((self.mods / 'blacklist.txt').exists())
+
+
+class Offline(Scripts):
+    def setUp(self):
+        super().setUp()
+        self.stub('test python', 'printf "%s\\n" "$2" >> invoked')
+        self.env['PYTHON'] = str(self.bin / 'test python')
+
+    def test_fetch_with_an_interpreter_path_containing_spaces(self):
+        game = self.base / 'sample game'
+        graphics = game / 'Content' / 'Graphics'
+        graphics.mkdir(parents=True)
+        for name in ('Sprites', 'Portraits', 'CompleteScreens'):
+            (graphics / (name + '.xml')).touch()
+        (game / 'Content' / 'Dialog').mkdir()
+        (game / 'Content' / 'Dialog' / 'english.txt').touch()
+        p = self.script('fetch_vanilla.sh', str(game))
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn('tools/unpack_atlas.py', (self.root / 'invoked').read_text())
+
+    def test_render_with_an_interpreter_path_containing_spaces(self):
+        (self.root / 'vanilla').mkdir()
+        (self.root / 'vanilla' / 'Portraits.xml').touch()
+        (self.root / 'tests').mkdir()
+        (self.root / 'tests' / 'test_dummy.py').touch()
+        p = self.script('test_offline.sh', '--render')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn('tools/render_anims.py', (self.root / 'invoked').read_text())
