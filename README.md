@@ -5,7 +5,7 @@ personifications. The three leads:
 
 - **Madeline → DeepSeek-chan (DeepSeek娘 / 深海少女)**, the maid whale-chan: long navy hair with lighter tips, white maid
   headdress, ahoge, head fins, navy maid dress with a white apron and back bow, white stockings and a little whale tail.
-- **Theo → Claude-chan (Claude娘)**: long orange hair, a sunflower, a brown dress with Claude-orange accents and her phone.
+- **Theo → Claude-chan (Claude娘)**: long orange hair, a sunflower, a long white dress and her phone.
 - **Badeline → Proxy-chan (中转酱)**: DeepSeek-chan disguised as Claude-chan. She has the orange hair and the sunflower,
   but her blue eyes, head fins and whale tail give her away.
 
@@ -105,7 +105,7 @@ Each character has every emotion the game uses (8 of each shown here), with blin
 | General skins `RiceBowlBerries`, `IronBasinRefill` | strawberries → rice bowls (all kinds and the seeds); dash crystals → iron basins | 1.6.0 |
 | Chapter 2 payphone | DeepSeek-chan at the payphone, and the dream monster as an orange mascot | 1.6.0 |
 | Separate mod `ClaudeChanNames` (optional) | Theo is called "Claude" in all 10 game languages; all other text and pronouns stay vanilla | 1.0.0 |
-| Separate mod `DeepSeekChanStoryArt` (optional) | chapter-end illustrations, the Chapter 4-7 selfies, Farewell's ending frames and 77 of 78 checkpoint pictures, with the cast. **No menu switch:** it applies to every save and every skin while installed | 1.0.0 |
+| Separate mod `DeepSeekChanStoryArt` (optional) | chapter-end illustrations, selfies in Chapters 2, 4 and 6, Farewell's ending frames and 77 of 78 checkpoint pictures, with the cast. **No menu switch:** it applies to every save and every skin while installed | 1.0.0 |
 
 See [CHANGELOG.md](CHANGELOG.md) for every release.
 
