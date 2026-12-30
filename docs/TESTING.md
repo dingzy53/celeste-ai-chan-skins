@@ -49,18 +49,20 @@ Hair is drawn at rest, facing right (no physics), and the dialogue layout is app
 .venv/bin/python -I tools/ingame_test.py --full --install zip  # every scenario file (what tools/test_full.sh runs)
 ```
 
-With the game **closed**, a run:
+**Close the game before starting a run.** By default, the runner
 
-1. makes a save folder of its own, `build/test/<run>/save/` (Everest's `EVEREST_SAVEPATH`), with a copy of your settings, **no save slots** and a small debug save (`[setup]` `completed` / `collected`, for golden and ghost strawberries). Your own saves are neither loaded nor written; they are backed up into `build/test/<run>/backup/` all the same;
+1. backs up your slots and the settings it may change under `build/test/<run>/backup/`. It points Everest's `EVEREST_SAVEPATH` at `build/test/<run>/save/`. The `Saves/` directory there has a copy of your settings, **no player slots** and a small debug save (`[setup]` `completed` / `collected`, for golden and ghost strawberries). Cleanup reports changes to your own slots and leaves those files in place.
 2. turns on debug mode and selects the skins from `[setup]` in that copy;
 3. starts Celeste and waits for DebugRC, then loads each room with the console `load` command. It moves the player with `/tp`, presses the keys and screenshots the game window;
 4. checks that the picture a step names is really on the screen (`tools/find_art.py`: our version, not Celeste's, not another one), compares each screenshot with `tests/golden/<scenario>/<shot>.png` if one exists and writes a red-marked `.diff.png`;
 5. quits the game with the console `exit` command (a signal makes macOS show a "quit unexpectedly" dialog) and checks every real save slot by hash. It scans `log.txt` for errors and writes `build/test/<run>/report.md` and `summary.png` (all shots on one image).
 
-- `--install zip` rebuilds the three zips and replaces every installed copy (blacklisted ones too). If `_dev` folders from `tools/dev_sync.sh` are installed, it takes them out for the run (a loose folder would load instead of the zip) and syncs them back afterwards. `--install sync` uses the dev folder below. The default tests whatever is installed, and it warns when that version differs from the repo.
-- `--update-golden` saves this run's shots as the new reference images. Check them first; they are committed so later runs can compare. Timing in real time is not exact, so leave each scenario a `tolerance` (default 3 % of pixels) or a `crop`.
+**`--no-launch` uses your real save folder.** The runner changes your live mod settings and waits for you to start Celeste yourself. After you quit, cleanup restores changed or missing backed-up files and removes settings it created. This can undo progress. New slots stay in place. Back up your saves separately first and finish cleanup before playing again. Keep the run folder intact and use only your own run for recovery.
+
+- `--install zip` (also used by `tools/test_full.sh`) rebuilds and installs all three zips, including optional mods. It replaces recognised older zip copies, even disabled ones. These changes persist. It refuses unrelated files at the target paths and rolls back if it finds duplicate active copies or a blocked new zip. It temporarily removes managed `_dev` folders and syncs them from the current source after the run. `--install sync` uses the dev folders below. The default tests whatever is installed and warns if the main skin version differs from the repo.
+- `--update-golden` saves shots from passing scenarios as the new reference images. Check them before committing. Timing in real time is not exact, so leave each scenario a `tolerance` (default 3 % of pixels) or a `crop`.
 - `--general-skins A,B` turns on these general skins instead of `[setup]`'s (`''` = none); `--scenarios FILE` reads another scenario file (for throwaway probes).
-- `--keep-open` leaves the game running. Afterwards run `tools/ingame_test.py --restore build/test/<run>`.
+- `--keep-open` leaves the game running. Quit Celeste, then run `.venv/bin/python -I tools/ingame_test.py --restore 'build/test/<run>'` with the run folder printed by the tool. Use the same command if cleanup was interrupted.
 - The terminal needs Accessibility (key events) and Screen Recording (window capture) permission.
 
 **v1.6 cast:** `tests/scenarios_cast.toml` (`--scenarios tests/scenarios_cast.toml --install sync`) turns on the new general skins and visits:
@@ -145,7 +147,7 @@ sed -i '' 's/^DebugModeInEverest: false/DebugModeInEverest: true/' "$SAVES/modse
 grep -E "DebugModeInEverest|DebugRCPort" "$SAVES/modsettings-Everest.celeste"   # port is 32270 by default
 ```
 
-Then start the game from Steam (or `open` the `Celeste.app`) and wait until the server answers. `tools/ingame_test.py` starts it itself: it writes `<Celeste>/steam_appid.txt` (504230) for the run and deletes it afterwards, so the game starts without Steam's "Play anyway" dialog when Steam is offline (a firewall blocking Steam, for example). The Steam client must still be running (offline is fine): without it Celeste exits a second after the splash, so the script refuses to launch.
+Then start the game from Steam (or `open` the `Celeste.app`) and wait until the server answers. The automated launcher requires the Steam client to be running (offline is fine). It creates `<Celeste>/steam_appid.txt` (504230) only if missing to avoid Steam's "Play anyway" dialog. It removes its temporary file only if it still matches the one it created.
 
 ```sh
 until curl -s -m 2 http://localhost:32270/ >/dev/null; do sleep 2; done

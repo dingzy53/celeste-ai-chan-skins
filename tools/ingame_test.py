@@ -6,20 +6,20 @@ usage:
   ingame_test.py [NAME ...] | --all             run them (the game must be closed)
   ingame_test.py --full [--install zip]         run every scenario of every tests/scenarios*.toml (about 30 min);
                                                 refuses to start when something the mods ship has no scenario
-      --install zip|sync|none                   install the build first (default none: test what is installed)
-      --update-golden                           accept this run's screenshots as the new references
+      --install zip|sync|none                   install all three mods, including optional ones (default none)
+      --update-golden                           accept screenshots from passing scenarios as the new references
       --keep-open                               leave the game running; restore later with --restore
       --player-skin NAME                        select this player skin instead of [setup]'s for the run
       --silhouette-skin NAME                    select this Silhouette skin instead of [setup]'s (Default = vanilla ghost)
       --general-skins A,B                       turn on these general skins instead of [setup]'s ('' = none)
       --scenarios FILE                          read scenarios from FILE instead of tests/scenarios.toml
-      --no-launch                               do not start the game: wait up to 10 min for you to start it
-                                                (when Steam is offline and asks "Play anyway")
-  ingame_test.py --restore build/test/<run>     put settings back after --keep-open or a crash
+      --no-launch                               wait up to 10 min for you to start Celeste with your REAL saves
+                                                and settings. Cleanup can undo progress made during the run.
+  ingame_test.py --restore RUN                  finish cleanup after closing Celeste, before playing again
 
-What a run does (docs/TESTING.md has the manual version):
+What a default run does (docs/TESTING.md covers --no-launch and manual testing):
   1. makes a Saves folder of the run's own, build/test/<run>/save/Saves (Everest's EVEREST_SAVEPATH), with a copy
-     of your settings and no save slots: your saves are never loaded or written. It backs them up all the same
+     of your settings and no player slots. It backs up your slots for verification and leaves them in place
   2. in that copy, turns on Everest debug mode (DebugRC) and selects the skins named in [setup]
   3. starts Celeste, waits for DebugRC, then for each scenario: loads the room with the console
      `load` command (a debug save), optionally moves the player with /tp,
