@@ -11,6 +11,9 @@ import os, sys, shutil
 import xml.etree.ElementTree as ET
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
+
 OUTLINE = (4, 0, 0, 255)
 
 
@@ -252,19 +255,17 @@ def main():
     van, sprites_xml, mod = sys.argv[1:]
     meta = load_hair_meta(sprites_xml)
     gp = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', 'DeepSeekChan')
-    for sub in ('player', 'player_NB'):
-        d = os.path.join(gp, sub)
-        if os.path.isdir(d):
-            for root, _, files in os.walk(d):
-                for f in files:
-                    if f.endswith('.png'):
-                        os.remove(os.path.join(root, f))
-    p, nb = os.path.join(gp, 'player'), os.path.join(gp, 'player_NB')
-    print('player', convert_dir(os.path.join(van, 'player'), p, meta['player']))
-    print('player_NB', convert_dir(os.path.join(van, 'player_no_backpack'), nb,
-                                    meta['player_no_backpack'], fallback=os.path.join(van, 'player')))
-    for d in (p, nb):
-        make_bangs(os.path.join(van, 'player'), d)
+    with frame_output(gp, ('player', 'player_NB')) as stage:
+        player = os.path.join(van, 'player')
+        for sub, name in [('player', 'player'), ('player_NB', 'player_no_backpack')]:
+            src, dst = os.path.join(van, name), os.path.join(stage, sub)
+            if not os.path.isdir(src):
+                raise FileNotFoundError(src)
+            count = convert_dir(src, dst, meta[name], fallback=player if sub == 'player_NB' else None)
+            if not count:
+                raise ValueError(f'no player frames in {src}')
+            make_bangs(player, dst)
+            print(sub, count)
 
 
 if __name__ == '__main__':

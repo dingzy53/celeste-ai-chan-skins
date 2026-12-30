@@ -26,6 +26,7 @@ import os, shutil, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
 import build_skin as bs                  # noqa: E402
 import build_badeline_sprites as bb      # noqa: E402
 import vanilla_effects as fx             # noqa: E402
@@ -38,7 +39,7 @@ EFFECTS = ('bubble', 'death_h', 'startStarFly', 'starMorph', 'starFly', 'grab') 
 def frames(folder):
     for dp, _, fs in os.walk(folder):
         for f in sorted(fs):
-            if f.endswith('.png'):
+            if f.endswith('.png') and not f.startswith('.'):
                 yield os.path.relpath(os.path.join(dp, f), folder)
 
 
@@ -46,7 +47,11 @@ def otherself(van, sprites_xml, gp, built):
     bb.use(bb.PROXY)
     meta = bs.load_hair_meta(sprites_xml)['player']
     out = os.path.join(gp, 'player_badeline')
-    shutil.rmtree(out, ignore_errors=True)
+    with frame_output(out) as stage:
+        build_otherself(stage, van, gp, built, meta)
+
+
+def build_otherself(out, van, gp, built, meta):
     n = redrawn = 0
     for rel in frames(os.path.join(van, 'player_badeline')):
         f = os.path.basename(rel)
@@ -79,6 +84,8 @@ def otherself(van, sprites_xml, gp, built):
                 bs.add_headdress(im, hm[i])
         im.save(os.path.join(out, rel))
         n += 1
+    if not n:
+        raise ValueError('no Otherself frames')
     ds = os.path.join(gp, 'player')
     for f in ('bangs00.png', 'bangs01.png', 'bangs02.png', 'hair00.png'):
         shutil.copy(os.path.join(ds, f), os.path.join(out, f))
@@ -94,7 +101,11 @@ def ghost(van, gp):
     # poses): the ghost copies `player`, whose anims need them all (vanilla ships only 238)
     src = os.path.join(gp, 'player')
     out = os.path.join(gp, 'playback')
-    shutil.rmtree(out, ignore_errors=True)
+    with frame_output(out) as stage:
+        build_ghost(stage, src)
+
+
+def build_ghost(out, src):
     n = 0
     for rel in [r for r in frames(src) if not r.startswith('skinConfig')]:
         im = Image.open(os.path.join(src, rel)).convert('RGBA')
@@ -109,8 +120,8 @@ def ghost(van, gp):
         n += 1
     os.makedirs(os.path.join(out, 'skinConfig'))
     shutil.copy(os.path.join(src, 'skinConfig', 'HairConfig.yaml'), os.path.join(out, 'skinConfig'))
-    open(os.path.join(out, 'skinConfig', 'CharacterConfig.yaml'), 'w').write(
-        '# DeepSeek-chan replay ghost ("Silhouette"): behave like vanilla player_playback\nSilhouetteMode: true\n')
+    with open(os.path.join(out, 'skinConfig', 'CharacterConfig.yaml'), 'w') as f:
+        f.write('# DeepSeek-chan replay ghost ("Silhouette"): behave like vanilla player_playback\nSilhouetteMode: true\n')
     print('player_playback:', n, 'frames')
 
 

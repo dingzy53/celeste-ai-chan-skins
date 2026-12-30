@@ -17,6 +17,9 @@ import json, os, shutil, sys
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
+
 PALETTE = [
     # outline and darks
     '000000', '171114', '231b20', '2e2428', '4a3a3e',
@@ -113,10 +116,14 @@ def main():
     van, plan_path, res, mod = sys.argv[1:5]
     preview = sys.argv[5] if len(sys.argv) > 5 else None
     van = os.path.join(van, 'badelineBoss')
-    plan = json.load(open(plan_path))
+    with open(plan_path) as f:
+        plan = json.load(f)
     dst = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', 'DeepSeekChan', 'badelineBoss')
-    shutil.rmtree(dst, ignore_errors=True)
-    os.makedirs(dst)
+    with frame_output(dst) as stage:
+        generate(stage, van, plan, res, preview)
+
+
+def generate(dst, van, plan, res, preview):
     built, report = {}, []
     for n, sh in enumerate(plan['sheets'], 1):
         a = np.array(Image.open(os.path.join(res, f'{n:02d}.png')).convert('RGB'))

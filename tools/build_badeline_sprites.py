@@ -30,6 +30,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
 import build_skin as bs
 from celeste_data import image_files
 
@@ -292,11 +293,14 @@ def main():
     use({'hc': HARNESS, 'px': PROXY}[who])
     van, sprites_xml, mod = args[:3]
     built = args[3] if len(args) > 3 else None
-    redrawn = 0
     meta = hair_meta(sprites_xml, 'badeline')
     out = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', 'DeepSeekChan', 'badeline')
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(out)
+    with frame_output(out) as stage:
+        generate(stage, van, sprites_xml, mod, built, meta)
+
+
+def generate(out, van, sprites_xml, mod, built, meta):
+    redrawn = 0
     n = 0
     for f in image_files(os.path.join(van, 'badeline')):
         a, i = bs.split_name(f)
@@ -320,6 +324,8 @@ def main():
                     bs.add_headdress(im, hm[i])
         im.save(os.path.join(out, f))
         n += 1
+    if not n:
+        raise ValueError('no Badeline frames')
     # bangs + hair texture: DeepSeek-chan's (same face, same fins), tinted by HairConfig
     src = os.path.join(mod, 'Graphics', 'Atlases', 'Gameplay', 'DeepSeekChan', 'player')
     for f in ('bangs00.png', 'bangs01.png', 'bangs02.png', 'hair00.png'):

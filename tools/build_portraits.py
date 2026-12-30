@@ -12,12 +12,13 @@ soft background -> vanilla-like tight crop -> 160x160 (Claude-chan is mirrored t
 like vanilla). Frame numbers/counts follow vanilla exactly, so all vanilla animations, timings
 and sfx indexes keep working. Mirror (ch.5) and togetherZoom frames are derived.
 """
-import os, sys, re, shutil
+import os, sys, re
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
 from badeline_emotion_kit import SHEETS as BADELINE_SHEETS
 
 P = 840                      # working panel size
@@ -310,8 +311,13 @@ def main():
                 fr[n + j] = fr[0] if t is None else shine(fr[0], t)
             built[(md, emo)] = fr
     if any(d == 'badeline' for d, _ in built):   # no stale frames from the other candidate
-        shutil.rmtree(os.path.join(atlas, 'DeepSeekChan', 'badeline'), ignore_errors=True)
+        with frame_output(os.path.join(atlas, 'DeepSeekChan', 'badeline')) as stage:
+            for (d, emo), fr in built.items():
+                if d == 'badeline':
+                    save(stage, emo, fr)
     for (d, emo), fr in built.items():
+        if d == 'badeline':
+            continue
         folder = 'ClaudeChan' if d.startswith('theo') else 'DeepSeekChan'
         save(os.path.join(atlas, folder, d), emo, fr)
     vx = os.path.join(graphics, 'Portraits.xml')

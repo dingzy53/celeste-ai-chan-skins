@@ -26,6 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from frame_output import frame_output  # noqa: E402
 import build_theo_sprites as bt                                    # noqa: E402
 from build_skin import load_hair_meta                              # noqa: E402
 from build_badeline_sprites import hair_meta                       # noqa: E402
@@ -276,23 +277,23 @@ def main():
 
     # 6. write
     built = os.path.join(os.path.dirname(os.path.abspath(res)), 'built')
-    for sub in ('player', 'badeline'):     # cleared: build_badeline_sprites.py takes whatever is here
-        shutil.rmtree(os.path.join(built, sub), ignore_errors=True)
-        os.makedirs(os.path.join(built, sub))
     written = 0
     items = list(done.items()) + [(r, done[c]) for r, c in canon.items() if c in done]
     print('kept as recolour (too few frames matched):', ', '.join(dropped) or 'none')
-    for name, (rgba, _) in items:
-        im = Image.fromarray(rgba, 'RGBA')
-        if name.startswith('badeline/'):
-            im.save(os.path.join(built, name + '.png'))
-            continue
-        im.save(os.path.join(built, 'player', name.replace('/', '__') + '.png'))
-        for sub in ('player_NB', 'player'):
-            out = os.path.join(gp, sub, name + '.png')
-            if os.path.exists(out):
-                im.save(out)
-                written += 1
+    with frame_output(built, ('player', 'badeline')) as stage:
+        for sub in ('player', 'badeline'):
+            os.makedirs(os.path.join(stage, sub))
+        for name, (rgba, _) in items:
+            im = Image.fromarray(rgba, 'RGBA')
+            if name.startswith('badeline/'):
+                im.save(os.path.join(stage, name + '.png'))
+                continue
+            im.save(os.path.join(stage, 'player', name.replace('/', '__') + '.png'))
+            for sub in ('player_NB', 'player'):
+                out = os.path.join(gp, sub, name + '.png')
+                if os.path.exists(out):
+                    im.save(out)
+                    written += 1
 
     # animations kept as the build_skin.py recolour: `player` takes the player_no_backpack
     # recolour (DeepSeek-chan wears no backpack in any redrawn frame)

@@ -196,3 +196,89 @@ class MonsterSheets(Builder):
         plan = json.loads((self.src / 'plan.json').read_text())
         self.assertEqual(len(plan['sheets']), 1)
         self.assertEqual(plan['repeats'], {'phone01': 'phone00'})
+
+
+class FrameOutputs(Builder):
+    def setUp(self):
+        super().setUp()
+        self.gp = self.mod / 'Graphics' / 'Atlases' / 'Gameplay' / 'DeepSeekChan'
+        self.gp.mkdir(parents=True)
+        self.xml = self.src / 'Sprites.xml'
+        self.xml.write_text('<Sprites><player><Metadata/></player>'
+                            '<player_no_backpack><Metadata/></player_no_backpack>'
+                            '<badeline><Metadata/></badeline></Sprites>')
+
+    def old(self, sub):
+        folder = self.gp / sub
+        folder.mkdir()
+        old = folder / 'idle00.png'
+        old.write_bytes(b'before')
+        (folder / 'notes.txt').write_text('notes')
+        return old
+
+    def test_unavailable_player_input_keeps_both_modes(self):
+        import build_skin
+        p, nb = self.old('player'), self.old('player_NB')
+        with self.assertRaises((ValueError, OSError)):
+            self.run_tool(build_skin, self.src, self.xml, self.mod)
+        for f in (p, nb):
+            with self.subTest(f=f):
+                self.assertTrue(f.exists())
+                self.assertEqual(f.read_bytes(), b'before')
+
+    def test_missing_boss_sheet_keeps_last_build(self):
+        import build_boss_sprites
+        old = self.old('badelineBoss')
+        plan = self.src / 'plan.json'
+        plan.write_text('{"sheets":[{}]}')
+        with self.assertRaises((ValueError, OSError)):
+            self.run_tool(build_boss_sprites, self.src, plan, self.src, self.mod)
+        self.assertTrue(old.exists())
+
+    def test_missing_playback_source_keeps_last_build(self):
+        import build_player_modes
+        old = self.old('playback')
+        with self.assertRaises((ValueError, OSError)):
+            build_player_modes.ghost(self.src, self.gp)
+        self.assertTrue(old.exists())
+
+    def test_completed_build_replaces_frames_but_keeps_notes(self):
+        import build_player_modes
+        from PIL import Image
+        old = self.old('playback')
+        p = self.gp / 'player'
+        (p / 'skinConfig').mkdir(parents=True)
+        (p / 'skinConfig' / 'HairConfig.yaml').write_text('config')
+        Image.new('RGBA', (1, 1), (99, 99, 99, 255)).save(p / 'run00.png')
+        build_player_modes.ghost(self.src, self.gp)
+        self.assertFalse(old.exists())
+        self.assertTrue((old.parent / 'run00.png').is_file())
+        self.assertTrue((old.parent / 'notes.txt').is_file())
+
+    def test_regenerate_only_the_two_player_sets_and_keep_configs(self):
+        from PIL import Image
+        import build_skin
+        other = self.old('playback')
+        for d in ('player', 'player_NB'):
+            old = self.old(d)
+            (old.parent / 'skinConfig').mkdir()
+            (old.parent / 'skinConfig' / 'HairConfig.yaml').write_text('custom')
+        for d in ('player', 'player_no_backpack'):
+            (self.src / d).mkdir()
+            for name in ['bangs00', 'bangs01', 'bangs02', 'hair00', 'run00']:
+                Image.new('RGBA', (8, 8), (1, 2, 3, 255)).save(self.src / d / (name + '.png'))
+        self.run_tool(build_skin, self.src, self.xml, self.mod)
+        self.assertEqual(other.read_bytes(), b'before')
+        for d in ('player', 'player_NB'):
+            self.assertTrue((self.gp / d / 'run00.png').is_file())
+            self.assertFalse((self.gp / d / 'idle00.png').exists())
+            self.assertEqual((self.gp / d / 'skinConfig' / 'HairConfig.yaml').read_text(), 'custom')
+
+    def test_refuse_linked_mode_before_editing_its_target(self):
+        import build_skin
+        old = self.src / 'idle00.png'
+        old.write_bytes(b'before')
+        (self.gp / 'player').symlink_to(self.src, target_is_directory=True)
+        with self.assertRaises(ValueError):
+            self.run_tool(build_skin, self.src, self.xml, self.mod)
+        self.assertEqual(old.read_bytes(), b'before')
