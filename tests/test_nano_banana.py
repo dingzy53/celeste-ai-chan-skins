@@ -69,7 +69,7 @@ export function spawnSync(cmd, args) {
         self.calls = self.base / 'calls'
 
     def invoke(self, command, *args):
-        return subprocess.run([self.node, self.runner, command, self.job, *args],
+        return subprocess.run([self.node, "--max-old-space-size=64", self.runner, command, self.job, *args],
                               cwd=self.base, env=self.env, text=True, capture_output=True, timeout=5)
 
     def test_helper_found_under_spaces_and_unicode(self):
@@ -191,3 +191,27 @@ if (!peer && !owned) throw Error("did not recover a stale lock");
         info = json.loads((self.root / 'run.lock').read_text())
         self.assertTrue(info.get('peer') or info.get('at'))
         self.assertFalse((self.root / 'run.lock.reap').exists())
+
+    def test_incomplete_or_ambiguous_sheets_do_not_launch(self):
+        for issue in ('duplicate', 'zero', 'empty', 'no images', 'invalid index'):
+            with self.subTest(issue=issue):
+                self.calls.unlink(missing_ok=True)
+                self.state.unlink(missing_ok=True)
+                for file in self.sheet.glob('*.png'):
+                    file.unlink()
+                (self.sheet / 'prompt.txt').write_text('' if issue == 'empty' else 'image 1')
+                if issue != 'no images':
+                    self.image.write_bytes(b'fixture')
+                index = {'duplicate': '01', 'zero': '0', 'invalid index': '90071992547409920'}.get(issue)
+                if index:
+                    (self.sheet / (index + '_other.png')).touch()
+                result = self.invoke('run')
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertFalse(self.calls.exists())
+
+    def test_large_index_is_reported_without_allocating_one_item_per_gap(self):
+        self.image.rename(self.sheet / '1000000_ref.png')
+        p = self.invoke('check')
+        self.assertEqual(p.returncode, 2)
+        self.assertIn('999999', p.stdout)
+        self.assertLess(len(p.stdout), 1000)

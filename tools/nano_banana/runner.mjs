@@ -118,23 +118,29 @@ function loadJob(jobdir) {
       .filter((x) => x.m)
       .map((x) => ({ n: Number(x.m[1]), file: path.join(dir, x.f) }))
       .sort((p, q) => p.n - q.n);
-    const missing = [];
-    const top = imgs.length ? imgs[imgs.length - 1].n : 0;
-    for (let i = 1; i <= top; i++) if (!imgs.find((x) => x.n === i)) missing.push(i);
+    const issues = [];
+    let top = 0;
+    for (const { n } of imgs) {
+      if (!Number.isSafeInteger(n) || n < 1) issues.push("invalid image number");
+      else if (n === top) issues.push("duplicate image " + n);
+      else {
+        if (n > top + 1) issues.push("missing image " + (top + 1) + (n > top + 2 ? "-" + (n - 1) : ""));
+        top = n;
+      }
+    }
     const prompt = fs.readFileSync(path.join(dir, "prompt.txt"), "utf8").trim();
-    sheets.push({ id: name, dir, files: imgs.map((x) => x.file), missing, prompt });
+    if (!prompt) issues.push("empty prompt.txt");
+    if (!imgs.length) issues.push("no numbered images");
+    sheets.push({ id: name, dir, files: imgs.map((x) => x.file), issues, top, prompt });
   }
   return { jobdir, name: path.basename(jobdir), cfg, resultsDir, sheets, statePath: path.join(home, "state.json"), home };
 }
 
 function lint(sheet) {
-  const issues = [];
-  if (!sheet.prompt) issues.push("empty prompt.txt");
-  if (!sheet.files.length) issues.push("no numbered images");
-  if (sheet.missing.length) issues.push("missing image " + sheet.missing.join(","));
+  const issues = [...sheet.issues];
   const refs = [...sheet.prompt.matchAll(/image\s+(\d+)|图\s*(\d+)/gi)].map((m) => Number(m[1] || m[2]));
   const maxRef = refs.length ? Math.max(...refs) : 0;
-  const count = sheet.files.length + sheet.missing.length;
+  const count = sheet.top;
   if (maxRef > count) issues.push(`prompt mentions image ${maxRef} but only ${count} attached`);
   if (count > 0 && maxRef > 0 && maxRef < count) issues.push(`image ${count} attached but the prompt never mentions it`);
   return issues;
@@ -158,7 +164,7 @@ function saveState(job, st) { st.updated = now().toISOString(); fs.mkdirSync(job
 function summary(job, st) {
   const c = {};
   for (const s of job.sheets) {
-    const k = s.missing.length && st.sheets[s.id].status === "pending" ? "blocked" : st.sheets[s.id].status;
+    const k = s.issues.length && ["pending", "retry"].includes(st.sheets[s.id].status) ? "blocked" : st.sheets[s.id].status;
     (c[k] ??= []).push(s.id);
   }
   return c;
@@ -519,7 +525,7 @@ async function cmdRun(job, opts) {
     const status = st.sheets[s.id].status;
     return status === "pending" || status === "retry" || (opts.redo && status === "generated");
   });
-  const runnable = todo.filter((s) => !s.missing.length);
+  const runnable = todo.filter((s) => !s.issues.length);
   const finish = (code, msg, extra = {}) => {
     saveState(job, st);
     const c = summary(job, st);
@@ -528,7 +534,7 @@ async function cmdRun(job, opts) {
     console.log(JSON.stringify(res));
     return code;
   };
-  if (!runnable.length) return finish(todo.length ? 2 : 0, todo.length ? "only blocked sheets left (missing input images)" : "nothing left to do");
+  if (!runnable.length) return finish(todo.length ? 2 : 0, todo.length ? "only blocked sheets left (check job inputs)" : "nothing left to do");
   if (!nextAccount(st, order)) return finish(10, "all accounts are limited; not touching Chrome");
   if (opts.requireIdle) {
     const idle = Number(cuaa("idle"));
@@ -592,12 +598,12 @@ async function cmdRun(job, opts) {
       }
     }
   }
-  const left = job.sheets.filter((s) => ["pending", "retry"].includes(st.sheets[s.id].status) && !s.missing.length).length;
+  const left = job.sheets.filter((s) => ["pending", "retry"].includes(st.sheets[s.id].status) && !s.issues.length).length;
   if (left && opts.max && produced >= opts.max) return finish(0, `stopped after --max ${opts.max}; ${left} left`, { produced });
   // a sheet still pending or in "retry" (a text-only reply, fewer than 3 so far) runs again next time:
   // that is not exit 2, which tells wrappers (nb-loop, nb-rolls) to give up
   if (left) return finish(0, `${produced} generated this run; ${left} to run again`, { produced });
-  const stuck = job.sheets.filter((s) => st.sheets[s.id].status === "failed" || s.missing.length).length;
+  const stuck = job.sheets.filter((s) => st.sheets[s.id].status === "failed" || s.issues.length).length;
   return finish(stuck ? 2 : 0, `${produced} generated this run`, { produced });
 }
 
