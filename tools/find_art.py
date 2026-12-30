@@ -38,7 +38,7 @@ def screen(path):
     return np.asarray(im.crop((0, top, w, h)).resize((W, H), Image.BOX), dtype=np.float32) / 255
 
 
-@functools.lru_cache(maxsize=None)
+@functools.lru_cache(maxsize=256)  # recent rivals at nearby tilts
 def tilted(art, tilt, vanilla=False):
     """The picture as the game draws it at 1/6: (h x w x 3 array, h x w weights: 1 where it is compared)."""
     width, _, part = KINDS[art.split('/')[0]]
@@ -54,7 +54,8 @@ def tilted(art, tilt, vanilla=False):
     return a, (np.asarray(m.resize(size, Image.BOX), dtype=np.float32) > 250).astype(np.float32)
 
 
-@functools.lru_cache(maxsize=None)
+# Keep two pictures' worth for repeated checks. All 77 checkpoints cost over 1.6 GiB.
+@functools.lru_cache(maxsize=2 * len(KINDS['Checkpoints'][1]))
 def spectrum(art, tilt):
     a, w = tilted(art, tilt)
     n = w.sum()
