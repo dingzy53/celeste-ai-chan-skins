@@ -199,7 +199,9 @@ def _scalar(v):
         return {}
     if v in ('[]',):
         return []
-    if len(v) >= 2 and v[0] == v[-1] and v[0] in '"\'':
+    if v and v[0] in '"\'':
+        if len(v) < 2 or v[-1] != v[0]:
+            raise ValueError('unterminated quoted value')
         return v[1:-1]
     if v in ('true', 'True'):
         return True
@@ -243,7 +245,8 @@ def read_yaml(path):
             return None
         if lines[pos][1].startswith('- ') or lines[pos][1] == '-':
             out = []
-            while pos < len(lines) and lines[pos][0] == indent and lines[pos][1].startswith('-'):
+            while (pos < len(lines) and lines[pos][0] == indent
+                   and (lines[pos][1].startswith('- ') or lines[pos][1] == '-')):
                 rest = lines[pos][1][1:].strip()
                 if not rest:
                     pos += 1
@@ -262,8 +265,12 @@ def read_yaml(path):
         nonlocal pos
         out = {}
         while pos < len(lines) and lines[pos][0] == indent and not lines[pos][1].startswith('- '):
-            k, _, v = lines[pos][1].partition(':')
+            k, sep, v = lines[pos][1].partition(':')
+            if not sep or not k.strip():
+                raise ValueError(f'{path}: expected a mapping entry')
             k = _scalar(k)
+            if k in out:
+                raise ValueError(f'{path}: duplicate key {k}')
             pos += 1
             if v.strip():
                 out[k] = _scalar(v)
@@ -274,7 +281,10 @@ def read_yaml(path):
                 out[k] = None
         return out
 
-    return block(lines[0][0]) if lines else None
+    result = block(lines[0][0]) if lines else None
+    if pos != len(lines):
+        raise ValueError(f'{path}: unexpected indentation or trailing data')
+    return result
 
 
 # ---------------------------------------------------------------- dialog

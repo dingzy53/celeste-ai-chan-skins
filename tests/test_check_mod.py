@@ -200,6 +200,13 @@ class LocalPackage(unittest.TestCase):
         other.mkdir()
         self.assertTrue(self.errors('--story', str(other)))
 
+    def test_no_duplicate_keys_or_silently_discarded_yaml(self):
+        for extra in ('  Version: 2.0.0\n', '      Version: 9.9.9\n',
+                      '   DLL: ignored.dll\n', '  Broken entry\n', '  Title: "unterminated\n'):
+            with self.subTest(extra=extra):
+                self.manifest.write_text(self.base + extra)
+                self.assertTrue(self.errors())
+
     def test_invalid_xml_and_skin_config_return_json(self):
         for p, text in [('Graphics/Sprites.xml', '<Sprites>'), ('Graphics/Sprites.xml', '<Wrong/>'),
                         ('SkinModHelperConfig.yaml', 'bad: entry\n'),
