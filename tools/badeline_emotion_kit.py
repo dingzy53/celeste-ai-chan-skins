@@ -10,6 +10,7 @@ import os
 import shutil
 
 from make_portrait_kit import guide
+from kit_output import kit_output
 
 STD = [0, 1, 2, 4, 5, 6]
 # sheet -> Badeline ("ghost") emotion and the vanilla frame drawn in each panel (row-major;
@@ -52,7 +53,11 @@ def prompts(path, prefix):
 
 def write(atlas, prompt_file, prefix, master, normal, out):
     ps = prompts(prompt_file, prefix)
-    shutil.rmtree(out, ignore_errors=True)
+    with kit_output(out) as stage:
+        generate(stage, atlas, prefix, ps, master, normal)
+
+
+def generate(out, atlas, prefix, ps, master, normal):
     for n, (s, (emo, frames)) in enumerate(SHEETS.items(), 1):
         sid = f'{prefix}_{s}'
         d = os.path.join(out, f'{n:02d}_{sid}')

@@ -9,11 +9,12 @@ hair; Claude-chan, GPT-chan and Gemini-chan from mod/), prompt.txt
 tools/build_checkpoints.py. mask.png and polaroid.png (the frame) stay vanilla. Four pictures are
 stored at 6x (720x480); they go into the kit at 120x80.
 """
-import json, os, shutil, sys
+import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
@@ -64,11 +65,15 @@ def main():
     names = sorted(f[:-4] for f in os.listdir(VAN) if f.endswith('.png') and f[:-4] not in ('mask', 'polaroid'))
     text = open(os.path.join(ROOT, 'docs', 'checkpoint_kit', 'prompt.txt'), encoding='utf-8').read()
     cast = cast_sheet(font)
-    shutil.rmtree(job, ignore_errors=True)
+    with kit_output(job) as stage:
+        generate(stage, job, names, font, text, cast)
+
+
+def generate(stage, job, names, font, text, cast):
     plan = []
     for n, k in enumerate(range(0, len(names), PER), 1):
         group = names[k:k + PER]
-        d = os.path.join(job, f'{n:02d}_checkpoints')
+        d = os.path.join(stage, f'{n:02d}_checkpoints')
         os.makedirs(d)
         cells = [(g, cell(load(g))) for g in group]
         sheet(cells, 'Celeste checkpoint pictures, 120x80 px at 8x.', font).save(os.path.join(d, '1_guide.png'))

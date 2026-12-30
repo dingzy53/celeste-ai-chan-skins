@@ -30,6 +30,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -195,9 +196,11 @@ def main():
     font = load_font(22)
     meta = load_hair_meta(sprites_xml)['player_no_backpack']
     bmeta = hair_meta(sprites_xml, 'badeline')
-    for d in ('step1_concept', 'step2_sheets'):
-        shutil.rmtree(os.path.join(out, d), ignore_errors=True)
+    with kit_output(out) as stage:
+        generate(stage, van, meta, bmeta, font)
 
+
+def generate(out, van, meta, bmeta, font):
     # ---- step 1: the 12-pose concept (re-roll of docs/sprite_kit/player_try with the hair as magenta)
     s1 = os.path.join(out, 'step1_concept')
     os.makedirs(s1)

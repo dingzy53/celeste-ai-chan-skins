@@ -8,10 +8,11 @@ game pixel), 2_cast.png (our sprites, as in make_checkpoint_kit.py), 3_crystal.p
 Chapter 5 crystal at 8x) and the main prompt plus its note. Plan: docs/checkpoint_kit/plan_fix.json;
 tools/build_checkpoints.py <results> --plan plan_fix.json keeps changes only inside the boxes.
 """
-import json, os, shutil, sys
+import json, os, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
 from make_checkpoint_kit import cast_sheet, load, ROOT, GP  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
@@ -27,11 +28,15 @@ def main():
     text = text.replace('Redraw EVERY cell', 'Redraw the cell')
     cast = cast_sheet(font)
     cr = Image.open(os.path.join(GP, 'ClaudeChan', 'theoCrystal', 'idle00.png')).convert('RGBA')
-    shutil.rmtree(job, ignore_errors=True)
+    with kit_output(job) as stage:
+        generate(stage, job, fix, font, text, cast, cr)
+
+
+def generate(stage, job, fix, font, text, cast, cr):
     plan = []
     for name, spec in fix.items():
         sid = 'fix_' + name.replace('-', '_')
-        d = os.path.join(job, sid)
+        d = os.path.join(stage, sid)
         os.makedirs(d)
         sheet([(name, cell(load(name)))], 'Celeste checkpoint picture, 120x80 px at 8x.', font).save(
             os.path.join(d, '1_guide.png'))

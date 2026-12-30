@@ -13,6 +13,7 @@ import os, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from kit_output import kit_output  # noqa: E402
 from story_data import design_ref  # noqa: E402
 VAN = os.path.join(ROOT, 'vanilla', 'story', 'selfie')
 GEN = os.path.join(ROOT, 'portrait_kit', 'generated')
@@ -38,16 +39,20 @@ def main():
     job = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser(
         '~/Downloads/nano-banana-selfie' + ('' if mode == 'photos' else '-filter'))
     P = blocks()
-    shutil.rmtree(job, ignore_errors=True)
+    with kit_output(job) as stage:
+        generate(stage, job, mode, P)
+
+
+def generate(stage, job, mode, P):
     if mode == 'photos':
         for sid, name in PHOTOS.items():
-            d = os.path.join(job, sid); os.makedirs(d)
+            d = os.path.join(stage, sid); os.makedirs(d)
             shutil.copy(os.path.join(VAN, name + '.png'), os.path.join(d, '1_vanilla.png'))
             design_ref(ROOT, 'ds', os.path.join(d, '2_ds_turnaround.png'))
             design_ref(ROOT, 'hc', os.path.join(d, '3_hc_turnaround.png'))
             open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8').write(P[sid])
     else:
-        d = os.path.join(job, '04_selfieFilter'); os.makedirs(d)
+        d = os.path.join(stage, '04_selfieFilter'); os.makedirs(d)
         shutil.copy(os.path.join(VAN, 'selfie.png'), os.path.join(d, '1_vanilla_selfie.png'))
         shutil.copy(os.path.join(VAN, 'selfieFilter.png'), os.path.join(d, '2_vanilla_filter.png'))
         shutil.copy(os.path.join(OURS, 'selfie.png'), os.path.join(d, '3_our_selfie.png'))

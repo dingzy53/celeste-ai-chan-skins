@@ -14,6 +14,7 @@ import json, os, shutil, sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kit_output import kit_output  # noqa: E402
 from make_boss_kit import cell, sheet  # noqa: E402
 from celeste_data import font as load_font  # noqa: E402
 
@@ -40,22 +41,26 @@ def main():
     font = load_font(22)
     if mode == 'design':
         job = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser('~/Downloads/nano-banana-refill-design')
-        shutil.rmtree(job, ignore_errors=True)
-        d = os.path.join(job, '01_basin_design')
-        os.makedirs(d)
-        cells = [(f, cell(Image.open(os.path.join(VAN, f, 'idle00.png')).convert('RGBA'))) for f in ('refill', 'refillTwo')]
-        sheet(cells, 'Dash crystals (Celeste): one-dash and two-dash, 16x16 px at 8x.', font).save(os.path.join(d, '1_crystals.png'))
-        shutil.copy(DS_SPRITE, os.path.join(d, '2_ds_sprite.png'))
-        open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8').write(section('DESIGN') + '\n')
+        with kit_output(job) as stage:
+            d = os.path.join(stage, '01_basin_design')
+            os.makedirs(d)
+            cells = [(f, cell(Image.open(os.path.join(VAN, f, 'idle00.png')).convert('RGBA'))) for f in ('refill', 'refillTwo')]
+            sheet(cells, 'Dash crystals (Celeste): one-dash and two-dash, 16x16 px at 8x.', font).save(os.path.join(d, '1_crystals.png'))
+            shutil.copy(DS_SPRITE, os.path.join(d, '2_ds_sprite.png'))
+            open(os.path.join(d, 'prompt.txt'), 'w', encoding='utf-8').write(section('DESIGN') + '\n')
         print('design job ->', job)
         return
     job = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser('~/Downloads/nano-banana-refill')
     if not os.path.exists(DESIGN):
         sys.exit('approve the design first: ' + DESIGN)
-    shutil.rmtree(job, ignore_errors=True)
+    with kit_output(job) as stage:
+        generate(stage, job, font)
+
+
+def generate(stage, job, font):
     plan = []
     for n, (slug, folder, frames, which) in enumerate(SHEETS, 1):
-        d = os.path.join(job, f'{n:02d}_{slug}')
+        d = os.path.join(stage, f'{n:02d}_{slug}')
         os.makedirs(d)
         ims = [Image.open(os.path.join(VAN, folder, f + '.png')).convert('RGBA') for f in frames]
         w, h = ims[0].size

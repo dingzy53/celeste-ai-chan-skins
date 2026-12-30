@@ -53,3 +53,70 @@ class Names(Builder):
         with self.assertRaises(ValueError):
             self.run_tool(build_names, self.dialog, self.mod)
         self.assertEqual((self.dialog / 'english.txt').read_text(), self.text)
+
+
+class Kits(Builder):
+    def setUp(self):
+        super().setUp()
+        self.sheet = self.mod / '01_old'
+        self.sheet.mkdir()
+        (self.sheet / '1_old.png').write_bytes(b'old')
+        (self.sheet / 'prompt.txt').write_text('keep')
+        (self.mod / 'job.json').write_text('{}')
+
+    def test_missing_source_preserves_job_and_previous_sheets(self):
+        import make_boss_kit, make_payphone_kit
+        with patch.object(make_payphone_kit, 'KIT', str(self.base / 'kit')), patch.object(make_boss_kit, 'prompts', return_value={}):
+            for tool, args in [(make_boss_kit, []), (make_payphone_kit, ['lock'])]:
+                with self.subTest(tool=tool.__name__):
+                    with self.assertRaises((OSError, ValueError)):
+                        self.run_tool(tool, self.src, *args, self.mod)
+                    self.assertTrue((self.mod / 'job.json').is_file())
+                    self.assertEqual((self.sheet / 'prompt.txt').read_text(), 'keep')
+
+    def test_cast_update_keeps_notes_and_removes_stale_attachments(self):
+        import make_cast_kit
+        from PIL import Image
+        (self.sheet / 'notes.md').write_text('mine')
+        with patch.object(make_cast_kit, 'LOCAL', str(self.base / 'local')):
+            make_cast_kit.write(str(self.mod), {'01_old': 'new'}, {
+                '01_old': [('1_new.png', Image.new('RGB', (1, 1)))]})
+        self.assertTrue((self.sheet / 'notes.md').is_file())
+        self.assertTrue((self.sheet / '1_new.png').is_file())
+        self.assertFalse((self.sheet / '1_old.png').exists())
+        self.assertEqual((self.sheet / 'prompt.txt').read_text(), 'new')
+
+    def test_attachment_failure_preserves_previous_messages(self):
+        import make_chatgpt_messages
+        for subdir, func in [('send', make_chatgpt_messages.main),
+                             ('send_gemini', lambda: make_chatgpt_messages.gemini(str(self.mod), self.base / 'out.md'))]:
+            with self.subTest(subdir=subdir):
+                folder = self.mod / subdir
+                folder.mkdir()
+                old = folder / '01_board.png'
+                old.write_bytes(b'previous')
+                with self.assertRaises(OSError), patch.object(sys, 'argv', ['test', str(self.mod), str(self.base / 'out.md')]):
+                    func()
+                self.assertTrue(old.exists())
+
+    def test_nested_job_is_checked_before_installing_any_sheet(self):
+        from kit_output import kit_output
+        (self.mod / '02_link').symlink_to(self.src, target_is_directory=True)
+        with self.assertRaises(ValueError), kit_output(self.mod) as stage:
+            for name in ('01_old', '02_link'):
+                sub = Path(stage) / name
+                sub.mkdir()
+                (sub / 'prompt.txt').write_text('new')
+                (sub / '1_new.png').write_bytes(b'new')
+        self.assertEqual((self.sheet / 'prompt.txt').read_text(), 'keep')
+        self.assertEqual(list(self.src.iterdir()), [])
+
+    def test_nested_job_keeps_config_and_replaces_numbered_inputs(self):
+        from kit_output import kit_output
+        with kit_output(self.mod) as stage:
+            sub = Path(stage) / self.sheet.name
+            sub.mkdir()
+            (sub / 'prompt.txt').write_text('new')
+            (sub / '1_new.png').write_bytes(b'new')
+        self.assertEqual((self.mod / 'job.json').read_text(), '{}')
+        self.assertEqual(sorted(p.name for p in self.sheet.iterdir()), ['1_new.png', 'prompt.txt'])
