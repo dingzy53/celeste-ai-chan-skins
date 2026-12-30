@@ -78,12 +78,13 @@ function readJSON(p, dflt) {
   if (!record(result)) throw new Error("expected an object in " + p);
   return result;
 }
-function writeJSON(p, v) {
+function writeJSON(p, v, exclusive = false) {
   const dir = fs.mkdtempSync(p + ".tmp-");
   try {
     const tmp = path.join(dir, "data");
     fs.writeFileSync(tmp, JSON.stringify(v, null, 2) + "\n", { mode: 0o600, flag: "wx" });
-    fs.renameSync(tmp, p);
+    if (exclusive) fs.linkSync(tmp, p);
+    else fs.renameSync(tmp, p);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -482,9 +483,22 @@ async function runSheet(job, sheet, acct) {
 // ---------------------------------------------------------------- main loop
 function lock() {
   const p = path.join(HERE, "run.lock");
-  const pid = Number(readJSON(p, {}).pid);
-  if (pid && pid !== process.pid) { try { process.kill(pid, 0); return null; } catch {} }
-  writeJSON(p, { pid: process.pid, at: now().toISOString() });
+  const old = readJSON(p, null);
+  if (old) {
+    if (!Number.isSafeInteger(old.pid) || old.pid <= 0) throw new Error("invalid run.lock");
+    try { process.kill(old.pid, 0); return null; }
+    catch (e) { if (e.code !== "ESRCH") return null; }
+    // Only one runner may remove a stale lock. Recheck ownership while holding the link.
+    const guard = p + ".reap";
+    try { fs.linkSync(p, guard); }
+    catch (e) { if (["EEXIST", "ENOENT"].includes(e.code)) return null; throw e; }
+    try {
+      if (readJSON(p, {}).pid !== old.pid) return null;
+      fs.unlinkSync(p);
+    } finally { fs.unlinkSync(guard); }
+  }
+  try { writeJSON(p, { pid: process.pid, at: now().toISOString() }, true); }
+  catch (e) { if (e.code === "EEXIST") return null; throw e; }
   return p;
 }
 
@@ -639,6 +653,15 @@ async function main() {
   if (cmd !== "run") { console.log("unknown command " + cmd); return 30; }
   const lockPath = lock();
   if (!lockPath) { console.log(JSON.stringify({ exit: 11, message: "another run is active" })); return 11; }
+  try {
+    prepareLogs(job);
+    return await cmdRun(job, opts);
+  } finally {
+    if (readJSON(lockPath, {}).pid === process.pid) fs.rmSync(lockPath, { force: true });
+  }
+}
+
+function prepareLogs(job) {
   const day = now().toISOString().slice(0, 10);
   fs.mkdirSync(path.join(HERE, "logs"), { recursive: true });
   LOGFILE = path.join(HERE, "logs", `${job.name}-${day}.log`);
@@ -648,8 +671,6 @@ async function main() {
     const p = path.join(HERE, "evidence", d);
     if (Date.now() - fs.statSync(p).mtimeMs > 3 * 86400e3) fs.rmSync(p, { recursive: true, force: true });
   }
-  try { return await cmdRun(job, opts); }
-  finally { fs.rmSync(lockPath, { force: true }); }
 }
 
 main().then((c) => process.exit(c ?? 0), (e) => { console.error(e); console.log(JSON.stringify({ exit: 30, message: String(e.message || e) })); process.exit(30); });

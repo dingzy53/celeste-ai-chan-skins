@@ -129,3 +129,65 @@ export function spawnSync(cmd, args) {
         self.assertEqual(keep.read_text(), 'mine')
         self.assertEqual(json.loads(self.state.read_text())['sheets']['01_idle']['status'], 'pending')
         self.assertEqual(self.state.stat().st_mode & 0o077, 0)
+
+    def probe(self, body):
+        source, marker, _ = self.runner.read_text().partition('\nmain().then(')
+        self.assertTrue(marker)
+        script = self.root / 'probe.mjs'
+        script.write_text(source + '\n' + body)
+        return subprocess.run([self.node, script], env=self.env, cwd=self.base, timeout=5,
+                              text=True, capture_output=True)
+
+    def test_simultaneous_lock_attempt_cannot_replace_a_new_owner(self):
+        # Simulate another runner acquiring the lock just after the existence check.
+        p = self.probe('''
+const target = path.join(HERE, "run.lock");
+const previous = readJSON;
+readJSON = (file, fallback) => {
+  const value = previous(file, fallback);
+  if (file === target && !fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify({pid: process.pid, peer: true}));
+  return value;
+};
+const owned = lock();
+if (owned) {
+  if (lock()) throw Error("claimed twice");
+}
+''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertTrue(json.loads((self.root / 'run.lock').read_text())['peer'])
+
+    def test_unlock_on_setup_error(self):
+        (self.root / 'logs').write_text('not a directory')
+        result = self.invoke('run')
+        self.assertEqual(result.returncode, 30)
+        self.assertFalse((self.root / 'run.lock').exists())
+
+    def test_stale_lock_cleanup_cannot_remove_a_new_owner(self):
+        p = self.probe('''
+const target = path.join(HERE, "run.lock");
+fs.writeFileSync(target, JSON.stringify({pid: 123}));
+process.kill = () => { throw Object.assign(new Error("unused"), {code: "ESRCH"}); };
+const previous = readJSON;
+let reads = 0, peer = false;
+readJSON = (file, fallback) => {
+  const value = previous(file, fallback);
+  if (file === target && ++reads === 2) {
+    try { fs.linkSync(target, target + ".reap"); } catch (e) {
+      if (e.code === "EEXIST") return value;
+      throw e;
+    }
+    fs.unlinkSync(target);
+    fs.writeFileSync(target, JSON.stringify({pid: process.pid, peer: true}));
+    peer = true;
+    fs.unlinkSync(target + ".reap");
+  }
+  return value;
+};
+const owned = lock();
+if (peer && owned) throw Error("replaced peer lock");
+if (!peer && !owned) throw Error("did not recover a stale lock");
+''')
+        self.assertEqual(p.returncode, 0, p.stderr)
+        info = json.loads((self.root / 'run.lock').read_text())
+        self.assertTrue(info.get('peer') or info.get('at'))
+        self.assertFalse((self.root / 'run.lock.reap').exists())

@@ -5,3 +5,5 @@ jobs/
 evidence/
 logs/
 run.lock
+run.lock.reap
+run.lock.tmp-*/
