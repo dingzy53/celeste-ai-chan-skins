@@ -67,7 +67,17 @@ function sh(cmd, args, opts = {}) {
   return (r.stdout || "").trim();
 }
 const cuaa = (...args) => sh(CUAA, args.map(String));
-function readJSON(p, dflt) { try { return JSON.parse(fs.readFileSync(p, "utf8")); } catch { return dflt; } }
+const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+function readJSON(p, dflt) {
+  const info = fs.lstatSync(p, { throwIfNoEntry: false });
+  if (!info) return dflt;
+  if (!info.isFile()) throw new Error("expected a regular file: " + p);
+  const data = fs.readFileSync(p, "utf8");
+  let result;
+  try { result = JSON.parse(data); } catch { throw new Error("invalid JSON in " + p); }
+  if (!record(result)) throw new Error("expected an object in " + p);
+  return result;
+}
 function writeJSON(p, v) { fs.writeFileSync(p + ".tmp", JSON.stringify(v, null, 2) + "\n"); fs.renameSync(p + ".tmp", p); }
 
 let LOGFILE = null, EVID = null;
@@ -82,6 +92,11 @@ function loadJob(jobdir) {
   jobdir = path.resolve(jobdir);
   if (!fs.existsSync(jobdir)) throw new Error("job folder not found: " + jobdir);
   const cfg = readJSON(path.join(jobdir, "job.json"), {});
+  if (cfg.accounts !== undefined && (!Array.isArray(cfg.accounts) || !cfg.accounts.length ||
+      cfg.accounts.some((a) => typeof a !== "string" || !Object.hasOwn(ACCOUNTS, a))))
+    throw new Error("invalid accounts in job.json");
+  if (cfg.results_dir !== undefined && (typeof cfg.results_dir !== "string" || !cfg.results_dir.trim()))
+    throw new Error("invalid results_dir in job.json");
   // state and results live in the runner folder, so the task folder keeps only images + prompt.txt
   const home = path.join(HERE, "jobs", path.basename(jobdir));
   const resultsDir = cfg.results_dir ? path.resolve(jobdir, cfg.results_dir) : path.join(home, "results");
@@ -119,8 +134,15 @@ function lint(sheet) {
 
 function loadState(job) {
   const st = readJSON(job.statePath, { sheets: {}, accounts: {} });
-  st.sheets ??= {}; st.accounts ??= {};
-  for (const s of job.sheets) st.sheets[s.id] ??= { status: "pending", attempts: 0 };
+  if (!record(st.sheets) || (st.accounts !== undefined && !record(st.accounts)))
+    throw new Error("invalid job state: " + job.statePath);
+  st.accounts ??= {};
+  st.sheets = Object.assign(Object.create(null), st.sheets);
+  for (const s of job.sheets) {
+    if (!Object.hasOwn(st.sheets, s.id)) st.sheets[s.id] = { status: "pending", attempts: 0 };
+    if (!["pending", "retry", "in_progress", "generated", "failed"].includes(st.sheets[s.id]?.status))
+      throw new Error("invalid sheet state for " + s.id);
+  }
   return st;
 }
 function saveState(job, st) { st.updated = now().toISOString(); fs.mkdirSync(job.home, { recursive: true }); writeJSON(job.statePath, st); }

@@ -103,3 +103,18 @@ export function spawnSync(cmd, args) {
         p = self.invoke('run', '--account', 'plus', '--only', '01', '--max', '2', '--require-idle', '15')
         self.assertEqual(p.returncode, 13, p.stdout)
         self.assertEqual(self.calls.read_text(), 'idle\n')
+
+    def test_invalid_job_or_state_never_resets_or_starts_a_job(self):
+        cfg = self.job / 'job.json'
+        for p, data in [(cfg, '{invalid'), (cfg, '[]'), (cfg, '{"accounts":["oops"]}'),
+                        (self.state, '{invalid'), (self.state, '[]'), (self.state, '{"sheets": []}')]:
+            with self.subTest(name=p.name, data=data):
+                self.calls.unlink(missing_ok=True)
+                self.state.unlink(missing_ok=True)
+                cfg.unlink(missing_ok=True)
+                p.write_text(data)
+                result = self.invoke('run')
+                self.assertEqual(result.returncode, 30, result.stdout)
+                self.assertFalse(self.calls.exists())
+                self.assertEqual(p.read_text(), data)
+                self.assertNotIn('{invalid', result.stderr + result.stdout)
